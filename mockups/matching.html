@@ -757,7 +757,7 @@ h1 {
     function frame() {
       vw = innerWidth; vh = innerHeight;
       const phone = vw < 720;
-      const n = phone ? 3 : 6, az = phone ? 56 : 38;
+      const n = phone ? 3 : 6, az = phone ? 64 : 38;
       if (n !== N || az !== AZ) build(n, az);
       const dpr = Math.min(devicePixelRatio || 1, 2);
       renderer.setPixelRatio(dpr);
@@ -777,7 +777,7 @@ h1 {
         const wv = Math.max(...xs) - Math.min(...xs), hv = Math.max(...ys) - Math.min(...ys);
         const readTop = readEl.parentNode.getBoundingClientRect().top;
         const band0 = box.b + m, band1 = readTop - 12;
-        s = Math.min(vw * 0.98 / wv, (band1 - band0) / hv, 52);
+        s = Math.min(vw * 1.12 / wv, (band1 - band0) / hv, 56);
         ax = vw / 2 - (Math.max(...xs) + Math.min(...xs)) / 2 * s;
         ay = (band0 + band1) / 2 - (Math.max(...ys) + Math.min(...ys)) / 2 * s;
       } else {
