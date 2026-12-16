@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>maxc.dev mockups</title>
+<meta name="claude:search" content="A viewer for dark, animated homepage mockups for a personal site with a fintech theme. Tabs switch between 3D glass candlesticks, a research-note style typographic page, a command palette homepage, a tradable price ladder in 2D and 3D, a depth chart in 2D and 3D, and a candlestick chart, with desktop and phone previews. Like a design review or portfolio comparison page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#151517;--panel:#1d1d20;--line:#2c2c31;--ink:#ecebe7;--mute:#9a9ca3;--hi:#ff6a3d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{display:grid;grid-template-rows:auto auto 1fr;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px 16px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:15px;font-weight:600;margin-right:auto}
+h1 span{color:var(--mute);font-weight:400}
+.seg{display:flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.seg button{min-height:38px;padding:0 14px;border:0;border-radius:7px;background:none;color:var(--mute);font:500 14px/1 inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:#2d2d33;color:var(--ink)}
+.seg i{font-style:normal;font-size:11px;color:var(--mute);margin-left:3px}
+.seg button:focus-visible,.open:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.open{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;color:var(--mute);font-size:14px;text-decoration:none}
+.open:hover{color:var(--ink)}
+.about{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:12px 16px;font-size:14px;color:var(--mute)}
+.about b{color:var(--ink);font-weight:600;font-size:15px}
+.stage{display:grid;place-items:center;padding:0 16px 16px;overflow:auto}
+iframe{display:block;width:100%;height:100%;min-height:520px;border:1px solid var(--line);border-radius:10px;background:#000}
+.phone iframe{width:390px;max-width:100%;height:780px;min-height:0;border-radius:28px;border:8px solid #2a2a2f}
+</style>
+</head>
+<body>
+<header>
+  <h1>maxc.dev <span>· homepage mockups</span></h1>
+  <div class="seg" role="group" aria-label="Mockup" id="tabs"></div>
+  <div class="seg" role="group" aria-label="Device">
+    <button type="button" id="dDesk" aria-pressed="true">Desktop</button>
+    <button type="button" id="dPhone" aria-pressed="false">Phone</button>
+  </div>
+  <a class="open" id="open" href="terrain.html" target="_blank" rel="noopener">Open full page ↗</a>
+</header>
+<p class="about" id="about"></p>
+<div class="stage" id="stage"><iframe id="frame" title="Mockup preview" src="terrain.html"></iframe></div>
+
+<script>
+{
+  const mocks = [
+    {id: 'monolith', name: 'Monolith', tag: 'v2', note: 'Glass candles in green and red standing on a glossy floor, with real bloom on the edges, reflections, an entrance where the candles rise out of the floor, a ripple of light when each candle closes, and pointer parallax. Hover a candle to read its open, high, low and close. Use Type in the top right, or keys 1 to 5, to compare five type styles: Grotesk (Inter Tight), Geist, IBM Plex Sans, Geist Mono and JetBrains Mono.'},
+    {id: 'folio', name: 'Tear Sheet', tag: 'new', note: 'Typography-led: set like the front page of a research note, with a live EUR/USD figure in the margin and footnotes for the details. Hover the name for typesetter proof marks, press G for the layout grid. The portrait plate is waiting for your photo.'},
+    {id: 'palette', name: 'Palette', tag: 'new', note: 'Interaction-led, in the spirit of Emil Kowalski: press Ctrl/⌘ K (or click Commands) for a command palette with fuzzy search. Try "buy 5" or "sell 250k", or press B or S: fills stack up as toasts you can hover, swipe or drag away, and the simulated quote rolls its digits. On a phone the palette is a bottom sheet you drag down to close.'},
+    {id: 'ladder', name: 'Ladder', tag: '2D', note: 'A toy price ladder you can trade on. Click left of the prices to buy, right to sell, or press B or S. Fills, resting orders, position and P&L are all simulated.'},
+    {id: 'ladder3d', name: 'Ladder', tag: '3D', note: 'The same tradable ladder in 3D: glass slabs with lit edges for bid and offer sizes, your resting orders as outlined blocks, fills flashing along their row. Click left of the prices to buy, right to sell, or press B or S. The view drifts slowly and holds still while your pointer is over the ladder.'},
+    {id: 'depth', name: 'Depth', tag: 'dark', note: 'Dark depth chart with green bids and red asks. Hover to inspect a level.'},
+    {id: 'depth3d', name: 'Depth', tag: '3D', note: 'The depth chart as two glass walls, green bids and red asks, meeting at the spread on a glossy floor, with soft bloom and reflections. Trades flare at the spread and send a ripple along the wall that was hit. Hover a step to read its price and size.'},
+    {id: 'candles', name: 'Candles', tag: 'v3', note: 'Live candlesticks in traditional green and red.'}
+  ];
+  const tabs = document.getElementById('tabs'), frame = document.getElementById('frame');
+  const about = document.getElementById('about'), open = document.getElementById('open'), stage = document.getElementById('stage');
+  tabs.innerHTML = mocks.map(m => `<button type="button" data-id="${m.id}">${m.name} <i>${m.tag}</i></button>`).join('');
+
+  function pick(id) {
+    const m = mocks.find(x => x.id === id) || mocks[0];
+    for (const b of tabs.children) b.setAttribute('aria-pressed', b.dataset.id === m.id);
+    about.innerHTML = `<b>${m.name}</b><span>${m.note}</span>`;
+    const src = m.id + '.html';
+    if (!frame.src.endsWith(src)) frame.src = src;
+    open.href = src;
+  }
+  tabs.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) { history.replaceState(null, '', '#' + b.dataset.id); pick(b.dataset.id); }
+  });
+  addEventListener('hashchange', () => pick(location.hash.slice(1)));
+  addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT') return;
+    const n = +e.key;
+    if (n >= 1 && n <= mocks.length) { history.replaceState(null, '', '#' + mocks[n - 1].id); pick(mocks[n - 1].id); }
+  });
+
+  const dDesk = document.getElementById('dDesk'), dPhone = document.getElementById('dPhone');
+  const device = phone => {
+    stage.classList.toggle('phone', phone);
+    dDesk.setAttribute('aria-pressed', !phone);
+    dPhone.setAttribute('aria-pressed', phone);
+  };
+  dDesk.addEventListener('click', () => device(false));
+  dPhone.addEventListener('click', () => device(true));
+
+  pick(location.hash.slice(1));
+}
+</script>
+</body>
+</html>

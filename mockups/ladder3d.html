@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Max Carter | Rust Trading Systems Engineer</title>
+<meta name="description" content="Max Carter - Rust Trading Systems Engineer. BSc Computer Science, First Class Honours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#09090b;--ink:#f2f1ed;--mute:#8e9098;--card:#111215;--line:#222328;--up:#22c55e;--upb:#4ade80;--dn:#ef4444;--dnb:#f87171;--sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Geist Mono",ui-monospace,Menlo,Consolas,monospace;--pad:clamp(16px,4vw,44px);--ease:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+header,footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:14px var(--pad)}
+.mark{display:inline-flex;align-items:center;min-height:44px;font:500 14px/1 var(--mono);text-decoration:none}
+header nav{display:flex;gap:4px}
+header nav a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;text-decoration:none;font-weight:500;font-size:15px;transition:background-color .15s var(--ease)}
+header nav a:focus-visible{background:rgba(255,255,255,.08);box-shadow:0 0 0 2px var(--ink);outline:none}
+.mark:focus-visible{box-shadow:0 0 0 2px var(--ink);outline:none;border-radius:4px}
+svg.ar{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
+
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px clamp(24px,4vw,64px);align-items:center;width:100%;max-width:1320px;margin:0 auto;padding:0 var(--pad)}
+.id{position:relative;z-index:2}
+h1{margin:0;font-size:clamp(3.4rem,9vw,8.4rem);line-height:.9;font-weight:600;letter-spacing:-.05em}
+.role{margin:24px 0 0;font-size:clamp(19px,2vw,24px);font-weight:500;letter-spacing:-.015em}
+.edu{margin:6px 0 0;font-size:15px;color:var(--mute)}
+
+/* the 3D lives in its own box in the right column (below the name on phones), so it can never cover the name */
+.stage{position:relative;display:grid;width:100%;max-width:640px;justify-self:end;padding:10px 0 18px;opacity:0;transition:opacity .24s var(--ease)}
+.on .stage{opacity:1}
+.bar{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 2px 11px;border-bottom:1px solid var(--line);font:13px/1.3 var(--mono)}
+.bar b{font-weight:500}
+.bar span{color:var(--mute)}
+#last{color:var(--ink)}
+#last.u{color:var(--up)}#last.d{color:var(--dn)}
+.view{position:relative;height:clamp(400px,calc(100vh - 290px),600px);overflow:hidden;cursor:crosshair;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.view::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(50% 46% at 54% 50%,rgba(242,241,237,.035),transparent 72%)}
+#gl{position:absolute;inset:0;display:block;width:100%;height:100%}
+.lbl{position:absolute;inset:0;pointer-events:none}
+.lbl div{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform}
+.lp{font:400 11px/1 var(--mono);color:#6b6e76}
+.lp b{font:500 14px/1 var(--mono);color:#5d6068}
+.lp.bd b{color:var(--up)}.lp.ak b{color:var(--dn)}
+.lp.s b{font-size:15px}
+.lp.s.bd{color:var(--up)}.lp.s.ak{color:var(--dn)}
+.lp.h{color:#b9bac0}.lp.h b{color:var(--ink)}
+.ls{font:500 12px/1 var(--mono);color:rgba(242,241,237,.8)}
+.ly{font:500 10px/1 var(--mono);letter-spacing:.03em}
+.ly.bd{color:var(--upb)}.ly.ak{color:var(--dnb)}
+
+.foot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);gap:8px;align-items:center;padding-top:12px;border-top:1px solid var(--line)}
+.foot button{min-height:48px;border:1px solid;border-radius:10px;color:var(--ink);font:500 14px/1.15 var(--sans);cursor:pointer;transition:transform .16s var(--ease),background-color .2s var(--ease),border-color .2s var(--ease)}
+.foot button small{display:block;margin-top:3px;font:500 11px/1.2 var(--mono)}
+#sell{background:rgba(239,68,68,.08);border-color:rgba(248,113,113,.4)}#sell small{color:var(--dnb)}
+#buy{background:rgba(34,197,94,.08);border-color:rgba(74,222,128,.4)}#buy small{color:var(--upb)}
+.foot button:active{transform:scale(.97)}
+.foot button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#pos{text-align:center;font:12px/1.35 var(--mono);color:var(--mute)}
+#pos b{display:block;font-weight:500;color:var(--ink)}
+#pos .u{color:var(--up)}#pos .d{color:var(--dn)}
+
+.toasts{position:absolute;left:0;right:0;top:10px;display:grid;justify-items:center;gap:6px;pointer-events:none;z-index:2}
+.toast{display:inline-flex;align-items:center;gap:8px;max-width:calc(100% - 16px);padding:7px 12px;border-radius:999px;background:var(--ink);color:#111214;font:500 12px/1.2 var(--mono);box-shadow:0 10px 24px -12px rgba(0,0,0,.6);animation:toast 2.4s linear forwards}
+.toast i{flex:none;width:8px;height:8px;border-radius:50%;background:#8e9098}
+.toast.buy i{background:var(--up)}.toast.sell i{background:var(--dn)}
+@keyframes toast{0%{opacity:0;transform:translateY(-6px);animation-timing-function:cubic-bezier(.23,1,.32,1)}8%{opacity:1;transform:none}90%{opacity:1;transform:none;animation-timing-function:ease-in}100%{opacity:0;transform:translateY(-3px)}}
+@keyframes toastf{0%{opacity:0}8%,90%{opacity:1}100%{opacity:0}}
+
+.hint{margin:14px 0 0;font-size:14px;color:var(--mute);text-align:center}
+.hint kbd{display:inline-block;min-width:20px;padding:0 5px;border:1px solid #33343a;border-bottom-width:2px;border-radius:4px;font:500 11px/16px var(--mono);color:var(--ink);background:#18191d}
+.tag{position:fixed;left:0;top:0;padding:5px 9px;border:1px solid;border-radius:7px;background:rgba(12,12,14,.92);color:var(--ink);font:500 12px/1.2 var(--mono);pointer-events:none;z-index:6;white-space:nowrap}
+.tag.buy{border-color:rgba(74,222,128,.55)}.tag.buy b{color:var(--upb)}
+.tag.sell{border-color:rgba(248,113,113,.55)}.tag.sell b{color:var(--dnb)}
+.tag b{font-weight:500}
+footer{font-size:13px;color:var(--mute)}
+
+/* no Three.js or no WebGL: just the name, the title and the links */
+.nogl .stage,.nogl .sim{display:none}
+.nogl main{grid-template-columns:minmax(0,1fr)}
+
+@media (hover:hover) and (pointer:fine){
+  header nav a:hover{background:rgba(255,255,255,.08)}
+  #sell:hover{background:rgba(239,68,68,.14);border-color:var(--dnb)}
+  #buy:hover{background:rgba(34,197,94,.14);border-color:var(--upb)}
+}
+@media (max-width:900px){
+  main{grid-template-columns:minmax(0,1fr);align-items:start;padding-top:8px}
+  .stage{justify-self:stretch;max-width:none;padding-top:22px}
+  .view{height:clamp(380px,calc(100vh - 420px),520px)}
+}
+@media (prefers-reduced-motion:reduce){
+  .stage,.foot button,header nav a{transition:none}
+  .toast{animation-name:toastf;animation-duration:3s}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="mark" href="/">maxc.dev</a>
+  <nav aria-label="Profiles">
+    <a href="https://github.com/maxc-dev/" target="_blank" rel="noopener noreferrer">GitHub <svg class="ar" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a>
+    <a href="https://www.linkedin.com/in/mxcr/" target="_blank" rel="noopener noreferrer">LinkedIn <svg class="ar" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a>
+  </nav>
+</header>
+
+<main>
+  <section class="id">
+    <h1>Max<br>Carter</h1>
+    <p class="role">Rust Trading Systems Engineer</p>
+    <p class="edu">BSc Computer Science, First Class Honours</p>
+  </section>
+
+  <section class="stage" id="stage" aria-label="A toy EUR/USD price ladder in 3D that you can trade on. Prices are simulated.">
+    <div class="bar"><b>EUR/USD</b><span>Last <span id="last">1.08422</span></span></div>
+    <div class="view" id="view">
+      <canvas id="gl" aria-hidden="true"></canvas>
+      <div class="lbl" id="lbl" aria-hidden="true"></div>
+      <div class="toasts" id="toasts" aria-live="polite"></div>
+    </div>
+    <div class="foot">
+      <button type="button" id="sell">Sell 1M<small id="sellPx">1.08421</small></button>
+      <div id="pos" aria-live="polite"><b>Flat</b>P&amp;L $0</div>
+      <button type="button" id="buy">Buy 1M<small id="buyPx">1.08423</small></button>
+    </div>
+    <p class="hint" id="hint">Click left of the prices to buy, right to sell, or press <kbd>B</kbd> / <kbd>S</kbd>. Nothing here is real.</p>
+  </section>
+</main>
+
+<footer><span>&copy; <span id="yr">2026</span> Max Carter</span><span class="sim">Prices and orders are simulated</span></footer>
+<div class="tag" id="tag" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  $('yr').textContent = new Date().getFullYear();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  if (coarse) $('hint').textContent = 'Tap left of the prices to buy, right to sell. Nothing here is real.';
+
+  let started = false;
+  if (window.THREE) { try { started = start(); } catch (e) { started = false; } }
+  document.documentElement.classList.add(started ? 'on' : 'nogl');
+
+  function start() {
+    const view = $('view'), cv = $('gl'), lbl = $('lbl');
+    // ask for the context ourselves, so a machine without WebGL falls back quietly
+    const attrs = {alpha: true, antialias: true, depth: true, premultipliedAlpha: true, powerPreference: 'high-performance'};
+    const gl = cv.getContext('webgl2', attrs) || cv.getContext('webgl', attrs);
+    if (!gl) return false;
+    const renderer = new THREE.WebGLRenderer({canvas: cv, context: gl, antialias: true, alpha: true});
+    renderer.setClearColor(0x000000, 0);
+    const scene = new THREE.Scene();
+    const cam = new THREE.PerspectiveCamera(34, 1, .5, 400);
+
+    const lastEl = $('last'), posEl = $('pos'), toasts = $('toasts'), tag = $('tag'), buyPx = $('buyPx'), sellPx = $('sellPx');
+    const TICK = 1e-5;
+    const fmt = t => (t * TICK).toFixed(5);
+    const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+    // ---------- the book: tick -> {o: others' size, m: your size}, sizes in millions (same model as the 2D ladder)
+    const bids = new Map(), asks = new Map();
+    for (let i = 0; i < 36; i++) {
+      bids.set(108421 - i, {o: ri(1, 4) + Math.floor(i / 5), m: 0});
+      asks.set(108423 + i, {o: ri(1, 4) + Math.floor(i / 5), m: 0});
+    }
+    const tot = l => (l ? l.o + l.m : 0);
+    function best(side) {
+      let b = null;
+      for (const [t, l] of side) if (tot(l) > 0 && (b === null || (side === bids ? t > b : t < b))) b = t;
+      return b;
+    }
+    const BB = () => best(bids), BA = () => best(asks);
+    let last = 108422, lastUp = true, lastAt = -1e9, center = 108422;
+    let pos = 0, cash = 0;
+    const flashes = new Map(); // tick -> {t, col}
+
+    function tidy() {
+      for (const [side, dir] of [[bids, -1], [asks, 1]]) {
+        let ref = best(side);
+        if (ref === null) { // a side got swept clean: someone steps back in one tick away
+          const other = best(side === bids ? asks : bids);
+          ref = (other === null ? 108422 : other) + dir;
+          side.set(ref, {o: ri(1, 4), m: 0});
+        }
+        for (const [t, l] of side) if (tot(l) <= 0 || Math.abs(t - ref) > 60) side.delete(t);
+        let far = ref;
+        for (const t of side.keys()) far = dir < 0 ? Math.min(far, t) : Math.max(far, t);
+        while (side.size < 30) { far += dir; side.set(far, {o: ri(2, 7), m: 0}); }
+      }
+    }
+
+    // ---------- money
+    function fill(isBuy, t, q) {
+      pos += isBuy ? q : -q;
+      cash += (isBuy ? -q : q) * t * TICK;
+    }
+    function showPos() {
+      const pnl = (cash + pos * last * TICK) * 1e6;
+      const p = Math.round(pnl), sign = p > 0 ? '+' : p < 0 ? '−' : '';
+      const cls = p > 0 ? 'u' : p < 0 ? 'd' : '';
+      posEl.innerHTML = `<b>${pos === 0 ? 'Flat' : (pos > 0 ? 'Long ' : 'Short ') + Math.abs(pos) + 'M'}</b>P&amp;L <span class="${cls}">${sign}$${Math.abs(p)}</span>`;
+    }
+    function toast(text, kind) {
+      const el = document.createElement('div');
+      el.className = 'toast ' + kind;
+      el.innerHTML = '<i></i>';
+      el.appendChild(document.createTextNode(text));
+      toasts.prepend(el);
+      while (toasts.children.length > 3) toasts.lastChild.remove();
+      setTimeout(() => el.remove(), reduce ? 3000 : 2400);
+    }
+
+    // ---------- trades
+    const C = {up: new THREE.Color('#22c55e'), upb: new THREE.Color('#4ade80'), dn: new THREE.Color('#ef4444'), dnb: new THREE.Color('#f87171'), ink: new THREE.Color('#f2f1ed')};
+    function trade(t, buyAggressor, q) {
+      lastUp = t >= last; last = t; lastAt = performance.now();
+      flashes.set(t, {t: lastAt, col: buyAggressor ? C.upb : C.dnb});
+      burst(t, buyAggressor ? C.upb : C.dnb, 6 + q * 2, false);
+    }
+    function take(isBuy, q, limit, mine) {
+      const side = isBuy ? asks : bids;
+      let done = 0;
+      while (q > 0) {
+        const t = isBuy ? BA() : BB();
+        if (t === null || (isBuy ? t > limit : t < limit)) break;
+        const l = side.get(t), n = Math.min(q, tot(l));
+        const fromO = Math.min(l.o, n), fromM = n - fromO;
+        l.o -= fromO; l.m -= fromM;
+        if (fromM > 0) { // flow just filled one of your resting orders
+          fill(!isBuy, t, fromM);
+          toast(`Your ${isBuy ? 'offer' : 'bid'} filled: ${isBuy ? 'sold' : 'bought'} ${fromM}M @ ${fmt(t)}`, isBuy ? 'sell' : 'buy');
+          burst(t, isBuy ? C.dnb : C.upb, 22, true);
+        }
+        if (mine) fill(isBuy, t, n);
+        trade(t, isBuy, n);
+        q -= n; done += n;
+      }
+      tidy(); showPos();
+      return done;
+    }
+
+    // ---------- 3D layout, in world units: one row per tick, bids to the left (-x), offers to the right (+x)
+    const P = 1, WIN = 11, SH = .5, SD = 1.1, ZF = SD / 2, SW = 4.1, GAP = .26, IN = SW / 2 + GAP;
+    let ROOM = 7.5, UNIT = ROOM / 8, XW = IN + ROOM, W = 1, H = 1, DPR = 1;
+    const rowY = t => (t - center) * P;
+    const fade = y => { const a = Math.abs(y), e0 = WIN - 1.5, e1 = WIN + .5; if (a <= e0) return 1; if (a >= e1) return 0; const k = (a - e0) / (e1 - e0); return 1 - k * k * (3 - 2 * k); };
+    const tickLo = () => Math.ceil(center - WIN + .5), tickHi = () => Math.floor(center + WIN - .5);
+
+    // dark glass, light on the edges only (the Monolith treatment), plus faint 1M lot marks on slabs
+    const WINU = {value: WIN};
+    const glassVS = `varying vec3 vN; varying vec3 vV; varying vec3 vP; varying float vY;
+      void main(){ vP = position; vec4 w = modelMatrix * vec4(position, 1.0); vY = w.y; vec4 mv = viewMatrix * w;
+        vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`;
+    const glassFS = `uniform vec3 uBase; uniform vec3 uRim; uniform float uA; uniform float uWin; uniform float uLots; uniform float uIn; uniform float uGlow;
+      varying vec3 vN; varying vec3 vV; varying vec3 vP; varying float vY;
+      void main(){
+        float f = 1.0 - abs(dot(normalize(vN), normalize(vV)));
+        float top = smoothstep(-.5, .5, vP.y);
+        vec3 col = uBase * (.6 + .6 * top) + uRim * (pow(f, 2.2) * .55 + .03 + uGlow);
+        if (uLots > .5) {
+          float u = (uIn > 0.0 ? .5 - vP.x : vP.x + .5) * uLots;
+          float g = abs(fract(u - .5) - .5) / max(fwidth(u), 1e-4);
+          col += uRim * (1.0 - min(g, 1.0)) * step(.5, u) * step(u, uLots - .5) * step(.499, vP.y) * .22;
+        }
+        col *= .94 + .06 * step(.5, fract(gl_FragCoord.y * .5));
+        float wf = 1.0 - smoothstep(uWin - 1.5, uWin + .5, abs(vY));
+        gl_FragColor = vec4(col, uA * wf);
+      }`;
+    const lineVS = `varying float vY; varying float vX; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vY = w.y; vX = w.x; gl_Position = projectionMatrix * viewMatrix * w; }`;
+    const lineFS = `uniform vec3 uCol; uniform float uA; uniform float uWin; uniform float uXf; varying float vY; varying float vX;
+      void main(){ float wf = 1.0 - smoothstep(uWin - 1.5, uWin + .5, abs(vY)); if (uXf > 0.0) wf *= 1.0 - smoothstep(0.0, uXf, abs(vX)); gl_FragColor = vec4(uCol, uA * wf); }`;
+    const glass = () => new THREE.ShaderMaterial({vertexShader: glassVS, fragmentShader: glassFS, transparent: true, extensions: {derivatives: true},
+      polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+      uniforms: {uBase: {value: new THREE.Color()}, uRim: {value: new THREE.Color()}, uA: {value: 1}, uWin: WINU, uLots: {value: 0}, uIn: {value: 1}, uGlow: {value: 0}}});
+    const glow = (col, a) => new THREE.ShaderMaterial({vertexShader: lineVS, fragmentShader: lineFS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: {uCol: {value: new THREE.Color(col)}, uA: {value: a}, uWin: WINU, uXf: {value: 0}}});
+    const box = new THREE.BoxGeometry(1, 1, 1), edgeGeo = new THREE.EdgesGeometry(box), plane = new THREE.PlaneGeometry(1, 1);
+
+    function block() {
+      const m = glass(), e = glow(0xffffff, .5), body = new THREE.Mesh(box, m), edge = new THREE.LineSegments(edgeGeo, e);
+      edge.renderOrder = 2; scene.add(body, edge);
+      return {body, edge, m, e,
+        at(x, y, z, sx, sy, sz) { body.position.set(x, y, z); body.scale.set(sx, sy, sz); edge.position.set(x, y, z); edge.scale.set(sx, sy, sz); body.visible = edge.visible = true; },
+        off() { body.visible = edge.visible = false; }};
+    }
+    function cage(a) {
+      const e = glow(0xffffff, a), l = new THREE.LineSegments(edgeGeo, e);
+      l.renderOrder = 3; scene.add(l);
+      return {l, e, at(x, y, z, sx, sy, sz) { l.position.set(x, y, z); l.scale.set(sx, sy, sz); l.visible = true; }, off() { l.visible = false; }};
+    }
+    function plate(a) {
+      const e = glow(0xffffff, a), p = new THREE.Mesh(plane, e);
+      p.renderOrder = 1; scene.add(p);
+      return {p, e, at(x, y, z, sx, sy) { p.position.set(x, y, z); p.scale.set(sx, sy, 1); p.visible = true; }, off() { p.visible = false; }};
+    }
+    const SIDE = {
+      bid: {base: [.008, .03, .017], rim: [.1, .62, .3], edge: C.upb},
+      ask: {base: [.042, .009, .009], rim: [.66, .15, .15], edge: C.dnb}
+    };
+
+    // the price spine: a tall pane of dark glass with a hairline per row
+    const spine = block();
+    spine.m.uniforms.uBase.value.setRGB(.028, .028, .032); spine.m.uniforms.uRim.value.setRGB(.34, .34, .32); spine.m.uniforms.uA.value = .94;
+    spine.e.uniforms.uCol.value.copy(C.ink); spine.e.uniforms.uA.value = .3;
+    spine.at(0, 0, 0, SW, 2 * WIN + 2, SD);
+    function lineBuf(n, a) {
+      const g = new THREE.BufferGeometry(), arr = new Float32Array(n * 6);
+      g.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+      const l = new THREE.LineSegments(g, glow(C.ink, a)); l.frustumCulled = false; l.renderOrder = 2; scene.add(l);
+      return {g, arr, l};
+    }
+    const rungs = lineBuf(2 * WIN + 6, .1);   // row hairlines across the spine face
+    const grid = lineBuf(2 * WIN + 6, .07);   // rungs behind the slabs, fading out sideways
+
+    const levels = [], mines = [], flashP = [], pulses = [], pulseObjs = [];
+    const get = (arr, i, make) => arr[i] || (arr[i] = make());
+    const lastCage = cage(1), hovCage = cage(.6), hovFill = plate(.05);
+
+    // sparks and flying orders: soft additive points, trails as fading line segments
+    const PN = 1200;
+    const pPos = new Float32Array(PN * 3), pCol = new Float32Array(PN * 3), pA = new Float32Array(PN), pS = new Float32Array(PN);
+    const pg = new THREE.BufferGeometry();
+    pg.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+    pg.setAttribute('aCol', new THREE.BufferAttribute(pCol, 3));
+    pg.setAttribute('aA', new THREE.BufferAttribute(pA, 1));
+    pg.setAttribute('aS', new THREE.BufferAttribute(pS, 1));
+    const ptsMat = new THREE.ShaderMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: {uPx: {value: 1}, uD: {value: 40}},
+      vertexShader: `attribute vec3 aCol; attribute float aA; attribute float aS; uniform float uPx; uniform float uD; varying vec3 vC; varying float vA;
+        void main(){ vC = aCol; vA = aA; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = aS * uPx * (uD / -mv.z); gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `varying vec3 vC; varying float vA;
+        void main(){ float d = length(gl_PointCoord - .5); float a = smoothstep(.5, .12, d) * vA; gl_FragColor = vec4(vC, a); }`});
+    const pts = new THREE.Points(pg, ptsMat); pts.frustumCulled = false; pts.renderOrder = 4; scene.add(pts);
+    const TN = 900;
+    const tPos = new Float32Array(TN * 3), tCol = new Float32Array(TN * 3), tA = new Float32Array(TN);
+    const tg = new THREE.BufferGeometry();
+    tg.setAttribute('position', new THREE.BufferAttribute(tPos, 3));
+    tg.setAttribute('aCol', new THREE.BufferAttribute(tCol, 3));
+    tg.setAttribute('aA', new THREE.BufferAttribute(tA, 1));
+    const trails = new THREE.LineSegments(tg, new THREE.ShaderMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: `attribute vec3 aCol; attribute float aA; varying vec3 vC; varying float vA; void main(){ vC = aCol; vA = aA; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `varying vec3 vC; varying float vA; void main(){ gl_FragColor = vec4(vC, vA); }`}));
+    trails.frustumCulled = false; trails.renderOrder = 4; scene.add(trails);
+
+    // picking: a ray through the pointer, against what is drawn: the slabs and your blocks (each knows its row) and the
+    // spine (row from the hit height); in the gaps, the ladder's own volume; outside it, the plane of its face.
+    const hull = new THREE.Mesh(box, new THREE.MeshBasicMaterial());
+    const front = new THREE.Plane(new THREE.Vector3(0, 0, 1), -ZF);
+    const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+    let pickables = [spine.body];
+    function cast(cx, cy) {
+      const r = cv.getBoundingClientRect();
+      ndc.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1);
+      ray.setFromCamera(ndc, cam);
+    }
+    function pick(cx, cy) {
+      cast(cx, cy);
+      let p = null, t = null;
+      const hit = ray.intersectObjects(pickables, false)[0] || ray.intersectObject(hull, false)[0];
+      if (hit) { p = hit.point; if (hit.object.userData.t != null) t = hit.object.userData.t; }
+      else p = ray.ray.intersectPlane(front, new THREE.Vector3());
+      if (!p) return null;
+      if (t === null) t = Math.round(center + p.y / P);
+      return {t: clamp(t, tickLo(), tickHi()), isBuy: p.x < 0, p: p.clone()};
+    }
+    function onFront(cx, cy) {
+      cast(cx, cy);
+      return ray.ray.intersectPlane(front, new THREE.Vector3()) || new THREE.Vector3(0, -WIN - 2, ZF);
+    }
+
+    // ---------- camera: a 3/4 view from the right, fitted to the box; drift and parallax stay small
+    let YAW = .3, PITCH = .2;
+    const hc = location.hash.match(/cam=([-\d.,]+)/);
+    if (hc) { const a = hc[1].split(',').map(Number); if (!isNaN(a[0])) YAW = a[0]; if (!isNaN(a[1])) PITCH = a[1]; if (a[2]) cam.fov = a[2]; }
+    const base = {T: new THREE.Vector3(), d: 50};
+    function place(yaw, pitch) {
+      const {T, d} = base;
+      cam.position.set(T.x + d * Math.sin(yaw) * Math.cos(pitch), T.y + d * Math.sin(pitch), T.z + d * Math.cos(yaw) * Math.cos(pitch));
+      cam.lookAt(T); cam.updateMatrixWorld();
+    }
+    function fitCamera() {
+      base.T.set(0, 0, 0); base.d = 50;
+      const corners = [], v = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3();
+      for (const x of [-XW - .9, XW + .9]) for (const y of [-WIN + .3, WIN - .3]) for (const z of [-SD / 2, SD / 2]) corners.push(new THREE.Vector3(x, y, z));
+      const mx = 1 - 2 * 8 / W, my = 1 - 2 * 4 / H;
+      for (let k = 0; k < 8; k++) {
+        place(YAW, PITCH);
+        let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+        for (const c of corners) { v.copy(c).project(cam); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
+        const hh = base.d * Math.tan(cam.fov * Math.PI / 360), ww = hh * cam.aspect;
+        right.setFromMatrixColumn(cam.matrixWorld, 0); up.setFromMatrixColumn(cam.matrixWorld, 1);
+        base.T.addScaledVector(right, (x0 + x1) / 2 * ww).addScaledVector(up, (y0 + y1) / 2 * hh);
+        base.d *= Math.max((x1 - x0) / 2 / mx, (y1 - y0) / 2 / my);
+      }
+      place(YAW, PITCH);
+      ptsMat.uniforms.uD.value = base.d;
+    }
+    const cs = {clock: 0, px: 0, py: 0, tx: 0, ty: 0};
+    let ptr = null, holdUntil = 0;
+    addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { cs.tx = e.clientX / innerWidth * 2 - 1; cs.ty = e.clientY / innerHeight * 2 - 1; } });
+    function camStep(dt, now) {
+      if (reduce) { place(YAW, PITCH); return; }
+      // hold still while the pointer is over the ladder or a finger just touched it, so rows stay under it
+      if (ptr || now < holdUntil) { cs.tx = cs.px; cs.ty = cs.py; } else cs.clock += dt;
+      const e = 1 - Math.exp(-dt / 700);
+      cs.px += (cs.tx - cs.px) * e; cs.py += (cs.ty - cs.py) * e;
+      const s = cs.clock / 1000;
+      place(YAW + Math.sin(s * .27) * .03 + cs.px * .06, PITCH + Math.sin(s * .19 + 1) * .015 - cs.py * .035);
+    }
+
+    function resize() {
+      W = view.clientWidth; H = view.clientHeight;
+      if (!W || !H) return;
+      DPR = Math.min(devicePixelRatio || 1, 2);
+      renderer.setPixelRatio(DPR); renderer.setSize(W, H, false);
+      cam.aspect = W / H; cam.updateProjectionMatrix();
+      // let the sides use the width the box has
+      ROOM = clamp((W / H * 2 * WIN * .9 - 2 * IN) / 2 - 1.5, 5, 8.5); UNIT = ROOM / 8; XW = IN + ROOM;
+      hull.scale.set(2 * XW, 2 * WIN, SD); hull.updateMatrixWorld();
+      grid.l.material.uniforms.uXf.value = XW;
+      fitCamera();
+      ptsMat.uniforms.uPx.value = DPR;
+    }
+    new ResizeObserver(resize).observe(view);
+    addEventListener('resize', resize); // zoom changes devicePixelRatio without resizing the box
+    let onScreen = true; // no need to draw while the ladder is scrolled away (the book keeps trading)
+    new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(view);
+
+    // ---------- flying orders and sparks
+    const flyers = [], sparks = [];
+    function anchor(t, where, out = new THREE.Vector3()) {
+      const y = clamp(rowY(t), -WIN + .6, WIN - .6);
+      return out.set(where === 'bid' ? -IN - .3 : where === 'ask' ? IN + .3 : 0, y, ZF);
+    }
+    function launch(o) {
+      if (reduce) { o.land(); return; }
+      const to = anchor(o.aim ?? o.t, o.where), from = o.from;
+      const len = from.distanceTo(to) || 1, bend = (Math.random() - .5) * Math.min(7, len * .45);
+      const dx = to.x - from.x, dy = to.y - from.y;
+      o.c = new THREE.Vector3((from.x + to.x) / 2 - dy / len * bend, (from.y + to.y) / 2 + dx / len * bend, (from.z + to.z) / 2 + (o.mine ? .5 : 1 + Math.random() * 2.5));
+      o.t0 = performance.now(); o.trail = []; o.p = 0; o.pos = from.clone();
+      flyers.push(o);
+    }
+    function burst(t, col, n, big) {
+      if (reduce) return;
+      const p = anchor(t, 'price'), now = performance.now();
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2, v = (big ? 1.5 : 1) * (2 + Math.random() * 6);
+        sparks.push({x: p.x + (Math.random() - .5) * SW * .6, y: p.y, z: p.z, vx: Math.cos(a) * v * 1.6, vy: (Math.random() - .5) * v * .25, vz: Math.sin(a) * v * .5,
+          t0: now, life: 380 + Math.random() * (big ? 600 : 300), col, r: big ? 3.4 : 2.4});
+      }
+      if (big) pulses.push({t, t0: now, col});
+    }
+    const edge3 = isLeft => new THREE.Vector3((isLeft ? -1 : 1) * (XW + 3 + Math.random() * 3), (Math.random() - .5) * 1.6 * WIN, (Math.random() - .3) * 6);
+
+    // ---------- background flow (as in the 2D ladder)
+    function flow() {
+      const bb = BB(), ba = BA(), r = Math.random();
+      if (r < .55) {
+        const isBid = Math.random() < .5;
+        let d = Math.floor(Math.random() ** 2.2 * 12);
+        if (ba - bb > 1 && Math.random() < .55) d = -1; // someone improves the touch
+        const t = isBid ? bb - d : ba + d, q = ri(1, 3);
+        if (isBid ? t >= ba : t <= bb) return;
+        launch({t, where: isBid ? 'bid' : 'ask', from: edge3(isBid), dur: 1000 + Math.random() * 600, col: isBid ? C.upb : C.dnb, r: 2.6,
+          land() { const side = isBid ? bids : asks; const l = side.get(t) || {o: 0, m: 0}; l.o += q; side.set(t, l); }});
+      } else if (r < .8) {
+        const isBid = Math.random() < .5, side = isBid ? bids : asks, ref = isBid ? bb : ba;
+        const keys = [...side.keys()].filter(k => side.get(k).o > 0 && Math.abs(k - ref) < 16);
+        if (!keys.length) return;
+        const k = keys[Math.floor(Math.random() * keys.length)], l = side.get(k);
+        l.o = Math.max(0, l.o - ri(1, 2)); tidy();
+      } else {
+        const isBuy = Math.random() < .5, q = ri(1, 4);
+        launch({t: isBuy ? ba : bb, where: 'price', from: edge3(isBuy), dur: 900 + Math.random() * 400, col: isBuy ? C.upb : C.dnb, r: 3.4,
+          land() { take(isBuy, q, isBuy ? Infinity : -Infinity, false); }});
+      }
+    }
+
+    // ---------- your orders
+    function order(isBuy, t, from) {
+      const ba0 = BA(), bb0 = BB(), crossing = isBuy ? t >= ba0 : t <= bb0;
+      launch({t, aim: crossing ? (isBuy ? ba0 : bb0) : t, where: 'price', from, dur: 380, col: isBuy ? C.upb : C.dnb, r: 5, mine: true,
+        land() {
+          const bb = BB(), ba = BA();
+          if (isBuy ? t >= ba : t <= bb) {
+            const at = isBuy ? ba : bb;
+            take(isBuy, 1, t, true);
+            toast(`${isBuy ? 'Bought' : 'Sold'} 1M @ ${fmt(at)}`, isBuy ? 'buy' : 'sell');
+            burst(at, isBuy ? C.upb : C.dnb, 26, true);
+          } else {
+            const side = isBuy ? bids : asks, l = side.get(t) || {o: 0, m: 0};
+            l.m += 1; side.set(t, l);
+            toast(`${isBuy ? 'Bid' : 'Offer'} 1M @ ${fmt(t)} working`, 'info');
+          }
+        }});
+    }
+    const market = (isBuy, from) => order(isBuy, isBuy ? BA() + 3 : BB() - 3, from);
+
+    // ---------- input: pick on pointerdown, so the row you pressed is the row you get
+    let down = null, hover = null, tap = null;
+    view.addEventListener('pointermove', e => { ptr = e.pointerType === 'mouse' ? {x: e.clientX, y: e.clientY} : null; });
+    view.addEventListener('pointerleave', () => { ptr = null; });
+    view.addEventListener('pointerdown', e => {
+      if (e.button > 0) return;
+      holdUntil = performance.now() + (e.pointerType === 'mouse' ? 400 : 1600);
+      down = {x: e.clientX, y: e.clientY, pk: pick(e.clientX, e.clientY)};
+    });
+    view.addEventListener('click', e => {
+      const d = down; down = null;
+      const pk = d && d.pk && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12 ? d.pk : pick(e.clientX, e.clientY);
+      if (!pk) return;
+      if (e.pointerType !== 'mouse') tap = {t: pk.t, isBuy: pk.isBuy, at: performance.now()};
+      order(pk.isBuy, pk.t, pk.p);
+    });
+    $('buy').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); market(true, onFront(r.left + r.width / 2, r.top)); });
+    $('sell').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); market(false, onFront(r.left + r.width / 2, r.top)); });
+    addEventListener('keydown', e => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || /input|textarea|select/i.test(e.target.tagName)) return;
+      const k = e.key.toLowerCase();
+      if (k !== 'b' && k !== 's') return;
+      market(k === 'b', new THREE.Vector3(k === 'b' ? -XW - 3 : XW + 3, -2, ZF + 1.5));
+    });
+
+    // hover tag beside the pointer
+    let tagKey = '', tagW = 0;
+    function showTag() {
+      if (!hover || !ptr) { if (!tag.hidden) tag.hidden = true; return; }
+      const crosses = hover.isBuy ? hover.t >= BA() : hover.t <= BB();
+      const key = `${hover.isBuy}|${hover.t}|${crosses}`;
+      if (tag.hidden) tag.hidden = false;
+      if (key !== tagKey) {
+        tagKey = key;
+        tag.className = 'tag ' + (hover.isBuy ? 'buy' : 'sell');
+        tag.innerHTML = `${hover.isBuy ? 'Buy' : 'Sell'} <b>${fmt(hover.t)}</b>${crosses ? ' · fills' : ''}`;
+        tagW = tag.offsetWidth;
+      }
+      const x = ptr.x + 14 + tagW > innerWidth - 8 ? ptr.x - 14 - tagW : ptr.x + 14;
+      tag.style.transform = `translate(${x}px,${ptr.y + 14}px)`;
+    }
+
+    // ---------- DOM labels, projected from the scene each frame (sharpest text)
+    function labelPool(cls) {
+      const items = []; let n = 0;
+      return {
+        begin() { n = 0; },
+        get() {
+          let it = items[n];
+          if (!it) { const el = document.createElement('div'); el.className = cls; lbl.appendChild(el); it = items[n] = {el, key: null, cls, vis: true, tf: '', op: ''}; }
+          n++; return it;
+        },
+        end() { for (let i = n; i < items.length; i++) if (items[i].vis) { items[i].vis = false; items[i].el.style.visibility = 'hidden'; } }
+      };
+    }
+    const LP = labelPool('lp'), LS = labelPool('ls'), LY = labelPool('ly');
+    const pv = new THREE.Vector3();
+    const proj = (x, y, z) => { pv.set(x, y, z).project(cam); return [(pv.x + 1) / 2 * W, (1 - pv.y) / 2 * H]; };
+    function put(it, x, y, op, align) {
+      const sx = Math.round(x * DPR) / DPR, sy = Math.round(y * DPR) / DPR;
+      const tf = `translate3d(${sx}px,${sy}px,0) ${align}`, o = op.toFixed(2);
+      if (!it.vis) { it.vis = true; it.el.style.visibility = ''; }
+      if (tf !== it.tf) { it.tf = tf; it.el.style.transform = tf; }
+      if (o !== it.op) { it.op = o; it.el.style.opacity = o; }
+    }
+    const setCls = (it, c) => { if (it.cls !== c) { it.cls = c; it.el.className = c; } };
+
+    // ---------- per frame: lay the book out in the scene
+    const shown = new Map(); // 'b'/'a' + tick -> eased display state
+    function syncScene(dt, now) {
+      const pk = [spine.body];
+      const bb = BB(), ba = BA(), k = reduce ? 1 : 1 - Math.exp(-dt / 90), ka = reduce ? 1 : 1 - Math.exp(-dt / 70);
+      const hv = hover || (tap && now - tap.at < 450 ? tap : null);
+      for (const s of shown.values()) s.live = false;
+      for (const [side, isBid] of [[bids, true], [asks, false]]) for (const [t, l] of side) {
+        const n = tot(l);
+        if (n <= 0 || Math.abs(t - center) > WIN + 2) continue;
+        const key = (isBid ? 'b' : 'a') + t, w = Math.min(ROOM, n * UNIT), wm = Math.min(w, l.m * UNIT);
+        let s = shown.get(key);
+        if (!s) { s = {isBid, t, wo: w - wm, wm, a: 0}; shown.set(key, s); }
+        Object.assign(s, {live: true, tw: w - wm, twm: wm, o: l.o, m: l.m, strong: t === (isBid ? bb : ba)});
+      }
+      for (const f of flashes.keys()) if (now - flashes.get(f).t > 700) flashes.delete(f);
+
+      let li = 0, mi = 0;
+      LS.begin(); LY.begin();
+      for (const [key, s] of shown) {
+        if (s.live) { s.a += (1 - s.a) * ka; s.wo += (s.tw - s.wo) * k; s.wm += (s.twm - s.wm) * k; }
+        else { s.a -= reduce ? 1 : dt / 160; if (s.a <= 0) { shown.delete(key); continue; } }
+        const y = rowY(s.t);
+        if (Math.abs(y) > WIN + 1) continue;
+        const dir = s.isBid ? -1 : 1, S = s.isBid ? SIDE.bid : SIDE.ask, f = flashes.get(s.t);
+        const fa = f ? Math.max(0, 1 - (now - f.t) / 700) : 0, depth = Math.min(1, Math.abs(s.t - (s.isBid ? bb : ba)) / 10);
+        const hl = hv && hv.t === s.t && hv.isBuy === s.isBid ? 1 : 0;
+        if (s.wo > .02) {
+          const b = get(levels, li++, block);
+          b.at(dir * (IN + s.wo / 2), y, 0, s.wo, SH, SD);
+          const u = b.m.uniforms;
+          u.uBase.value.setRGB(...S.base); u.uRim.value.setRGB(...S.rim);
+          u.uA.value = .93 * s.a; u.uLots.value = s.wo / UNIT; u.uIn.value = s.isBid ? 1 : -1; u.uGlow.value = (s.strong ? .05 : 0) + fa * .2 + hl * .05;
+          b.e.uniforms.uCol.value.copy(S.edge); b.e.uniforms.uA.value = ((s.strong ? .95 : .62 - depth * .3) + fa * .5 + hl * .4) * s.a;
+          b.body.userData.t = s.t;
+          if (s.live) pk.push(b.body);
+        }
+        if (s.wm > .02) { // your resting order: an outlined block at the back of the queue
+          const m = get(mines, mi++, block);
+          m.at(dir * (IN + s.wo + s.wm / 2), y, 0, s.wm, SH + .16, SD + .16);
+          const u = m.m.uniforms;
+          u.uBase.value.setRGB(...S.rim.map(v => v * .07)); u.uRim.value.setRGB(...S.rim.map(v => v * .7));
+          u.uA.value = .55 * s.a; u.uLots.value = 0; u.uGlow.value = .02 + fa * .3;
+          m.e.uniforms.uCol.value.copy(C.ink); m.e.uniforms.uA.value = .95 * s.a;
+          m.body.userData.t = s.t;
+          if (s.live) pk.push(m.body);
+        }
+        if (s.wo + s.wm > .02) {
+          const ls = LS.get(), txt = s.m ? `${s.o}+${s.m}` : String(s.o + s.m), al = s.isBid ? 'translate(-100%,-50%)' : 'translate(0,-50%)';
+          if (ls.key !== txt) { ls.key = txt; ls.el.textContent = txt; }
+          const [lx, lyy] = proj(dir * (IN + .22), y, ZF);
+          put(ls, lx, lyy, fade(y) * s.a, al);
+          if (s.wm > .02) { // 'you' just past your block, and never on top of the size
+            const ly = LY.get(); if (ly.key !== 1) { ly.key = 1; ly.el.textContent = 'you'; }
+            setCls(ly, 'ly ' + (s.isBid ? 'bd' : 'ak'));
+            let [yx, yy] = proj(dir * (IN + s.wo + s.wm + .3), y, ZF);
+            const clear = lx + dir * (txt.length * 7.3 + 6);
+            yx = s.isBid ? Math.min(yx, clear) : Math.max(yx, clear);
+            put(ly, yx, yy, fade(y) * s.a, al);
+          }
+        }
+      }
+      for (let i = li; i < levels.length; i++) levels[i].off();
+      for (let i = mi; i < mines.length; i++) mines[i].off();
+      LS.end(); LY.end();
+      pickables = pk;
+
+      // rungs on the spine and behind the slabs, scrolling with the rows
+      let ri2 = 0;
+      for (let t = Math.floor(center - WIN - 1); t <= Math.ceil(center + WIN + 1) && ri2 < (2 * WIN + 6) * 6; t++) {
+        const y = rowY(t) - P / 2;
+        rungs.arr.set([-SW / 2, y, ZF + .003, SW / 2, y, ZF + .003], ri2);
+        grid.arr.set([-XW, y, -SD / 2 - .02, XW, y, -SD / 2 - .02], ri2);
+        ri2 += 6;
+      }
+      for (const b of [rungs, grid]) { b.g.attributes.position.needsUpdate = true; b.g.setDrawRange(0, ri2 / 3); }
+
+      // trades: a short flash across the face of the row
+      let fi = 0;
+      for (const [t, f] of flashes) {
+        const y = rowY(t); if (Math.abs(y) > WIN + 1) continue;
+        const p = get(flashP, fi++, () => plate(0));
+        p.e.uniforms.uXf.value = XW * 1.1;
+        p.at(0, y, ZF + .03, 2 * XW, P * .94);
+        p.e.uniforms.uCol.value.copy(f.col); p.e.uniforms.uA.value = Math.max(0, 1 - (now - f.t) / 700) * .22;
+      }
+      for (let i = fi; i < flashP.length; i++) flashP[i].off();
+
+      // the last traded price: a cage round its cell on the spine
+      if (Math.abs(rowY(last)) < WIN + 1) {
+        lastCage.at(0, rowY(last), 0, SW - .14, P * .8, SD + .1);
+        lastCage.e.uniforms.uCol.value.copy(lastUp ? C.up : C.dn);
+        lastCage.e.uniforms.uA.value = Math.max(.4, 1 - (now - lastAt) / 1600);
+      } else lastCage.off();
+
+      // hover (or a fresh tap): the cell of the half-row you would trade
+      if (hv) {
+        const a = hover ? 1 : 1 - (now - tap.at) / 450, d = hv.isBuy ? -1 : 1, y = rowY(hv.t);
+        const x0 = SW / 2 + .06, x1 = XW + .3; // from the edge of the price column outwards; the price itself lights up
+        hovCage.at(d * (x0 + x1) / 2, y, 0, x1 - x0, P * .96, SD + .04);
+        hovFill.at(d * (x0 + x1) / 2, y, ZF + .025, x1 - x0, P * .96);
+        const c = hv.isBuy ? C.upb : C.dnb;
+        hovCage.e.uniforms.uCol.value.copy(c); hovFill.e.uniforms.uCol.value.copy(c);
+        hovCage.e.uniforms.uA.value = .6 * a; hovFill.e.uniforms.uA.value = .06 * a;
+      } else { hovCage.off(); hovFill.off(); }
+
+      // your fills: an outline that runs out along the row and fades (starts at the price cell, never from zero)
+      let qi = 0;
+      for (let i = pulses.length - 1; i >= 0; i--) {
+        const q = pulses[i], p = (now - q.t0) / 650;
+        if (p >= 1) { pulses.splice(i, 1); continue; }
+        const e = 1 - (1 - p) ** 3, c = get(pulseObjs, qi++, () => cage(1));
+        c.at(0, rowY(q.t), 0, SW + .3 + (2 * XW + 1.2 - SW - .3) * e, P * (.84 + .4 * e), SD + .1 + .9 * e);
+        c.e.uniforms.uCol.value.copy(q.col); c.e.uniforms.uA.value = (1 - p) ** 1.5 * .9;
+      }
+      for (let i = qi; i < pulseObjs.length; i++) pulseObjs[i].off();
+
+      // price labels down the spine
+      LP.begin();
+      for (let t = Math.ceil(center - WIN - .5); t <= Math.floor(center + WIN + .5); t++) {
+        const y = rowY(t), op = fade(y);
+        if (op <= .01) continue;
+        const it = LP.get();
+        if (it.key !== t) { it.key = t; const s = fmt(t); it.el.innerHTML = `${s.slice(0, -2)}<b>${s.slice(-2)}</b>`; }
+        setCls(it, 'lp' + (t <= bb ? ' bd' : t >= ba ? ' ak' : '') + (t === bb || t === ba ? ' s' : '') + (hv && hv.t === t ? ' h' : ''));
+        const [px, py] = proj(0, y, ZF);
+        put(it, px, py, op, 'translate(-50%,-50%)');
+      }
+      LP.end();
+    }
+
+    const tmp = new THREE.Vector3();
+    function stepFx(dt, now) {
+      const dec = Math.pow(.94, dt / 16.67), sec = dt / 1000;
+      let n = 0, m = 0;
+      const pt = (x, y, z, col, a, s) => { if (n >= PN) return; pPos.set([x, y, z], n * 3); pCol.set([col.r, col.g, col.b], n * 3); pA[n] = a; pS[n] = s; n++; };
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i], p = (now - s.t0) / s.life;
+        if (p >= 1) { sparks.splice(i, 1); continue; }
+        s.x += s.vx * sec; s.y += s.vy * sec; s.z += s.vz * sec; s.vx *= dec; s.vy *= dec; s.vz *= dec;
+        pt(s.x, s.y, s.z, s.col, (1 - p) * .9, s.r * (1 - p * .5));
+      }
+      for (let i = flyers.length - 1; i >= 0; i--) {
+        const o = flyers[i], p = Math.min(1, (now - o.t0) / o.dur), e = p < .5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;
+        const to = anchor(o.aim ?? o.t, o.where, tmp), f = o.from, c = o.c;
+        o.pos.set((1 - e) ** 2 * f.x + 2 * (1 - e) * e * c.x + e * e * to.x, (1 - e) ** 2 * f.y + 2 * (1 - e) * e * c.y + e * e * to.y, (1 - e) ** 2 * f.z + 2 * (1 - e) * e * c.z + e * e * to.z);
+        o.trail.push(o.pos.clone()); if (o.trail.length > (o.mine ? 10 : 8)) o.trail.shift();
+        const fadeIn = o.mine ? 1 : Math.min(1, p * 5);
+        pt(o.pos.x, o.pos.y, o.pos.z, o.col, (o.mine ? 1 : .8) * fadeIn, o.r * 2);
+        if (o.mine) pt(o.pos.x, o.pos.y, o.pos.z, C.ink, .9, o.r * .9);
+        for (let j = 1; j < o.trail.length && m < TN - 2; j++) {
+          const a = o.trail[j - 1], b = o.trail[j], k0 = (j - 1) / o.trail.length, k1 = j / o.trail.length, al = (o.mine ? .6 : .35) * fadeIn;
+          tPos.set([a.x, a.y, a.z, b.x, b.y, b.z], m * 3);
+          tCol.set([o.col.r, o.col.g, o.col.b, o.col.r, o.col.g, o.col.b], m * 3);
+          tA[m] = k0 * al; tA[m + 1] = k1 * al; m += 2;
+        }
+        if (p >= 1) { flyers.splice(i, 1); o.land(); }
+      }
+      pg.setDrawRange(0, n); tg.setDrawRange(0, m);
+      for (const a of ['position', 'aCol', 'aA', 'aS']) pg.attributes[a].needsUpdate = true;
+      for (const a of ['position', 'aCol', 'aA']) tg.attributes[a].needsUpdate = true;
+    }
+
+    let prev = performance.now(), shownLast = null, shownBB = null, shownBA = null;
+    function frame(now) {
+      const dt = Math.min(100, Math.max(0, now - prev)); prev = now;
+      // hover is picked against what is on screen right now (last frame's camera and rows)
+      hover = ptr ? pick(ptr.x, ptr.y) : null;
+      showTag();
+      const target = (BB() + BA()) / 2;
+      center = reduce ? target : center + (target - center) * (1 - Math.exp(-dt / 260));
+      camStep(dt, now);
+      syncScene(dt, now);
+      stepFx(dt, now);
+      if (onScreen) renderer.render(scene, cam);
+      if (last !== shownLast) { shownLast = last; lastEl.textContent = fmt(last); lastEl.className = lastUp ? 'u' : 'd'; showPos(); }
+      const bb = BB(), ba = BA();
+      if (bb !== shownBB) { shownBB = bb; sellPx.textContent = fmt(bb); }
+      if (ba !== shownBA) { shownBA = ba; buyPx.textContent = fmt(ba); }
+      requestAnimationFrame(frame);
+    }
+
+    resize();
+    center = (BB() + BA()) / 2;
+    (function loop() { if (!document.hidden) flow(); setTimeout(loop, (reduce ? 900 : 260) + Math.random() * 420); })();
+    requestAnimationFrame(frame);
+    return true;
+  }
+}
+</script>
+</body>
+</html>

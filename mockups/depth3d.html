@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Max Carter | Rust Trading Systems Engineer</title>
+<meta name="description" content="Max Carter - Rust Trading Systems Engineer. BSc Computer Science, First Class Honours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#09090b;--ink:#f2f1ed;--mute:#8d8e94;--hair:rgba(242,241,237,.1);--bid2:#4ade80;--ask2:#f87171;--ease:cubic-bezier(.23,1,.32,1);--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;--pad:clamp(16px,4vw,40px)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto auto 1fr auto;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+.wrap{width:100%;max-width:1240px;margin:0 auto;padding-inline:var(--pad)}
+
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:18px}
+.mark{font:500 14px/1 var(--mono);text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+header nav{display:flex;gap:6px}
+header nav a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;text-decoration:none;font-weight:500;font-size:15px;transition:background-color .18s var(--ease)}
+header nav svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
+a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--ink);border-radius:999px}
+
+/* the name owns the top of the page; the 3D lives in its own band underneath and never reaches up here */
+.hero{position:relative;z-index:2;padding-block:clamp(12px,3.5vh,48px) 0}
+h1{margin:0;font-size:min(10rem,calc((100vw - 2 * var(--pad)) / 4.56));white-space:nowrap;line-height:.88;font-weight:600;letter-spacing:-.055em;color:var(--ink)}
+.sub{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 28px;margin:22px 0 0;font-size:clamp(16px,2vw,20px)}
+.sub b{font-weight:500;font-size:clamp(20px,2.4vw,28px);letter-spacing:-.015em}
+.sub span{color:var(--mute)}
+
+.stage{position:relative;min-height:320px;overflow:hidden;margin-top:clamp(4px,2vh,24px);touch-action:pan-y}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 56px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to bottom,transparent,#000 56px,#000 calc(100% - 28px),transparent)}
+.pin{position:absolute;left:0;top:0;pointer-events:none;will-change:transform;white-space:nowrap}
+.mid{text-align:center;font-family:var(--mono);opacity:0;transition:opacity .28s var(--ease)}
+.mid.on{opacity:1}
+.mid b{display:block;font-size:clamp(18px,2.1vw,24px);font-weight:500;letter-spacing:-.02em;line-height:1.2;transition:color .2s var(--ease)}
+.mid b.u{color:var(--bid2)}.mid b.d{color:var(--ask2)}
+.mid small{display:block;font-size:12px;color:var(--mute);letter-spacing:.02em}
+.side{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;opacity:0;transition:opacity .28s var(--ease)}
+.side.on{opacity:.9}
+.side.b{color:var(--bid2)}.side.a{color:var(--ask2)}
+.tip{padding:6px 10px;border-radius:6px;background:rgba(9,9,11,.9);border:1px solid rgba(242,241,237,.16);color:var(--ink);font:12px/1.4 var(--mono);opacity:0;transition:opacity .14s var(--ease)}
+.tip.on{opacity:1}
+.tip i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:7px;vertical-align:1px}
+.tip i.b{background:var(--bid2)}.tip i.a{background:var(--ask2)}
+.tip span{color:var(--mute)}
+
+footer{position:relative;z-index:2;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 20px;padding-block:14px;border-top:1px solid var(--hair);font-size:13px;color:var(--mute)}
+.hint{display:none}
+
+/* without WebGL the page is just the type, centred, with a faint pool of light under it */
+.nogl body{grid-template-rows:auto 1fr auto;background:radial-gradient(60% 40% at 50% 62%,rgba(242,241,237,.04),transparent 70%),var(--bg)}
+.nogl .hero{align-self:center;padding-bottom:6vh}
+.nogl .stage,.nogl .note{display:none}
+
+@media (hover:hover) and (pointer:fine){
+  header nav a:hover{background:rgba(242,241,237,.08)}
+  .hint{display:inline}
+}
+@media (max-width:560px){
+  .sub{gap:4px 20px;margin-top:16px}
+  .stage{min-height:300px}
+}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <a class="mark" href="/">maxc.dev</a>
+  <nav aria-label="Profiles">
+    <a href="https://github.com/maxc-dev/" target="_blank" rel="noopener noreferrer">GitHub <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a>
+    <a href="https://www.linkedin.com/in/mxcr/" target="_blank" rel="noopener noreferrer">LinkedIn <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a>
+  </nav>
+</header>
+
+<section class="wrap hero">
+  <h1>Max Carter</h1>
+  <p class="sub"><b>Rust Trading Systems Engineer</b><span>BSc Computer Science, First Class Honours</span></p>
+</section>
+
+<section class="stage" id="stage" aria-label="EUR/USD order book depth in 3D, simulated">
+  <canvas id="c" aria-hidden="true"></canvas>
+  <span class="pin side b" id="lb" aria-hidden="true">Bids</span>
+  <span class="pin side a" id="la" aria-hidden="true">Asks</span>
+  <div class="pin mid" id="mid"><b id="px">1.08423</b><small id="sp">EUR/USD · spread 0.2 pips</small></div>
+  <div class="pin tip" id="tip" aria-hidden="true"></div>
+</section>
+
+<footer class="wrap">
+  <span>&copy; <span id="yr">2026</span> Max Carter</span>
+  <span class="note">Order book is simulated.<span class="hint"> Hover a step to inspect it.</span></span>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  $('yr').textContent = new Date().getFullYear();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(hover:hover) and (pointer:fine)');
+  const stage = $('stage'), midEl = $('mid'), pxEl = $('px'), spEl = $('sp'), tip = $('tip'), lb = $('lb'), la = $('la');
+
+  // the book: the same simulation as the flat depth chart, with fewer, wider levels
+  const N = 26, STEP = 0.00002, PIP = 0.0001;
+  let mid = 1.08423, spread = 0.00002;
+  const lvl = i => (0.5 + Math.random() * 1.6) * (1 + i * 0.05) * (Math.random() < 0.06 ? 3 : 1);
+  const mk = () => Array.from({length: N}, (_, i) => { const v = lvl(i); return {sz: v, t: v}; });
+  const book = [mk(), mk()];
+  function label() {
+    pxEl.textContent = mid.toFixed(5);
+    spEl.textContent = `EUR/USD · spread ${(spread / PIP).toFixed(1)} pips`;
+  }
+  label();
+
+  // post-processing is optional; only fetch it once three itself has loaded
+  const BASE = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/';
+  const ADDONS = ['shaders/CopyShader.js', 'shaders/LuminosityHighPassShader.js', 'postprocessing/EffectComposer.js',
+    'postprocessing/RenderPass.js', 'postprocessing/ShaderPass.js', 'postprocessing/UnrealBloomPass.js'];
+  const load = u => new Promise((res, rej) => { const s = document.createElement('script'); s.src = BASE + u; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  const nogl = () => document.documentElement.classList.add('nogl');
+  function start() { try { init(); } catch (e) { nogl(); } }
+  if (window.THREE) {
+    Promise.race([ADDONS.reduce((p, u) => p.then(() => load(u)), Promise.resolve()), new Promise(r => setTimeout(r, 2500))])
+      .catch(() => {}).then(start);
+  } else nogl();
+
+  function init() {
+    const cv = $('c');
+    const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
+    const BGHEX = 0x09090b, BG = new THREE.Color(BGHEX);
+    renderer.setClearColor(BG, 1);
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(BGHEX, 20, 60);
+    const cam = new THREE.PerspectiveCamera(32, 1, .1, 300);
+
+    // world: price runs along x (bids left, asks right), cumulative size is height, the walls have thickness in z
+    const LW = .48, D = 1.7, ZF = D / 2, ZB = -D / 2, HMAX = 6.2, SPAN = N * LW;
+    let HT = HMAX; const topU = { value: HMAX };   // wall height; taller on narrow stages, where price is compressed instead
+    const SIDE = [
+      { dir: -1, base: [.006, .036, .018], rim: [.133, .773, .369], edge: [.29, .87, .5], gain: 1 },
+      { dir: 1, base: [.05, .008, .008], rim: [.937, .267, .267], edge: [.97, .44, .44], gain: 1.2 }   // red reads darker than green; lift it to match
+    ];
+
+    // dark glass: colour gathers toward the top of the wall, a fresnel rim lights the facets that turn away,
+    // the hovered step glows, the mirrored copy fades below the floor, everything fogs out with distance
+    const VS = `attribute float aL; attribute float aT; varying float vT; varying vec3 vN; varying vec3 vV; varying vec3 vW; varying vec3 vNw; varying float vD; varying float vL;
+      void main(){ vL = aL; vT = aT; vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; vec4 mv = viewMatrix * w;
+        vN = normalize(normalMatrix * normal); vNw = normalize(mat3(modelMatrix) * normal); vV = normalize(-mv.xyz); vD = -mv.z;
+        gl_Position = projectionMatrix * mv; }`;
+    const FS = `uniform vec3 uBase; uniform vec3 uRim; uniform vec3 uBg; uniform vec2 uFog; uniform float uA; uniform float uMirror; uniform float uTop; uniform float uHot; uniform float uFlash; uniform vec2 uWave; uniform float uGain;
+      varying vec3 vN; varying vec3 vV; varying vec3 vW; varying vec3 vNw; varying float vD; varying float vL; varying float vT;
+      void main(){
+        float f = 1.0 - abs(dot(normalize(vN), normalize(vV)));
+        float h = clamp(abs(vW.y) / uTop, 0.0, 1.0);
+        float top = max(normalize(vNw).y, 0.0);
+        float side = 1.0 - abs(normalize(vNw).y);
+        vec3 col = uBase * (.3 + 1.6 * h) + uRim * (pow(f, 3.0) * .28 + .02 + top * (.025 + .07 * h));
+        col += uRim * side * (pow(vT, 7.0) * .16 + pow(vT, 2.0) * .035);
+        float hot = 1.0 - step(.5, abs(vL - uHot));
+        col += uRim * hot * (.08 + .22 * h + top * .25);
+        col += uRim * uFlash * (1.0 - step(.5, vL)) * .6;
+        float wv = exp(-pow((abs(vW.x) - uWave.x) * 1.6, 2.0)) * uWave.y;
+        col += uRim * wv * (top * .4 + side * pow(vT, 5.0) * .45);
+        float a = uA;
+        if (uMirror > .5) { a *= .8 * exp(vW.y * .38); col *= .9; }
+        col *= uGain;
+        col = mix(col, uBg, smoothstep(uFog.x, uFog.y, vD));
+        gl_FragColor = vec4(col, a);
+      }`;
+    const fogU = { value: new THREE.Vector2(20, 60) };
+    const wallMat = (s, mirror) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, transparent: true, side: THREE.DoubleSide,
+      polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, depthWrite: !mirror,
+      uniforms: { uBase: { value: new THREE.Color(...s.base) }, uRim: { value: new THREE.Color(...s.rim) }, uBg: { value: BG }, uFog: fogU,
+        uA: { value: 1 }, uMirror: { value: mirror ? 1 : 0 }, uTop: topU, uHot: { value: -9 }, uFlash: { value: 0 }, uWave: { value: new THREE.Vector2(0, 0) }, uGain: { value: s.gain } } });
+
+    // the mirror world: everything under the lacquer floor, flipped
+    const mirror = new THREE.Group(); mirror.scale.y = -1; scene.add(mirror);
+
+    // one extruded stepped wall per side: per level a front, back, top and riser quad, plus an end cap; topology fixed, positions live
+    const QUADS = N * 4 + 1, SEGS = N * 5 + 6;
+    for (const s of SIDE) {
+      const pos = new Float32Array(QUADS * 12), nor = new Float32Array(QUADS * 12), lv = new Float32Array(QUADS * 4), tv = new Float32Array(QUADS * 4), idx = [];
+      for (let q = 0; q < QUADS; q++) {
+        const b = q * 4; idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
+        const k = q < N * 4 ? q % 4 : 4, L = q < N * 4 ? q >> 2 : N - 1;
+        const n = [[0, 0, 1], [0, 0, -1], [0, 1, 0], [-s.dir, 0, 0], [s.dir, 0, 0]][k];
+        const T = [[0, 0, 1, 1], [0, 0, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1], [0, 1, 1, 0]][k];
+        for (let v = 0; v < 4; v++) { nor.set(n, (b + v) * 3); lv[b + v] = L; tv[b + v] = T[v]; }
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
+      g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+      g.setAttribute('aL', new THREE.BufferAttribute(lv, 1));
+      g.setAttribute('aT', new THREE.BufferAttribute(tv, 1));
+      g.setIndex(idx);
+      g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, HMAX / 2, 0), SPAN + 14);
+      s.pos = pos; s.geo = g;
+      s.mat = wallMat(s, false); s.mmat = wallMat(s, true);
+      s.mesh = new THREE.Mesh(g, s.mat); s.mesh.renderOrder = 3; s.mesh.userData.side = s;
+      const rm = new THREE.Mesh(g, s.mmat); rm.renderOrder = 1;
+      scene.add(s.mesh); mirror.add(rm);
+
+      // lit edges: the front and back step profiles, the nose of every step across the thickness, the end cap and the floor line
+      const epos = new Float32Array(SEGS * 6), ecol = new Float32Array(SEGS * 6);
+      const eg = new THREE.BufferGeometry();
+      eg.setAttribute('position', new THREE.BufferAttribute(epos, 3).setUsage(THREE.DynamicDrawUsage));
+      eg.setAttribute('color', new THREE.BufferAttribute(ecol, 3).setUsage(THREE.DynamicDrawUsage));
+      eg.boundingSphere = g.boundingSphere;
+      s.epos = epos; s.ecol = ecol; s.egeo = eg;
+      s.emat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+      s.ermat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: .3, blending: THREE.AdditiveBlending, depthWrite: false });
+      const el = new THREE.LineSegments(eg, s.emat); el.renderOrder = 4; scene.add(el);
+      s.xmat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: .16, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false });
+      const ex = new THREE.LineSegments(eg, s.xmat); ex.renderOrder = 4; scene.add(ex);
+      const er = new THREE.LineSegments(eg, s.ermat); er.renderOrder = 1; mirror.add(er);
+      s.hot = -1; s.flash = 0; s.wave = 0; s.waveA = 0; s.gap = 0; s.cum = new Float32Array(N); s.h = new Float32Array(N);
+      paint(s);
+    }
+
+    // edge brightness per segment kind, re-painted when the hovered step or a trade flash changes
+    function paint(s) {
+      const c = s.edge, hot = s.hot, fl = s.flash;
+      let e = 0;
+      const put = (k, r, g, b) => { for (let v = 0; v < 2; v++) { s.ecol[(e * 2 + v) * 3] = r * k; s.ecol[(e * 2 + v) * 3 + 1] = g * k; s.ecol[(e * 2 + v) * 3 + 2] = b * k; } e++; };
+      for (let i = 0; i < N; i++) {
+        const lit = i === hot, f = i === 0 ? fl : 0;
+        const [r, g, b] = lit ? [1, .99, .97] : c;
+        const w = s.waveA ? Math.exp(-(((s.gap + (i + .5) * LW - s.wave) * 1.6) ** 2)) * s.waveA : 0;
+        const boost = 1 + f * .8 + w * 1.4;
+        put((lit ? 1 : .95) * boost, r, g, b);   // front riser
+        put((lit ? 1 : .95) * boost, r, g, b);   // front top
+        put((lit ? .45 : .3) * boost, ...c);      // back riser
+        put((lit ? .6 : .34) * boost, ...c);      // back top
+        put((lit ? .9 : .5) * boost, r, g, b);   // nose across the thickness
+      }
+      put(.55, ...c); put(.22, ...c); put(.4, ...c);  // end cap front, back, top
+      put(.28, ...c); put(.12, ...c); put(.2, ...c);  // floor lines front, back, inner foot
+      s.egeo.attributes.color.needsUpdate = true;
+    }
+
+    // write the live wall for one side
+    function shape(s, gap) {
+      const P = s.pos, E = s.epos, h = s.h, dir = s.dir;
+      const xe = i => dir * (gap + i * LW);
+      let q = 0, e = 0;
+      const quad = (a, b, c, d) => { P.set(a, q * 12); P.set(b, q * 12 + 3); P.set(c, q * 12 + 6); P.set(d, q * 12 + 9); q++; };
+      const seg = (a, b) => { E.set(a, e * 6); E.set(b, e * 6 + 3); e++; };
+      for (let i = 0; i < N; i++) {
+        const x0 = xe(i), x1 = xe(i + 1), y = h[i], yp = i ? h[i - 1] : 0;
+        quad([x0, 0, ZF], [x1, 0, ZF], [x1, y, ZF], [x0, y, ZF]);
+        quad([x0, 0, ZB], [x1, 0, ZB], [x1, y, ZB], [x0, y, ZB]);
+        quad([x0, y, ZF], [x1, y, ZF], [x1, y, ZB], [x0, y, ZB]);
+        quad([x0, yp, ZF], [x0, y, ZF], [x0, y, ZB], [x0, yp, ZB]);
+        seg([x0, yp, ZF], [x0, y, ZF]); seg([x0, y, ZF], [x1, y, ZF]);
+        seg([x0, yp, ZB], [x0, y, ZB]); seg([x0, y, ZB], [x1, y, ZB]);
+        seg([x0, y, ZF], [x0, y, ZB]);
+      }
+      const xn = xe(N), yn = h[N - 1], x0 = xe(0);
+      quad([xn, 0, ZF], [xn, yn, ZF], [xn, yn, ZB], [xn, 0, ZB]);
+      seg([xn, yn, ZF], [xn, 0, ZF]); seg([xn, yn, ZB], [xn, 0, ZB]); seg([xn, yn, ZF], [xn, yn, ZB]);
+      seg([x0, 0, ZF], [xn, 0, ZF]); seg([x0, 0, ZB], [xn, 0, ZB]); seg([x0, 0, ZF], [x0, 0, ZB]);
+      s.geo.attributes.position.needsUpdate = true; s.egeo.attributes.position.needsUpdate = true;
+    }
+
+    // the floor: dark lacquer, a faint price grid, a pool of warm light in the valley, colour spilling off the walls, a ring for each trade
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(260, 160), new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, extensions: { derivatives: true },
+      uniforms: { uBg: { value: BG }, uFog: fogU, uLW: { value: LW }, uSpan: { value: SPAN }, uZF: { value: ZF },
+        uBid: { value: new THREE.Color(0x22c55e) }, uAsk: { value: new THREE.Color(0xef4444) }, uInk: { value: new THREE.Color(0xf2f1ed) },
+        uPool: { value: 0 }, uRing: { value: 0 }, uRingCol: { value: new THREE.Color() }, uLift: { value: 0 } },
+      vertexShader: `varying vec3 vW; varying float vD; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; vec4 mv = viewMatrix * w; vD = -mv.z; gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `uniform vec3 uBg; uniform vec2 uFog; uniform float uLW; uniform float uSpan; uniform float uZF; uniform vec3 uBid; uniform vec3 uAsk; uniform vec3 uInk;
+        uniform float uPool; uniform float uRing; uniform vec3 uRingCol; uniform float uLift; varying vec3 vW; varying float vD;
+        void main(){
+          vec2 c = vec2(vW.x / (uLW * 5.0), vW.z / 1.6);
+          vec2 g = abs(fract(c) - .5) / fwidth(c);
+          float line = (1.0 - min(min(g.x, g.y), 1.0)) * exp(-vD * .04);
+          float ax = abs(vW.x), r = length(vW.xz * vec2(1.0, 1.4));
+          float pool = (exp(-r * r * .16) * .12 + exp(-r * .45) * .035) * uPool;
+          float front = exp(-max(vW.z - uZF, 0.0) * .38) * step(-uZF, vW.z);
+          float reach = smoothstep(.5, uSpan, ax) * (1.0 - smoothstep(uSpan, uSpan + 3.0, ax));
+          vec3 spill = (vW.x < 0.0 ? uBid : uAsk) * front * reach * .055 * uPool;
+          float rr = uRing * 8.0, ring = uRing > 0.0 ? exp(-pow(r - rr, 2.0) * 2.2) * (1.0 - uRing) * .32 : 0.0;
+          vec3 col = uBg + vec3(.032) * line + uInk * pool + spill + uRingCol * (ring + uLift * exp(-r * r * .3) * .18);
+          float a = .5 + .42 * smoothstep(10.0, 50.0, vD);
+          col = mix(col, uBg, smoothstep(uFog.x, uFog.y, vD));
+          gl_FragColor = vec4(col, a);
+        }`
+    }));
+    floor.rotation.x = -Math.PI / 2; floor.renderOrder = 2; scene.add(floor);
+
+    // a hairline from the valley floor up to the mid price
+    const hairMat = new THREE.LineBasicMaterial({ color: 0xf2f1ed, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+    const hair = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 1, 0)]), hairMat);
+    hair.renderOrder = 5; scene.add(hair);
+
+    // a soft column of light at the spread that flares when a trade prints
+    const beamMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uCol: { value: new THREE.Color(0xf2f1ed) }, uI: { value: 0 } },
+      vertexShader: `varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+      fragmentShader: `uniform vec3 uCol; uniform float uI; varying vec2 vU;
+        void main(){ float x = 1.0 - abs(vU.x - .5) * 2.0; float a = pow(x, 3.0) * pow(1.0 - vU.y, 1.6) * uI; gl_FragColor = vec4(uCol * a, a); }` });
+    const beam = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), beamMat); beam.renderOrder = 5; scene.add(beam);
+
+    // sparks that lift off the valley floor when a trade prints
+    const PN = 240, pPos = new Float32Array(PN * 3), pCol = new Float32Array(PN * 3), pA = new Float32Array(PN), pS = new Float32Array(PN);
+    const pV = new Float32Array(PN * 3), pL = new Float32Array(PN), pM = new Float32Array(PN);
+    for (let i = 0; i < PN; i++) pPos[i * 3 + 1] = -99;
+    const pg = new THREE.BufferGeometry();
+    pg.setAttribute('position', new THREE.BufferAttribute(pPos, 3).setUsage(THREE.DynamicDrawUsage));
+    pg.setAttribute('aCol', new THREE.BufferAttribute(pCol, 3));
+    pg.setAttribute('aA', new THREE.BufferAttribute(pA, 1).setUsage(THREE.DynamicDrawUsage));
+    pg.setAttribute('aS', new THREE.BufferAttribute(pS, 1));
+    const pmat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uPx: { value: 1 } },
+      vertexShader: `attribute vec3 aCol; attribute float aA; attribute float aS; uniform float uPx; varying vec3 vC; varying float vA;
+        void main(){ vC = aCol; vA = aA; vec4 mv = modelViewMatrix * vec4(position,1.0); gl_PointSize = aS * uPx * (70.0 / -mv.z); gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `varying vec3 vC; varying float vA; void main(){ float d = length(gl_PointCoord - .5); float a = smoothstep(.5, .0, d) * vA; gl_FragColor = vec4(vC * a, a); }` });
+    const pts = new THREE.Points(pg, pmat); pts.frustumCulled = false; pts.renderOrder = 6; scene.add(pts);
+    let pi = 0;
+    function spark(col) {
+      const i = pi, j = i * 3; pi = (pi + 1) % PN;
+      pPos[j] = (Math.random() - .5) * .5; pPos[j + 1] = .02; pPos[j + 2] = (Math.random() - .5) * D * .8;
+      pV[j] = (Math.random() - .5) * .9; pV[j + 1] = 1.5 + Math.random() * 2.8; pV[j + 2] = (Math.random() - .3) * .5;
+      const w = .25 + Math.random() * .6;
+      pCol[j] = col[0] + (1 - col[0]) * w; pCol[j + 1] = col[1] + (1 - col[1]) * w; pCol[j + 2] = col[2] + (1 - col[2]) * w;
+      pL[i] = pM[i] = 1 + Math.random() * 1.3; pS[i] = 1.4 + Math.random() * 2;
+    }
+
+    // bloom when the post-processing scripts loaded; plain rendering otherwise
+    let composer = null;
+    if (THREE.EffectComposer && THREE.RenderPass && THREE.UnrealBloomPass) {
+      try {
+        const rt = renderer.capabilities.isWebGL2 && THREE.WebGLMultisampleRenderTarget ? new THREE.WebGLMultisampleRenderTarget(4, 4, { format: THREE.RGBAFormat }) : undefined;
+        composer = new THREE.EffectComposer(renderer, rt);
+        composer.addPass(new THREE.RenderPass(scene, cam));
+        composer.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(256, 256), 1.05, .55, .17));
+      } catch (e) { composer = null; }
+    }
+
+    // camera: orbit params around a target, fitted to the stage's shape (a #cam= hash pins it, for tuning)
+    const DEG = Math.PI / 180, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+    const ss = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+    let pin = null;
+    const hc = location.hash.match(/cam=([-\d.,]+)/);
+    if (hc) {
+      const a = hc[1].split(',').map(Number), dx = a[0] - a[3], dy = a[1] - a[4], dz = a[2] - a[5], d = Math.hypot(dx, dy, dz);
+      pin = { tx: a[3], ty: a[4], tz: a[5], yaw: Math.atan2(dx, dz), pitch: Math.asin(dy / d), d, fov: a[6] || 32, ht: a[7] || HMAX };
+    }
+    let SW = 1, SH = 1, rest = null;
+    function fit() {
+      if (pin) return pin;
+      const asp = SW / SH, t = ss(.9, 3, asp);
+      const fov = lerp(42, 32, t), yaw = lerp(-6, -18, t) * DEG, pitch = lerp(12, 1.4, t) * DEG;
+      const half = lerp(SPAN * .62, SPAN * .95, t), hs = lerp(2.6, 1, t), tf = lerp(.32, .42, t);
+      const tanH = Math.tan(fov * DEG / 2) * asp;
+      const d = half * Math.cos(yaw) / tanH + half * Math.abs(Math.sin(yaw)) * Math.cos(pitch);
+      const ht = HMAX * hs, v = { tx: .3, ty: ht * tf, tz: 0, yaw, pitch, d, fov, ht };
+      // on short stages, back off until the visible wall tops sit inside the band with some air above
+      const c = new THREE.PerspectiveCamera(fov, asp, .1, 300), p = new THREE.Vector3();
+      for (let k = 0; k < 30; k++) {
+        c.position.set(v.tx + v.d * Math.sin(yaw) * Math.cos(pitch), v.ty + v.d * Math.sin(pitch), v.d * Math.cos(yaw) * Math.cos(pitch));
+        c.lookAt(v.tx, v.ty, 0); c.updateMatrixWorld();
+        let top = -1;
+        for (let j = 0; j <= 40; j++) for (const dir of [-1, 1]) {
+          const x = j / 40; p.set(dir * x * SPAN, ht * x ** 1.3, ZF).project(c);
+          if (Math.abs(p.x) <= 1 && p.z < 1) top = Math.max(top, p.y);
+        }
+        if (top <= .72) break;
+        v.d *= 1.04;
+      }
+      return v;
+    }
+    const ptr = { x: 0, y: 0, tx: 0, ty: 0, cx: -1, cy: -1 };
+    function resize() {
+      SW = stage.clientWidth; SH = stage.clientHeight;
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      renderer.setPixelRatio(dpr); renderer.setSize(SW, SH, false);
+      if (composer) { composer.setPixelRatio(dpr); composer.setSize(SW, SH); }
+      rest = fit(); HT = topU.value = rest.ht; cam.fov = rest.fov; cam.aspect = SW / SH; cam.updateProjectionMatrix();
+      pmat.uniforms.uPx.value = dpr * clamp(SH / 520, .7, 1.3);
+      if (reduce) render(performance.now());
+    }
+    new ResizeObserver(resize).observe(stage);
+
+    // pointer: parallax from anywhere on the page, inspection only over the stage
+    addEventListener('pointermove', e => { ptr.tx = e.clientX / innerWidth * 2 - 1; ptr.ty = e.clientY / innerHeight * 2 - 1; }, { passive: true });
+    let tapUntil = 0;
+    stage.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const r = stage.getBoundingClientRect(); ptr.cx = e.clientX - r.left; ptr.cy = e.clientY - r.top; if (reduce) render(performance.now()); });
+    stage.addEventListener('pointerleave', e => { if (e.pointerType !== 'mouse') return; ptr.cx = -1; if (reduce) render(performance.now()); });
+    stage.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; const r = stage.getBoundingClientRect(); ptr.cx = e.clientX - r.left; ptr.cy = e.clientY - r.top; tapUntil = performance.now() + 2600; if (reduce) { render(performance.now()); setTimeout(() => render(performance.now()), 2700); } });
+
+    const ray = new THREE.Raycaster(), v2 = new THREE.Vector2(), v3 = new THREE.Vector3();
+    function pick() {
+      if (ptr.cx < 0) return null;
+      if (!fine.matches && performance.now() > tapUntil) return null;
+      v2.set(ptr.cx / SW * 2 - 1, -(ptr.cy / SH) * 2 + 1); ray.setFromCamera(v2, cam);
+      const hit = ray.intersectObjects(SIDE.map(s => s.mesh))[0];
+      if (!hit) return null;
+      const s = hit.object.userData.side, i = s.geo.attributes.aL.array[hit.face.a];
+      return { s, i };
+    }
+    const proj = (x, y, z) => { v3.set(x, y, z).project(cam); return [(v3.x + 1) / 2 * SW, (1 - v3.y) / 2 * SH, v3.z]; };
+    const place = (el, p, ax, ay) => { el.style.transform = `translate(${Math.round(p[0])}px,${Math.round(p[1])}px) translate(${ax}%,${ay}%)`; };
+
+    // simulation and staging state
+    const t0 = performance.now();
+    let last = t0, acc = 0, lastMid = t0, nextTrade = t0 + 2600, maxY = 0, gap = 0, ring = 0, lift = 0, flashT = 0, visible = true;
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(stage);
+    const ease3 = t => 1 - (1 - t) ** 3;
+    function sim(dt, now) {
+      acc += dt * 1000;
+      while (acc > 90) {
+        acc -= 90;
+        for (let j = 0; j < 4; j++) { const side = book[Math.random() < .5 ? 0 : 1], i = Math.floor(Math.random() ** 1.6 * N); side[i].t = lvl(i); }
+      }
+      if (now - lastMid > 1100) {
+        lastMid = now;
+        const r = Math.random();
+        const was = mid;
+        if (r < .35) mid += STEP / 2; else if (r < .7) mid -= STEP / 2;
+        spread = (1 + Math.floor(Math.random() * 3)) * 0.00001;
+        label();
+        if (mid !== was) { pxEl.className = mid > was ? 'u' : 'd'; flashT = now; }
+      }
+      const k = 1 - Math.exp(-dt * 4.3);
+      for (const side of book) for (const l of side) l.sz += (l.t - l.sz) * k;
+      // a trade takes liquidity at the touch: light at the spread, a few sparks, the touch step dips
+      if (now > nextTrade && now - t0 > 2600) {
+        nextTrade = now + 900 + Math.random() * 2400;
+        const buy = Math.random() < .5, s = SIDE[buy ? 1 : 0], hit = book[buy ? 1 : 0];
+        hit[0].t *= .25 + Math.random() * .35; hit[0].sz *= .7;
+        s.flash = 1; s.wave = 0; s.waveA = 1; ring = .001; lift = 1; flashT = now;
+        floor.material.uniforms.uRingCol.value.setRGB(...s.edge);
+        const n = 14 + Math.floor(Math.random() * 10); for (let j = 0; j < n; j++) spark(s.edge);
+        beamMat.uniforms.uCol.value.setRGB(...s.edge);
+      }
+      if (flashT && now - flashT > 500) { pxEl.className = ''; flashT = 0; }
+    }
+
+    let hot = null;
+    function render(now) {
+      const dt = reduce ? 0 : Math.max(0, Math.min(.05, (now - last) / 1000)); last = now;
+      const age = reduce ? 99 : (now - t0) / 1000;
+      if (!reduce) sim(dt, now);
+
+      // heights: cumulative size, scaled to the taller side; on entrance the true shape slides up out of the floor
+      let top = 0;
+      for (const [k, s] of SIDE.entries()) { let c = 0; for (let i = 0; i < N; i++) s.cum[i] = (c += book[k][i].sz); top = Math.max(top, c); }
+      const target = top * 1.06;
+      maxY = maxY ? maxY + (target - maxY) * (reduce ? 1 : 1 - Math.exp(-dt * 2.4)) : target;
+      const g1 = spread / 2 / STEP * LW;
+      gap = gap ? gap + (g1 - gap) * (1 - Math.exp(-dt * 6)) : g1;
+      const sink = reduce ? 0 : (1 - ease3(clamp((age - .15) / 1.7, 0, 1))) * HT * 1.02;
+      for (const s of SIDE) {
+        for (let i = 0; i < N; i++) s.h[i] = Math.max(.012, s.cum[i] / maxY * HT - sink);
+        shape(s, gap);
+        s.flash = Math.max(0, s.flash - dt * 2.2); s.gap = gap;
+        s.mat.uniforms.uFlash.value = s.mmat.uniforms.uFlash.value = s.flash * s.flash;
+        if (s.waveA) { s.wave += dt * 10; s.waveA = Math.max(0, 1 - s.wave / (SPAN + 1)) ** 1.5; }
+        s.mat.uniforms.uWave.value.set(s.wave, s.waveA * .9); s.mmat.uniforms.uWave.value.copy(s.mat.uniforms.uWave.value);
+      }
+      const intro = reduce ? 1 : ease3(clamp((age - .1) / 1.6, 0, 1));
+      for (const s of SIDE) { s.mat.uniforms.uA.value = s.mmat.uniforms.uA.value = clamp(intro * 2, 0, 1); s.emat.opacity = intro; s.ermat.opacity = .3 * intro; s.xmat.opacity = .16 * intro; }
+      if (ring > 0) { ring += dt / 1.5; if (ring >= 1) ring = 0; }
+      lift = Math.max(0, lift - dt * 1.6);
+      floor.material.uniforms.uRing.value = ring; floor.material.uniforms.uLift.value = lift * lift;
+      floor.material.uniforms.uPool.value = intro;
+
+      // camera: settles in from higher and further during the entrance, then drifts gently with the pointer
+      ptr.x += (ptr.tx - ptr.x) * (1 - Math.exp(-dt * 3)); ptr.y += (ptr.ty - ptr.y) * (1 - Math.exp(-dt * 3));
+      const v = rest, settle = reduce ? 0 : (1 - ease3(clamp(age / 2.8, 0, 1)));
+      const sway = reduce ? 0 : Math.sin(now / 7000) * 1.4 * DEG;
+      const yaw = v.yaw + (reduce ? 0 : ptr.x * 5 * DEG) + sway - settle * 14 * DEG;
+      const pitch = v.pitch + (reduce ? 0 : -ptr.y * 2.2 * DEG) + settle * 9 * DEG;
+      const d = v.d * (1 + settle * .35);
+      cam.position.set(v.tx + d * Math.sin(yaw) * Math.cos(pitch), v.ty + d * Math.sin(pitch), v.tz + d * Math.cos(yaw) * Math.cos(pitch));
+      cam.lookAt(v.tx, v.ty, v.tz);
+      cam.updateMatrixWorld();
+      fogU.value.set(v.d * .9, v.d * 2.6); scene.fog.near = fogU.value.x; scene.fog.far = fogU.value.y;
+
+      // the mid price floats above the valley on a hairline
+      const ly = HT * .62;
+      hair.scale.y = ly - .35; hairMat.opacity = (.22 + lift * .5) * intro;
+      beam.quaternion.copy(cam.quaternion); beam.scale.set(1.1, ly * 1.1, 1); beam.position.set(0, ly * .55, 0);
+      beamMat.uniforms.uI.value = lift * lift * .55;
+      const pm = proj(0, ly, 0); place(midEl, pm, -50, -100); midEl.classList.toggle('on', intro > .5);
+      const ps = SIDE.map(s => proj(s.dir * (gap + 5.5 * LW), 0, ZF + .7));
+      place(lb, ps[0], -50, 0); place(la, ps[1], -50, 0);
+      lb.classList.toggle('on', intro > .8); la.classList.toggle('on', intro > .8);
+
+      // hover: light the step under the pointer and read it out
+      const nh = intro > .9 ? pick() : null;
+      const key = nh ? nh.s.dir * 100 + nh.i : null, was = hot ? hot.s.dir * 100 + hot.i : null;
+      if (key !== was) {
+        if (hot) { hot.s.hot = -1; hot.s.mat.uniforms.uHot.value = -9; }
+        hot = nh;
+        if (hot) { hot.s.hot = hot.i; hot.s.mat.uniforms.uHot.value = hot.i; }
+        for (const s of SIDE) paint(s);
+      } else if (!reduce) for (const s of SIDE) if (s.flash > 0 || s.waveA > 0) paint(s);
+      if (hot) {
+        const s = hot.s, i = hot.i, bid = s.dir < 0;
+        const p = mid + s.dir * (spread / 2 + i * STEP);
+        tip.innerHTML = `<i class="${bid ? 'b' : 'a'}"></i>${p.toFixed(5)} <span>·</span> ${s.cum[i].toFixed(1)}M <span>${bid ? 'bid' : 'offered'}</span>`;
+        const pt = proj(s.dir * (gap + (i + .5) * LW), s.h[i], ZF);
+        pt[0] = clamp(pt[0], 110, SW - 110); place(tip, pt, -50, -135);
+        tip.classList.add('on');
+      } else tip.classList.remove('on');
+
+      // sparks rise, slow, and fade
+      for (let i = 0; i < PN; i++) {
+        if (pL[i] <= 0) { pA[i] = 0; continue; }
+        pL[i] -= dt; const j = i * 3;
+        pV[j + 1] *= 1 - dt * .9;
+        pPos[j] += pV[j] * dt; pPos[j + 1] += pV[j + 1] * dt; pPos[j + 2] += pV[j + 2] * dt;
+        const t = Math.max(0, pL[i] / pM[i]); pA[i] = Math.min(1, (1 - t) * 8) * t;
+      }
+      pg.attributes.position.needsUpdate = true; pg.attributes.aA.needsUpdate = true; pg.attributes.aCol.needsUpdate = true; pg.attributes.aS.needsUpdate = true;
+
+      if (composer) composer.render(); else renderer.render(scene, cam);
+    }
+    function loop(now) { if (visible) render(now); else last = now; requestAnimationFrame(loop); }
+    resize();
+    if (reduce) render(performance.now()); else requestAnimationFrame(loop);
+  }
+}
+</script>
+</body>
+</html>
