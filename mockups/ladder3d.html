@@ -46,6 +46,7 @@ h1{margin:0;font-size:clamp(3.4rem,9vw,8.4rem);line-height:.9;font-weight:600;le
 .lp.bd b{color:var(--up)}.lp.ak b{color:var(--dn)}
 .lp.s b{font-size:15px}
 .lp.s.bd{color:var(--up)}.lp.s.ak{color:var(--dn)}
+.lp.h{color:#b9bac0}.lp.h b{color:var(--ink)}
 .ls{font:500 12px/1 var(--mono);color:rgba(242,241,237,.8)}
 .ly{font:500 10px/1 var(--mono);letter-spacing:.03em}
 .ly.bd{color:var(--upb)}.ly.ak{color:var(--dnb)}
@@ -153,7 +154,7 @@ footer{font-size:13px;color:var(--mute)}
     const renderer = new THREE.WebGLRenderer({canvas: cv, context: gl, antialias: true, alpha: true});
     renderer.setClearColor(0x000000, 0);
     const scene = new THREE.Scene();
-    const cam = new THREE.PerspectiveCamera(26, 1, .5, 400);
+    const cam = new THREE.PerspectiveCamera(34, 1, .5, 400);
 
     const lastEl = $('last'), posEl = $('pos'), toasts = $('toasts'), tag = $('tag'), buyPx = $('buyPx'), sellPx = $('sellPx');
     const TICK = 1e-5;
@@ -244,7 +245,7 @@ footer{font-size:13px;color:var(--mute)}
     }
 
     // ---------- 3D layout, in world units: one row per tick, bids to the left (-x), offers to the right (+x)
-    const P = 1, WIN = 11, SH = .52, SD = 1.9, ZF = SD / 2, SW = 4.1, GAP = .26, IN = SW / 2 + GAP;
+    const P = 1, WIN = 11, SH = .5, SD = 1.1, ZF = SD / 2, SW = 4.1, GAP = .26, IN = SW / 2 + GAP;
     let ROOM = 7.5, UNIT = ROOM / 9, XW = IN + ROOM, W = 1, H = 1, DPR = 1;
     const rowY = t => (t - center) * P;
     const fade = y => { const a = Math.abs(y), e0 = WIN - 1.5, e1 = WIN + .5; if (a <= e0) return 1; if (a >= e1) return 0; const k = (a - e0) / (e1 - e0); return 1 - k * k * (3 - 2 * k); };
@@ -346,7 +347,8 @@ footer{font-size:13px;color:var(--mute)}
       fragmentShader: `varying vec3 vC; varying float vA; void main(){ gl_FragColor = vec4(vC, vA); }`}));
     trails.frustumCulled = false; trails.renderOrder = 4; scene.add(trails);
 
-    // picking: the visible slabs and the spine first, then the whole ladder volume, then its front plane
+    // picking: a ray through the pointer, against what is drawn: the slabs and your blocks (each knows its row) and the
+    // spine (row from the hit height); in the gaps, the ladder's own volume; outside it, the plane of its face.
     const hull = new THREE.Mesh(box, new THREE.MeshBasicMaterial());
     const front = new THREE.Plane(new THREE.Vector3(0, 0, 1), -ZF);
     const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -372,7 +374,7 @@ footer{font-size:13px;color:var(--mute)}
     }
 
     // ---------- camera: a 3/4 view from the right, fitted to the box; drift and parallax stay small
-    let YAW = .5, PITCH = .2;
+    let YAW = .3, PITCH = .2;
     const hc = location.hash.match(/cam=([-\d.,]+)/);
     if (hc) { const a = hc[1].split(',').map(Number); if (!isNaN(a[0])) YAW = a[0]; if (!isNaN(a[1])) PITCH = a[1]; if (a[2]) cam.fov = a[2]; }
     const base = {T: new THREE.Vector3(), d: 50};
@@ -408,7 +410,7 @@ footer{font-size:13px;color:var(--mute)}
       const e = 1 - Math.exp(-dt / 700);
       cs.px += (cs.tx - cs.px) * e; cs.py += (cs.ty - cs.py) * e;
       const s = cs.clock / 1000;
-      place(YAW + Math.sin(s * .27) * .03 + cs.px * .05, PITCH + Math.sin(s * .19 + 1) * .014 - cs.py * .03);
+      place(YAW + Math.sin(s * .27) * .03 + cs.px * .06, PITCH + Math.sin(s * .19 + 1) * .015 - cs.py * .035);
     }
 
     function resize() {
@@ -554,9 +556,9 @@ footer{font-size:13px;color:var(--mute)}
     }
     const LP = labelPool('lp'), LS = labelPool('ls'), LY = labelPool('ly');
     const pv = new THREE.Vector3();
-    function put(it, x, y, z, op, align) {
-      pv.set(x, y, z).project(cam);
-      const sx = Math.round((pv.x + 1) / 2 * W * DPR) / DPR, sy = Math.round((1 - pv.y) / 2 * H * DPR) / DPR;
+    const proj = (x, y, z) => { pv.set(x, y, z).project(cam); return [(pv.x + 1) / 2 * W, (1 - pv.y) / 2 * H]; };
+    function put(it, x, y, op, align) {
+      const sx = Math.round(x * DPR) / DPR, sy = Math.round(y * DPR) / DPR;
       const tf = `translate3d(${sx}px,${sy}px,0) ${align}`, o = op.toFixed(2);
       if (!it.vis) { it.vis = true; it.el.style.visibility = ''; }
       if (tf !== it.tf) { it.tf = tf; it.el.style.transform = tf; }
@@ -567,7 +569,9 @@ footer{font-size:13px;color:var(--mute)}
     // ---------- per frame: lay the book out in the scene
     const shown = new Map(); // 'b'/'a' + tick -> eased display state
     function syncScene(dt, now) {
+      const pk = [spine.body];
       const bb = BB(), ba = BA(), k = reduce ? 1 : 1 - Math.exp(-dt / 90), ka = reduce ? 1 : 1 - Math.exp(-dt / 70);
+      const hv = hover || (tap && now - tap.at < 450 ? tap : null);
       for (const s of shown.values()) s.live = false;
       for (const [side, isBid] of [[bids, true], [asks, false]]) for (const [t, l] of side) {
         const n = tot(l);
@@ -579,7 +583,6 @@ footer{font-size:13px;color:var(--mute)}
       }
       for (const f of flashes.keys()) if (now - flashes.get(f).t > 700) flashes.delete(f);
 
-      const pk = [spine.body];
       let li = 0, mi = 0;
       LS.begin(); LY.begin();
       for (const [key, s] of shown) {
@@ -589,13 +592,14 @@ footer{font-size:13px;color:var(--mute)}
         if (Math.abs(y) > WIN + 1) continue;
         const dir = s.isBid ? -1 : 1, S = s.isBid ? SIDE.bid : SIDE.ask, f = flashes.get(s.t);
         const fa = f ? Math.max(0, 1 - (now - f.t) / 700) : 0, depth = Math.min(1, Math.abs(s.t - (s.isBid ? bb : ba)) / 10);
+        const hl = hv && hv.t === s.t && hv.isBuy === s.isBid ? 1 : 0;
         if (s.wo > .02) {
           const b = get(levels, li++, block);
           b.at(dir * (IN + s.wo / 2), y, 0, s.wo, SH, SD);
           const u = b.m.uniforms;
           u.uBase.value.setRGB(...S.base); u.uRim.value.setRGB(...S.rim);
-          u.uA.value = .93 * s.a; u.uLots.value = s.wo / UNIT; u.uIn.value = s.isBid ? 1 : -1; u.uGlow.value = (s.strong ? .05 : 0) + fa * .2;
-          b.e.uniforms.uCol.value.copy(S.edge); b.e.uniforms.uA.value = ((s.strong ? .95 : .62 - depth * .3) + fa * .5) * s.a;
+          u.uA.value = .93 * s.a; u.uLots.value = s.wo / UNIT; u.uIn.value = s.isBid ? 1 : -1; u.uGlow.value = (s.strong ? .05 : 0) + fa * .2 + hl * .05;
+          b.e.uniforms.uCol.value.copy(S.edge); b.e.uniforms.uA.value = ((s.strong ? .95 : .62 - depth * .3) + fa * .5 + hl * .4) * s.a;
           b.body.userData.t = s.t;
           if (s.live) pk.push(b.body);
         }
@@ -608,14 +612,20 @@ footer{font-size:13px;color:var(--mute)}
           m.e.uniforms.uCol.value.copy(C.ink); m.e.uniforms.uA.value = .95 * s.a;
           m.body.userData.t = s.t;
           if (s.live) pk.push(m.body);
-          const ly = LY.get(); if (ly.key !== 1) { ly.key = 1; ly.el.textContent = 'you'; }
-          setCls(ly, 'ly ' + (s.isBid ? 'bd' : 'ak'));
-          put(ly, dir * (IN + s.wo + s.wm + .3), y, ZF, fade(y) * s.a, s.isBid ? 'translate(-100%,-50%)' : 'translate(0,-50%)');
         }
         if (s.wo + s.wm > .02) {
-          const ls = LS.get(), txt = s.m ? `${s.o}+${s.m}` : String(s.o + s.m);
+          const ls = LS.get(), txt = s.m ? `${s.o}+${s.m}` : String(s.o + s.m), al = s.isBid ? 'translate(-100%,-50%)' : 'translate(0,-50%)';
           if (ls.key !== txt) { ls.key = txt; ls.el.textContent = txt; }
-          put(ls, dir * (IN + .22), y, ZF, fade(y) * s.a, s.isBid ? 'translate(-100%,-50%)' : 'translate(0,-50%)');
+          const [lx, lyy] = proj(dir * (IN + .22), y, ZF);
+          put(ls, lx, lyy, fade(y) * s.a, al);
+          if (s.wm > .02) { // 'you' just past your block, and never on top of the size
+            const ly = LY.get(); if (ly.key !== 1) { ly.key = 1; ly.el.textContent = 'you'; }
+            setCls(ly, 'ly ' + (s.isBid ? 'bd' : 'ak'));
+            let [yx, yy] = proj(dir * (IN + s.wo + s.wm + .3), y, ZF);
+            const clear = lx + dir * (txt.length * 7.3 + 6);
+            yx = s.isBid ? Math.min(yx, clear) : Math.max(yx, clear);
+            put(ly, yx, yy, fade(y) * s.a, al);
+          }
         }
       }
       for (let i = li; i < levels.length; i++) levels[i].off();
@@ -638,6 +648,7 @@ footer{font-size:13px;color:var(--mute)}
       for (const [t, f] of flashes) {
         const y = rowY(t); if (Math.abs(y) > WIN + 1) continue;
         const p = get(flashP, fi++, () => plate(0));
+        p.e.uniforms.uXf.value = XW * 1.1;
         p.at(0, y, ZF + .03, 2 * XW, P * .94);
         p.e.uniforms.uCol.value.copy(f.col); p.e.uniforms.uA.value = Math.max(0, 1 - (now - f.t) / 700) * .22;
       }
@@ -650,15 +661,14 @@ footer{font-size:13px;color:var(--mute)}
         lastCage.e.uniforms.uA.value = Math.max(.4, 1 - (now - lastAt) / 1600);
       } else lastCage.off();
 
-      // hover (or a fresh tap): the half-row you would trade
-      const tp = tap && now - tap.at < 450 ? tap : null, hv = hover || tp;
+      // hover (or a fresh tap): the cell of the half-row you would trade
       if (hv) {
-        const a = hover ? 1 : 1 - (now - tp.at) / 450, d = hv.isBuy ? -1 : 1, y = rowY(hv.t);
-        hovCage.at(d * XW / 2, y, 0, XW + .02, P * .9, SD + .22);
-        hovFill.at(d * XW / 2, y, ZF + .02, XW, P * .9);
+        const a = hover ? 1 : 1 - (now - tap.at) / 450, d = hv.isBuy ? -1 : 1, y = rowY(hv.t);
+        hovCage.at(d * (XW + .3) / 2, y, 0, XW + .3, P * .96, SD + .04);
+        hovFill.at(d * (XW + .3) / 2, y, ZF + .025, XW + .3, P * .96);
         const c = hv.isBuy ? C.upb : C.dnb;
         hovCage.e.uniforms.uCol.value.copy(c); hovFill.e.uniforms.uCol.value.copy(c);
-        hovCage.e.uniforms.uA.value = .55 * a; hovFill.e.uniforms.uA.value = .06 * a;
+        hovCage.e.uniforms.uA.value = .6 * a; hovFill.e.uniforms.uA.value = .06 * a;
       } else { hovCage.off(); hovFill.off(); }
 
       // your fills: an outline that runs out along the row and fades (starts at the price cell, never from zero)
@@ -679,8 +689,9 @@ footer{font-size:13px;color:var(--mute)}
         if (op <= .01) continue;
         const it = LP.get();
         if (it.key !== t) { it.key = t; const s = fmt(t); it.el.innerHTML = `${s.slice(0, -2)}<b>${s.slice(-2)}</b>`; }
-        setCls(it, 'lp' + (t <= bb ? ' bd' : t >= ba ? ' ak' : '') + (t === bb || t === ba ? ' s' : ''));
-        put(it, 0, y, ZF, op, 'translate(-50%,-50%)');
+        setCls(it, 'lp' + (t <= bb ? ' bd' : t >= ba ? ' ak' : '') + (t === bb || t === ba ? ' s' : '') + (hv && hv.t === t ? ' h' : ''));
+        const [px, py] = proj(0, y, ZF);
+        put(it, px, py, op, 'translate(-50%,-50%)');
       }
       LP.end();
     }
