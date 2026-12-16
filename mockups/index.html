@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>maxc.dev mockups</title>
-<meta name="claude:search" content="A viewer for nine dark, animated homepage mockups for a personal site, each a static page with a fintech theme. Tabs switch between a name spelled out in live candlesticks, an FX price tile, a tradable price ladder, a liquidity heatmap, order-book ridgelines, a depth chart, a candlestick chart, a 3D order-book terrain and 3D candlesticks, with desktop and phone previews. Like a design review or portfolio comparison page.">
+<meta name="claude:search" content="A viewer for dark, animated homepage mockups for a personal site with a fintech theme. Tabs switch between a live order book running in the browser whose trades spell out the name, 3D glass candlesticks, a tradable price ladder, a depth chart, a candlestick chart, order-book ridgelines and a 3D order-book terrain, with desktop and phone previews. Like a design review or portfolio comparison page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
@@ -47,15 +47,13 @@ iframe{display:block;width:100%;height:100%;min-height:520px;border:1px solid va
 <script>
 {
   const mocks = [
-    {id: 'wall', name: 'Wall', tag: 'new', note: 'Your name made of candles. Every row is a simulated FX pair ticking one candle a second; the candles inside MAX CARTER light up in full red and green, the rest stay dim. Hover a row to read it.'},
-    {id: 'tile', name: 'Tile', tag: 'new', note: 'The homepage is an FX price tile. Live two-way EUR/USD with rolling digits: sell for LinkedIn, buy for GitHub, and your trade lands in a little blotter.'},
-    {id: 'ladder', name: 'Ladder', tag: 'new', note: 'A toy price ladder you can trade on. Click left of the prices to buy, right to sell, or press B or S. Fills, resting orders, position and P&L are all simulated.'},
-    {id: 'heatmap', name: 'Heatmap', tag: 'new', note: 'Full-screen liquidity heatmap: resting size over time with the price line and trade bubbles running through it, plus a live bid/ask profile on the right.'},
-    {id: 'ridgeline', name: 'Ridgeline', tag: 'v2', note: 'More spice: glowing book walls, the price threading through the ridges, shocks that thin the book. Move the pointer up and down to change the angle; hover a ridge to read it.'},
-    {id: 'depth', name: 'Depth', tag: 'dark', note: 'The favourite, now dark with green bids and red asks. Hover to inspect a level.'},
-    {id: 'candles', name: 'Candles', tag: 'v3', note: 'The other favourite, now in traditional green and red.'},
-    {id: 'terrain', name: 'Terrain', tag: '3D', note: 'The order book over the last few seconds as a field of 3D bars, now on dark. Move the pointer to tilt it.'},
-    {id: 'runway', name: 'Runway', tag: '3D', note: '3D candlesticks receding into the dark, now green and red, with a live price tag on the newest one.'}
+    {id: 'engine', name: 'Engine', tag: 'new', note: 'A real order book, written in Rust and compiled to WebAssembly, matching millions of synthetic orders a second in your tab. Your name is built from its fills. Click the book or press B or S to trade into it: the sweep shows on the depth chart and floods the name.'},
+    {id: 'monolith', name: 'Monolith', tag: 'saved', note: 'Saved for review: 3D glass candles in green and red under the name, with the oldest candle dissolving into dust.'},
+    {id: 'ladder', name: 'Ladder', tag: '2D', note: 'A toy price ladder you can trade on. Click left of the prices to buy, right to sell, or press B or S. Fills, resting orders, position and P&L are all simulated.'},
+    {id: 'depth', name: 'Depth', tag: 'dark', note: 'Dark depth chart with green bids and red asks. Hover to inspect a level.'},
+    {id: 'candles', name: 'Candles', tag: 'v3', note: 'Live candlesticks in traditional green and red.'},
+    {id: 'ridgeline', name: 'Ridgeline', tag: 'v2', note: 'Glowing book walls, the price threading through the ridges, shocks that thin the book. Move the pointer up and down to change the angle; hover a ridge to read it.'},
+    {id: 'terrain', name: 'Terrain', tag: '3D', note: 'The order book over the last few seconds as a field of 3D bars. Move the pointer to tilt it.'}
   ];
   const tabs = document.getElementById('tabs'), frame = document.getElementById('frame');
   const about = document.getElementById('about'), open = document.getElementById('open'), stage = document.getElementById('stage');
