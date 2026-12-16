@@ -25,14 +25,14 @@
   --ink-3: #74746f;
   --hair: rgba(236, 235, 231, .16);
   --hair-2: rgba(236, 235, 231, .42);
-  --bid: #3fc487;
-  --bid-hi: #b4ffd8;
-  --bid-glass: #03100a;
-  --bid-rim: #1f9c61;
-  --ask: #ef4f56;
-  --ask-hi: #ffc0c2;
-  --ask-glass: #150405;
-  --ask-rim: #c3343c;
+  --bid: #36b077;
+  --bid-hi: #d2ffe6;
+  --bid-glass: #020b06;
+  --bid-rim: #1c8a55;
+  --ask: #ff5d63;
+  --ask-hi: #ffd6d8;
+  --ask-glass: #0d0203;
+  --ask-rim: #b52c34;
   --m-body: #111213;
   --m-top: #1d1e20;
   --m-sil: #5a5c5f;
@@ -71,10 +71,10 @@ body {
 .intro { max-width: 420px; }
 
 h1 {
-  margin: 0; font: 500 clamp(34px, 3.6vw, 48px)/1.05 var(--sans); letter-spacing: -.025em;
+  margin: 0; font: 500 clamp(44px, 5.2vw, 72px)/1 var(--sans); letter-spacing: -.035em;
   overflow-wrap: break-word; min-width: 0;
 }
-.role { margin: 8px 0 0; font: 400 clamp(17px, 1.5vw, 20px)/1.35 var(--sans); color: var(--ink); }
+.role { margin: 12px 0 0; font: 400 clamp(17px, 1.5vw, 20px)/1.35 var(--sans); color: var(--ink); }
 .bio { margin: 16px 0 0; max-width: 36ch; font-size: 15px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; }
 
 .links { display: flex; gap: 8px; margin: 16px 0 0 -12px; }
@@ -160,19 +160,18 @@ h1 {
     };
     const FAT = !!(T.LineSegments2 && T.LineMaterial && T.LineSegmentsGeometry);
 
-    /* ---------- world ---------- */
-    const TW = 1.0, TD = 0.64, TH = 0.24;          // an order tile
-    const P = 1.5, SW = 1.2, DZ = 0.8, QMAX = 5;   // level pitch, slot width, queue pitch, queue capacity
-    const LF = 1.2, LR = 1.05, SLOT = QMAX * DZ + 0.12, W = LF + SLOT + LR;
-    const SPREAD = 3.0, NX = 1.2, END = 1.25, LEDGE = 1.5;
-    const HB = 0.42, RT = 1.0, SLOTY = 0.9, TRAY = 0.14, LIFT = 0.34;
-    const ZL = W / 2 - LF / 2, ZR = -W / 2 + LR / 2, ZS0 = W / 2 - LF, ZS1 = ZS0 - SLOT, NZ = ZS0 - 0.04;
-    const zq = (k) => ZS0 - 0.1 - TD / 2 - k * DZ;
-    const AZ = 40 * Math.PI / 180, EL = 30 * Math.PI / 180;
+    /* ---------- world: a slim rail of price levels, a stack of orders on each ---------- */
+    const TW = 1.0, TD = 0.84, TH = 0.1, PITCH = 0.17, QMAX = 6;   // an order: a thin plate of dark glass
+    const P = 1.55, PADW = 1.24, PADD = 1.08;                      // level pitch and the pad each stack stands on
+    const W = 3.0, SPREAD = 3.0, NX = 1.15, END = 1.2;
+    const RT = 1.05, RB = 0.89, PADY = RT - 0.02, LIFT = 0.24, TRAYY = 0.05;
+    const ZL = W / 2 - 0.5, ZS = W / 2 - 1.06 - PADD / 2, ZR = (-W / 2 + ZS - PADD / 2 - 0.06) / 2, NZ = ZS - PADD / 2 - 0.02;
+    const ky = (k) => PADY + k * PITCH;
+    const AZ = 38 * Math.PI / 180, EL = 30 * Math.PI / 180;
     const VIEW = new T.Vector3(-Math.sin(AZ) * Math.cos(EL), -Math.sin(EL), -Math.cos(AZ) * Math.cos(EL));
     const TOWARD = [Math.sin(AZ), Math.cos(AZ)];
-    const TARGET = new T.Vector3(0, RT, ZL);
-    const FOG = new T.Vector3(64, 84, 0.88);
+    const TARGET = new T.Vector3(0, RT, ZS);
+    const DIST = 64, FOGN = DIST - 1, FOGF = DIST + 21;
 
     let N = 0, L = 0;
     const lx = (side, i) => side * (SPREAD / 2 + P / 2 + i * P);
@@ -182,10 +181,12 @@ h1 {
     renderer.setClearColor(COL.bg, 1);
     renderer.autoClear = false;
     const scene = new T.Scene();
+    scene.fog = new T.Fog(COL.bg, FOGN, FOGF);
     const cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 160);
-    cam.position.copy(TARGET).addScaledVector(VIEW, -64);
+    cam.position.copy(TARGET).addScaledVector(VIEW, -DIST);
     cam.up.set(0, 1, 0);
     cam.lookAt(TARGET);
+    cam.updateMatrixWorld();
     const machine = new T.Group();
     scene.add(machine);
     const lineMats = new Set();
@@ -226,7 +227,7 @@ h1 {
       g.translate(0, y0 + b, 0);
       return g;
     }
-    // edges where a face toward the camera meets one away from it: the silhouette, fixed for an orthographic view
+    // edges where a face toward the camera meets one turned away: the silhouette, fixed for an orthographic view
     function silhouette(geo) {
       const pos = geo.attributes.position, n = pos.count, map = new Map(), id = new Uint32Array(n), V = [];
       for (let i = 0; i < n; i++) {
@@ -258,7 +259,7 @@ h1 {
       }
       return out;
     }
-    // the part of a top ring that faces the camera: one dim crease, never the whole ring
+    // the part of a top ring that faces the camera: one dim crease, not the whole ring
     function crease(shape, y, full) {
       const pts = shape.extractPoints(6).shape.map((p) => [p.x, -p.y]);
       const n = pts.length; let area = 0;
@@ -272,14 +273,29 @@ h1 {
       }
       return out;
     }
-    function lineMat(color, width, opacity) {
+    // the rail's own hairlines carry the ripple: a bright band that runs out from the spread after a fill
+    const RIP = { value: new T.Vector4(0, -50, 0, 0.6) };
+    function lineMat(color, width, ripple) {
       let m;
       if (FAT) {
-        m = new T.LineMaterial({ color, linewidth: width, transparent: true, opacity: opacity == null ? 1 : opacity });
-        m.resolution.set(innerWidth, innerHeight);
+        m = new T.LineMaterial({ color, linewidth: width, transparent: true });
+        m.resolution.set(innerWidth || 1, innerHeight || 1);
+        if (ripple) {
+          m.onBeforeCompile = (sh) => {
+            sh.uniforms.uRip = RIP;
+            sh.vertexShader = sh.vertexShader
+              .replace('void main() {', 'varying float vRx;\nvoid main() {\nvRx = (modelMatrix * vec4(position.y < 0.5 ? instanceStart : instanceEnd, 1.0)).x;')
+            sh.fragmentShader = sh.fragmentShader
+              .replace('void main() {', 'uniform vec4 uRip; varying float vRx;\nvoid main() {')
+              .replace('gl_FragColor = vec4( diffuseColor.rgb, alpha );',
+                'float rd = abs(abs(vRx) - uRip.y); gl_FragColor = vec4(mix(diffuseColor.rgb, vec3(0.93, 0.93, 0.91), clamp(uRip.z * exp(-rd * rd / uRip.w), 0.0, 1.0)), alpha);');
+          };
+          m.customProgramCacheKey = () => 'ripple';
+        }
       } else {
-        m = new T.LineBasicMaterial({ color, transparent: true, opacity: opacity == null ? 1 : opacity });
+        m = new T.LineBasicMaterial({ color, transparent: true });
       }
+      m.fog = true;
       lineMats.add(m);
       return m;
     }
@@ -287,7 +303,11 @@ h1 {
       if (FAT) { const g = new T.LineSegmentsGeometry(); g.setPositions(arr); return g; }
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(arr, 3)); return g;
     }
-    const lines = (geo, mat) => { const o = FAT ? new T.LineSegments2(geo, mat) : new T.LineSegments(geo, mat); o.renderOrder = 2; return o; };
+    const lines = (geo, mat, order) => {
+      const o = FAT ? new T.LineSegments2(geo, mat) : new T.LineSegments(geo, mat);
+      o.renderOrder = order || 2;
+      return o;
+    };
 
     /* ---------- materials ---------- */
     const VS = `
@@ -300,76 +320,87 @@ h1 {
         vec4 mv = viewMatrix * w; vD = -mv.z;
         gl_Position = projectionMatrix * mv;
       }`;
-    const FOGF = `col = mix(col, uBg, smoothstep(uFog.x, uFog.y, vD) * uFog.z);`;
+    const FOGC = `col = mix(col, uBg, smoothstep(${FOGN.toFixed(1)}, ${FOGF.toFixed(1)}, vD));`;
+    // dark glass: near black body, a fresnel rim on the rounded edges, a soft reflection across the top
     const glassFS = `
-      uniform vec3 uBase; uniform vec3 uRim; uniform float uA; uniform float uGlow; uniform vec3 uBg; uniform vec3 uFog;
+      uniform vec3 uBase; uniform vec3 uRim; uniform vec3 uHi; uniform float uA; uniform float uGlow; uniform vec3 uBg;
       varying vec3 vN; varying vec3 vWN; varying vec3 vW; varying vec3 vL; varying float vD;
       void main() {
+        vec3 n = normalize(vWN);
+        float up = clamp(n.y, 0.0, 1.0);
+        float bevel = smoothstep(0.04, 0.26, 1.0 - max(abs(n.y), length(n.xz)));
         float f = 1.0 - clamp(abs(normalize(vN).z), 0.0, 1.0);
-        float up = clamp(vWN.y, 0.0, 1.0);
-        vec3 col = uBase * (0.7 + 1.4 * up) + uRim * (pow(f, 1.7) * 1.25 + 0.04);
-        float streak = smoothstep(0.22, 0.0, abs(fract((vW.x - vW.z * 0.6) * 0.085 + 0.25) - 0.5)) * up;
-        col += vec3(0.035) * streak;
-        col += uRim * uGlow * (0.35 + 0.65 * f);
-        ${FOGF}
+        float back = clamp(0.5 - vL.z / ${TD.toFixed(2)}, 0.0, 1.0);
+        float across = clamp(0.5 + vL.x / ${TW.toFixed(2)}, 0.0, 1.0);
+        vec3 col = uBase * (0.8 + 1.2 * up);
+        col += uRim * up * (0.035 + 0.17 * pow(back, 2.2) * (0.55 + 0.45 * across));
+        col += uRim * bevel * (0.75 + 0.9 * f);
+        col += uRim * (1.0 - up) * (1.0 - bevel) * 0.32;
+        col += uHi * uGlow * (0.22 + 0.9 * bevel + 0.25 * up);
+        ${FOGC}
         gl_FragColor = vec4(col, uA);
       }`;
     const solidFS = `
-      uniform vec3 uBase; uniform vec3 uTop; uniform vec3 uBg; uniform vec3 uFog; uniform vec4 uRip;
+      uniform vec3 uBase; uniform vec3 uTop; uniform vec3 uBg; uniform vec4 uRip;
       varying vec3 vN; varying vec3 vWN; varying vec3 vW; varying vec3 vL; varying float vD;
       void main() {
         vec3 n = normalize(vWN);
         float up = clamp(n.y, 0.0, 1.0);
         float key = clamp(dot(n, normalize(vec3(-0.45, 0.75, 0.5))), 0.0, 1.0);
-        vec3 col = mix(uBase, uTop, up) * (0.6 + 0.55 * key);
-        float f = 1.0 - clamp(abs(normalize(vN).z), 0.0, 1.0);
-        col += vec3(0.04) * pow(f, 2.0);
+        float bevel = smoothstep(0.04, 0.26, 1.0 - max(abs(n.y), length(n.xz)));
+        vec3 col = mix(uBase, uTop, up) * (0.62 + 0.5 * key);
+        col += vec3(0.05) * bevel;
+        float sheen = smoothstep(0.0, 1.0, 1.0 - abs(vW.z - ${(ZS - 0.6).toFixed(2)}) / 2.2) * up;
+        col += vec3(0.012) * sheen;
         float d = abs(abs(vW.x) - uRip.y);
-        col += vec3(1.0) * uRip.z * exp(-d * d / uRip.w) * (0.4 + 0.6 * up);
-        ${FOGF}
+        col += vec3(0.85) * uRip.z * 0.22 * exp(-d * d / uRip.w) * (0.35 + 0.65 * up);
+        ${FOGC}
         gl_FragColor = vec4(col, 1.0);
       }`;
-    const shared = { uBg: { value: COL.bg }, uFog: { value: FOG }, uRip: { value: new T.Vector4(0, -10, 0, 0.3) } };
+    const BG = { value: COL.bg };
     const solidMat = (base, top) => new T.ShaderMaterial({
       vertexShader: VS, fragmentShader: solidFS,
-      uniforms: { uBase: { value: base }, uTop: { value: top }, uBg: shared.uBg, uFog: shared.uFog, uRip: shared.uRip },
+      uniforms: { uBase: { value: base }, uTop: { value: top }, uBg: BG, uRip: RIP },
       polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
     });
     const glassMat = (side) => new T.ShaderMaterial({
       vertexShader: VS, fragmentShader: glassFS, transparent: true,
       uniforms: {
-        uBase: { value: COL.side[side].glass }, uRim: { value: COL.side[side].rim }, uA: { value: 1 }, uGlow: { value: 0 },
-        uBg: shared.uBg, uFog: shared.uFog,
+        uBase: { value: COL.side[side].glass }, uRim: { value: COL.side[side].rim }, uHi: { value: COL.side[side].hi },
+        uA: { value: 1 }, uGlow: { value: 0 }, uBg: BG,
       },
       polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
     });
+    const k = (c, f) => c.clone().multiplyScalar(f);
     const MAT = {
-      base: solidMat(COL.body.clone().multiplyScalar(0.8), COL.top.clone().multiplyScalar(0.8)),
       rail: solidMat(COL.body, COL.top),
-      carriage: solidMat(COL.body.clone().multiplyScalar(0.9), COL.top.clone().multiplyScalar(0.82)),
-      tray: solidMat(COL.body.clone().multiplyScalar(0.6), COL.top.clone().multiplyScalar(0.55)),
+      pad: solidMat(k(COL.body, 0.8), k(COL.top, 0.72)),
+      post: solidMat(k(COL.body, 0.85), k(COL.top, 0.8)),
+      tray: solidMat(k(COL.body, 0.8), k(COL.top, 0.75)),
+      trayFloor: solidMat(k(COL.body, 0.5), k(COL.top, 0.42)),
     };
-    const LW = { sil: 1.15, crease: 1, tile: 1.25 };
+    const LW = { sil: 1.1, crease: 1, tile: 1.3 };
+    const dim = COL.crease.clone().lerp(COL.sil, 0.4);
     const LM = {
-      sil: lineMat(COL.sil, LW.sil), crease: lineMat(COL.crease, LW.crease), hi: lineMat(COL.hi, LW.sil),
-      carriage: lineMat(COL.crease.clone().lerp(COL.sil, 0.45), LW.crease),
+      rail: lineMat(COL.sil, LW.sil, true), sil: lineMat(COL.sil, LW.sil), crease: lineMat(COL.crease, LW.crease),
+      hi: lineMat(COL.hi, LW.sil), pad: lineMat(dim, LW.crease), padHi: lineMat(COL.hi, LW.sil),
     };
 
-    /* ---------- the floor: a dark mirror ---------- */
+    /* ---------- the floor: a dark mirror, no lines on it ---------- */
     const floorMat = new T.ShaderMaterial({
       transparent: true, depthWrite: false,
-      uniforms: { uBg: shared.uBg, uFog: shared.uFog, uHalf: { value: new T.Vector2(1, 1) }, uCz: { value: 0 }, uRing: { value: new T.Vector3(0, 0, 0) } },
+      uniforms: { uBg: BG, uHalf: { value: new T.Vector2(1, 1) }, uRing: { value: new T.Vector3(ZS, 0, 0) } },
       vertexShader: `varying vec3 vW; varying float vD; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vec4 mv = viewMatrix * w; vD = -mv.z; gl_Position = projectionMatrix * mv; }`,
       fragmentShader: `
-        uniform vec3 uBg; uniform vec3 uFog; uniform vec2 uHalf; uniform float uCz; uniform vec3 uRing;
+        uniform vec3 uBg; uniform vec2 uHalf; uniform vec3 uRing;
         varying vec3 vW; varying float vD;
         void main() {
-          vec2 q = abs(vec2(vW.x, vW.z - uCz)) - uHalf + 0.9;
-          float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.9;
-          float a = mix(0.7, 1.0, smoothstep(0.0, 5.0, d));
-          vec3 col = uBg * (1.0 - 0.5 * exp(-max(d, 0.0) * 3.0));
+          vec2 q = abs(vec2(vW.x, vW.z)) - uHalf + 0.6;
+          float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.6;
+          float a = mix(0.5, 1.0, smoothstep(-0.5, 5.5, d));
+          vec3 col = uBg * (1.0 - 0.35 * smoothstep(1.4, -0.6, d));
           float r = length(vec2(vW.x, vW.z - uRing.x));
-          col += vec3(0.9) * uRing.z * exp(-pow(r - uRing.y, 2.0) * 1.6);
+          col += vec3(0.8) * uRing.z * exp(-pow(r - uRing.y, 2.0) * 2.2);
           gl_FragColor = vec4(col, a);
         }`,
     });
@@ -378,89 +409,88 @@ h1 {
     floor.renderOrder = 1;
     scene.add(floor);
 
+    /* ---------- the order plate, shared by every order ---------- */
+    const tb = 0.03;
+    const tileShape = rr(new T.Shape(), -TW / 2 + tb, -TD / 2 + tb, TW / 2 - tb, TD / 2 - tb, 0.12);
+    const tileGeo = extrude(tileShape, 0, TH, tb, 3);
+    const tileSil = lineGeo(silhouette(tileGeo)), tileCr = lineGeo(crease(rr(new T.Shape(), -TW / 2 + tb + 0.03, -TD / 2 + tb + 0.03, TW / 2 - tb - 0.03, TD / 2 - tb - 0.03, 0.1), TH + 0.002));
+
     /* ---------- build the machine for N levels a side ---------- */
     let built = null;
-    const tileShape = rr(new T.Shape(), -TW / 2 + 0.05, -TD / 2 + 0.05, TW / 2 - 0.05, TD / 2 - 0.05, 0.1);
-    const tileGeo = extrude(tileShape, 0, TH, 0.05, 3);
-    let tileSil = lineGeo(silhouette(tileGeo)), tileCr = lineGeo(crease(tileShape, TH + 0.002));
-
+    const tiles = [];
     function build(n) {
       if (built) {
         machine.remove(built.group);
-        built.group.traverse((o) => { if (o.geometry && o.geometry !== tileGeo && o.geometry !== tileSil && o.geometry !== tileCr) o.geometry.dispose(); });
-        for (const t of tiles) disposeTile(t);
-        tiles.length = 0;
+        built.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
       }
+      tiles.slice().forEach(removeTile);
       N = n; L = 2 * (SPREAD / 2 + N * P + END);
       const g = new T.Group();
-      // base: a low bed with the trades tray sunk into it under the spread
-      const bx = L / 2 + 0.4, bz0 = -W / 2 - 0.4, bz1 = W / 2 + LEDGE, bb = 0.08;
-      const trayZ1 = bz1 - 0.42;
-      const baseShape = rr(new T.Shape(), -bx + bb, bz0 + bb, bx - bb, bz1 - bb, 0.9);
-      const baseSilShape = rr(new T.Shape(), -bx + bb, bz0 + bb, bx - bb, bz1 - bb, 0.9);
-      baseShape.holes.push(rr(new T.Path(), -NX - bb, NZ - bb, NX + bb, trayZ1 + bb, 0.3));
-      const baseGeo = extrude(baseShape, 0, HB, bb, 2);
-      g.add(new T.Mesh(baseGeo, MAT.base));
-      const bsil = extrude(baseSilShape, 0, HB, bb, 2);
-      g.add(lines(lineGeo(silhouette(bsil)), LM.sil));
-      bsil.dispose();
-      g.add(lines(lineGeo(crease(baseSilShape, HB + 0.002)), LM.crease));
-      // the tray floor
-      const trayShape = rr(new T.Shape(), -NX + 0.02, NZ + 0.02, NX - 0.02, trayZ1 - 0.02, 0.26);
-      const tray = new T.Mesh(extrude(trayShape, 0.02, TRAY, 0.03, 2), MAT.tray);
-      g.add(tray);
-      const trayRim = rr(new T.Shape(), -NX - bb, NZ - bb, NX + bb, trayZ1 + bb, 0.3);
-      const trayLine = lines(lineGeo(crease(trayRim, HB + 0.002, true)), LM.carriage);
-      g.add(trayLine);
 
-      // the rail: one long slab, slots for the levels, a notch at the spread
-      const rb = 0.07, x = L / 2 - rb, zf = W / 2 - rb, zb = -W / 2 + rb, nx = NX + rb, nz = NZ - rb;
+      // the rail: one slim machined plate, a pocket for each level, a notch at the spread
+      const rb = 0.04, x = L / 2 - rb, zf = W / 2 - rb, zb = -W / 2 + rb, nx = NX + rb, nz = NZ - rb;
       const outline = [[-x, zb], [x, zb], [x, zf], [nx, zf], [nx, nz], [-nx, nz], [-nx, zf], [-x, zf]];
-      const radii = [0.7, 0.7, 0.7, 0.12, 0.34, 0.34, 0.12, 0.7];
-      const railShape = rpoly(new T.Shape(), outline, radii);
-      const railSilShape = rpoly(new T.Shape(), outline, radii);
-      const slotRings = [];
+      const radii = [0.6, 0.6, 0.6, 0.1, 0.3, 0.3, 0.1, 0.6];
+      const railShape = rpoly(new T.Shape(), outline, radii), railSilShape = rpoly(new T.Shape(), outline, radii);
+      const rims = [];
       for (const side of [-1, 1]) for (let i = 0; i < N; i++) {
-        const cx = lx(side, i);
-        const hole = rr(new T.Path(), cx - SW / 2 - rb, ZS1 - rb, cx + SW / 2 + rb, ZS0 + rb, 0.2 + rb);
-        railShape.holes.push(hole);
-        slotRings.push(...crease(rr(new T.Shape(), cx - SW / 2 - rb, ZS1 - rb, cx + SW / 2 + rb, ZS0 + rb, 0.2 + rb), RT + 0.002, true));
+        const cx = lx(side, i), ox = PADW / 2 + 0.04 + rb, oz = PADD / 2 + 0.04 + rb;
+        railShape.holes.push(rr(new T.Path(), cx - ox, ZS - oz, cx + ox, ZS + oz, 0.18 + rb));
+        rims.push(...crease(rr(new T.Shape(), cx - ox, ZS - oz, cx + ox, ZS + oz, 0.18 + rb), RT + 0.002, true));
       }
-      const railGeo = extrude(railShape, HB, RT, rb, 3);
-      g.add(new T.Mesh(railGeo, MAT.rail));
-      const rsil = extrude(railSilShape, HB, RT, rb, 3);
-      g.add(lines(lineGeo(silhouette(rsil)), LM.sil));
+      g.add(new T.Mesh(extrude(railShape, RB, RT, rb, 3), MAT.rail));
+      const rsil = extrude(railSilShape, RB, RT, rb, 3);
+      g.add(lines(lineGeo(silhouette(rsil)), LM.rail));
       rsil.dispose();
       g.add(lines(lineGeo(crease(railSilShape, RT + 0.002)), LM.crease));
-      g.add(lines(lineGeo(slotRings), LM.crease));
+      g.add(lines(lineGeo(rims), LM.crease));
 
-      // carriages: one lift per level, sitting in its slot
-      const cb = 0.035;
-      const carShape = rr(new T.Shape(), -SW / 2 + 0.05 + cb, ZS1 + 0.05 + cb, SW / 2 - 0.05 - cb, ZS0 - 0.05 - cb, 0.15);
-      const carGeo = extrude(carShape, 0, SLOTY - HB, cb, 2);
-      const carSil = lineGeo(silhouette(carGeo));
+      // posts: slim columns down to the mirror
+      const postShape = rr(new T.Shape(), -0.11, -0.11, 0.11, 0.11, 0.1);
+      const postGeo = extrude(postShape, 0, RB + 0.02, 0.02, 2), postSil = lineGeo(silhouette(postGeo));
+      for (const px of [-(L / 2 - 1.1), -(SPREAD / 2 + 2 * P), SPREAD / 2 + 2 * P, L / 2 - 1.1]) {
+        const pg = new T.Group();
+        pg.add(new T.Mesh(postGeo, MAT.post), lines(postSil, LM.pad));
+        pg.position.set(px, 0, ZS + 0.15);
+        g.add(pg);
+      }
+
+      // the trades tray, on the floor under the notch
+      const tx = NX + 0.35, tz0 = NZ - 0.2, tz1 = W / 2 + 0.85, tw2 = 0.14;
+      const trayShape = rr(new T.Shape(), -tx + 0.03, tz0 + 0.03, tx - 0.03, tz1 - 0.03, 0.42);
+      const traySil = rr(new T.Shape(), -tx + 0.03, tz0 + 0.03, tx - 0.03, tz1 - 0.03, 0.42);
+      trayShape.holes.push(rr(new T.Path(), -tx + tw2 - 0.03, tz0 + tw2 - 0.03, tx - tw2 + 0.03, tz1 - tw2 + 0.03, 0.3));
+      g.add(new T.Mesh(extrude(trayShape, 0, 0.17, 0.03, 2), MAT.tray));
+      const tsg = extrude(traySil, 0, 0.17, 0.03, 2);
+      const trayLine = lines(lineGeo(silhouette(tsg)), LM.sil);
+      g.add(trayLine);
+      tsg.dispose();
+      g.add(lines(lineGeo(crease(rr(new T.Shape(), -tx + tw2 - 0.03, tz0 + tw2 - 0.03, tx - tw2 + 0.03, tz1 - tw2 + 0.03, 0.3), 0.172, true)), LM.crease));
+      g.add(new T.Mesh(extrude(rr(new T.Shape(), -tx + tw2, tz0 + tw2, tx - tw2, tz1 - tw2, 0.28), 0, TRAYY, 0.01, 1), MAT.trayFloor));
+
+      // pads: one per level, the stack stands on it and it lifts under the pointer
+      const pb = 0.025;
+      const padShape = rr(new T.Shape(), -PADW / 2 + pb, -PADD / 2 + pb, PADW / 2 - pb, PADD / 2 - pb, 0.16);
+      const padGeo = extrude(padShape, 0, PADY - (RB + 0.02), pb, 2), padSil = lineGeo(silhouette(padGeo));
       const levels = { '-1': [], '1': [] };
       for (const side of [-1, 1]) for (let i = 0; i < N; i++) {
-        const cg = new T.Group();
-        cg.add(new T.Mesh(carGeo, MAT.carriage));
-        const sl = lines(carSil, LM.carriage);
-        cg.add(sl);
-        cg.position.set(lx(side, i), HB, 0);
-        g.add(cg);
-        levels[side].push({ side, i, x: lx(side, i), queue: [], group: cg, sil: sl, lift: tw(0), bob: 0, g: side < 0 ? N - 1 - i : N + i });
+        const pg = new T.Group();
+        const sl = lines(padSil, LM.pad);
+        pg.add(new T.Mesh(padGeo, MAT.pad), sl);
+        pg.position.set(lx(side, i), RB + 0.02, ZS);
+        g.add(pg);
+        levels[side].push({ side, i, x: lx(side, i), queue: [], group: pg, sil: sl, lift: tw(0), bob: 0, g: side < 0 ? N - 1 - i : N + i });
       }
       machine.add(g);
-      built = { group: g, levels, tray, trayLine, bx, bz0, bz1 };
-      floorMat.uniforms.uHalf.value.set(bx, (bz1 - bz0) / 2);
-      floorMat.uniforms.uCz.value = (bz1 + bz0) / 2;
-      floorMat.uniforms.uRing.value.x = ZL;
+      built = { group: g, levels, trayLine };
+      floorMat.uniforms.uHalf.value.set(L / 2, W / 2);
       reset();
     }
 
     /* ---------- clocks ---------- */
     const bez = (x1, y1, x2, y2) => (t) => {
       let u = t;
-      for (let k = 0; k < 6; k++) {
+      for (let j = 0; j < 8; j++) {
         const cx = 3 * x1 * u * (1 - u) * (1 - u) + 3 * x2 * u * u * (1 - u) + u * u * u - t;
         const dx = 3 * x1 * (1 - u) * (1 - 3 * u) + 3 * x2 * u * (2 - 3 * u) + 3 * u * u;
         if (Math.abs(dx) < 1e-6) break;
@@ -468,152 +498,139 @@ h1 {
       }
       return 3 * y1 * u * (1 - u) * (1 - u) + 3 * y2 * u * u * (1 - u) + u * u * u;
     };
-    const LIFTE = bez(0.32, 0.72, 0, 1);              // the discrete clock: 700ms on (.32, .72, 0, 1)
+    const SETTLE = bez(0.32, 0.72, 0, 1);              // the discrete clock: 700ms on (.32, .72, 0, 1)
     const INOUT = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     const FALL = (t) => t * t * t;
+    const clamp01 = (v) => Math.min(1, Math.max(0, v));
     function tw(v) { return { from: v, to: v, t0: -1e9, d: 0.7 }; }
     function tset(w, to, now, delay, d) { if (w.to === to) return; w.from = tval(w, now); w.to = to; w.t0 = now + (delay || 0); w.d = d || 0.7; }
-    function tval(w, now) { const p = Math.min(1, Math.max(0, (now - w.t0) / w.d)); return w.from + (w.to - w.from) * LIFTE(p); }
+    function tval(w, now) { return w.from + (w.to - w.from) * SETTLE(clamp01((now - w.t0) / w.d)); }
     const tdone = (w, now) => now >= w.t0 + w.d;
-    // constant speed with a short ramp at each end, so tiles on one lane never overtake each other
-    const V = 5.2, RAMP = 0.3;
+    // constant speed with a short ramp at each end, so orders on one lane never overtake
+    const V = 5.4, RAMP = 0.32;
     const travel = (D) => D / V + RAMP;
-    function trap(D, T0, t) {
-      if (D <= 0) return 1;
-      const Tt = T0, ra = Math.min(RAMP, Tt / 2), v = D / (Tt - ra), acc = v / ra;
+    function trap(D, Tt, t) {
+      if (D <= 0 || t >= Tt) return 1;
       if (t <= 0) return 0;
-      if (t >= Tt) return 1;
-      let s;
-      if (t < ra) s = 0.5 * acc * t * t;
-      else if (t < Tt - ra) s = 0.5 * acc * ra * ra + v * (t - ra);
-      else s = D - 0.5 * acc * (Tt - t) * (Tt - t);
+      const ra = Math.min(RAMP, Tt / 2), v = D / (Tt - ra), acc = v / ra;
+      const s = t < ra ? 0.5 * acc * t * t : t < Tt - ra ? 0.5 * acc * ra * ra + v * (t - ra) : D - 0.5 * acc * (Tt - t) * (Tt - t);
       return s / D;
     }
 
     /* ---------- the book ---------- */
-    let rnd = mulberry(11);
     function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+    let rnd = mulberry(5);
     const TARGETS = {
-      6: { '-1': [2, 3, 4, 3, 4, 3], '1': [3, 2, 3, 4, 3, 4] },
-      4: { '-1': [2, 3, 4, 3], '1': [3, 2, 4, 3] },
+      6: { '-1': [2, 3, 5, 4, 3, 4], '1': [3, 2, 4, 5, 4, 3] },
       3: { '-1': [2, 4, 3], '1': [3, 2, 4] },
     };
-    const tiles = [];
-    let sim = { t: 0, ev: [], laneBusy: false, feedFree: { '-1': 0, '1': 0 }, next: { add: 0.8, match: 0.2, cancel: 3.2 }, rip: -100 };
+    let sim = null, firstMatch = true;
 
     function makeTile(side) {
       const grp = new T.Group();
       const mat = glassMat(side);
       const mesh = new T.Mesh(tileGeo, mat);
       mesh.renderOrder = 1;
-      const sm = lineMat(COL.side[side].edge, LW.tile), cm = lineMat(COL.side[side].edge.clone().lerp(COL.bg, 0.55), LW.crease);
-      grp.add(mesh, lines(tileSil, sm), lines(tileCr, cm));
-      grp.children[1].renderOrder = 3; grp.children[2].renderOrder = 3;
+      const sm = lineMat(COL.side[side].edge, LW.tile), cm = lineMat(COL.side[side].edge.clone().lerp(COL.bg, 0.5), LW.crease);
+      grp.add(mesh, lines(tileSil, sm, 3), lines(tileCr, cm, 3));
       machine.add(grp);
-      const t = { side, grp, mat, sm, cm, p: { x: 0, y: 0, z: 0 }, moves: [], rest: false, busy: false, level: null, zw: null, glow: 0, alpha: 1, shown: -1 };
+      const t = { side, grp, mat, sm, cm, p: { x: 0, y: 0, z: 0 }, moves: [], rest: false, busy: false, level: null, yw: null, glow: 0, alpha: 1, shown: -1 };
       tiles.push(t);
       return t;
     }
-    function disposeTile(t) {
+    function removeTile(t) {
+      const j = tiles.indexOf(t);
+      if (j >= 0) tiles.splice(j, 1);
       machine.remove(t.grp); t.mat.dispose(); t.sm.dispose(); t.cm.dispose();
       lineMats.delete(t.sm); lineMats.delete(t.cm);
     }
-    function removeTile(t) { const k = tiles.indexOf(t); if (k >= 0) tiles.splice(k, 1); disposeTile(t); }
-    // a move: from wherever the tile is when it starts, to `to`, over d seconds of the machine's clock
     function move(t, at, d, to, opt) { t.moves.push(Object.assign({ at, d, to, from: null, ease: INOUT }, opt || {})); }
     const at = (time, fn) => { sim.ev.push({ time, fn }); sim.ev.sort((a, b) => a.time - b.time); };
-
+    // price-time priority: after a plate leaves, the ones above settle down a step, nearest first
     function relayout(lv, now, origin) {
-      lv.queue.forEach((t, k) => {
-        if (!t.rest) return;
-        tset(t.zw, zq(k), now, Math.max(0, k - origin) * 0.045);
-      });
+      lv.queue.forEach((t, j) => { if (t.rest) tset(t.yw, ky(j), now, Math.max(0, j - origin) * 0.05); });
     }
-    function restOn(t, lv, k, now) {
-      t.rest = true; t.level = lv; t.zw = tw(zq(k));
-    }
+    function restOn(t, lv, j) { t.rest = true; t.level = lv; t.yw = tw(ky(j)); }
     function reset() {
       tiles.slice().forEach(removeTile);
-      rnd = mulberry(11);
-      sim = { t: 0, ev: [], laneBusy: false, feedFree: { '-1': 0, '1': 0 }, next: { add: 0.9, match: 0.15, cancel: 3.4 }, rip: -100 };
+      rnd = mulberry(5);
+      sim = { t: 0, ev: [], laneBusy: false, feedFree: { '-1': 0, '1': 0 }, next: { add: 0.9, match: 0.1, cancel: 3.6 }, rip: -100 };
+      firstMatch = true;
       const tg = TARGETS[N];
       for (const side of [-1, 1]) built.levels[side].forEach((lv, i) => {
-        for (let k = 0; k < tg[side][i]; k++) {
-          const t = makeTile(side);
-          lv.queue.push(t); restOn(t, lv, k, 0);
-        }
+        lv.queue.length = 0;
+        for (let j = 0; j < tg[side][i]; j++) { const t = makeTile(side); lv.queue.push(t); restOn(t, lv, j); }
       });
-      firstMatch = true;
     }
-    let firstMatch = true;
 
+    // a new order: in from the far end along the back of the rail, then up and onto its level's stack
     function add(side, lv) {
       if (lv.queue.length >= QMAX || sim.t < sim.feedFree[side]) return false;
-      const now = sim.t, t = makeTile(side), x0 = side * (L / 2 - 0.75);
+      const now = sim.t, t = makeTile(side), x0 = side * (L / 2 - 0.7);
       t.level = lv; lv.queue.push(t);
-      t.p = { x: x0, y: RT + 0.4, z: ZR }; t.alpha = 0;
+      t.p = { x: x0, y: RT + 0.45, z: ZR }; t.alpha = 0;
       move(t, now, 0.4, { x: x0, y: RT, z: ZR }, { fade: [0, 1] });
       const D = Math.abs(lv.x - x0), Tt = travel(D);
       move(t, now + 0.4, Tt, { x: lv.x, y: RT, z: ZR }, { trap: D });
-      move(t, now + 0.4 + Tt, 0.6, () => ({ x: lv.x, y: SLOTY + liftOf(lv), z: zq(lv.queue.indexOf(t)) }), {
-        done: (tm) => { restOn(t, lv, lv.queue.indexOf(t), tm); relayout(lv, tm, 0); },
+      move(t, now + 0.4 + Tt, 0.8, () => ({ x: lv.x, y: ky(lv.queue.indexOf(t)) + liftOf(lv), z: ZS }), {
+        place: true, done: (tm) => { restOn(t, lv, lv.queue.indexOf(t)); relayout(lv, tm, 0); },
       });
-      sim.feedFree[side] = now + 0.95;
+      sim.feedFree[side] = now + 1.0;
       return true;
     }
+    // a fill: an incoming order meets the oldest order at the best level on the other side
     function match(side) {
       const opp = -side, lv = built.levels[opp][0], q = lv.queue, front = q[0];
       if (sim.laneBusy || !front || !front.rest || front.busy) return false;
       if (q.filter((t) => t.rest && !t.busy).length < 2) return false;
       const now = sim.t;
       sim.laneBusy = true; front.busy = true;
-      const xA0 = side * (L / 2 - 0.75), xA = side * (TW / 2 + 0.1), xR = opp * (TW / 2 + 0.1);
-      const DA = Math.abs(xA - xA0), T1 = travel(DA);
-      const DR = Math.abs(lv.x - xR), T2 = travel(DR), OUT = 0.55;
-      const tm = now + 0.4 + Math.max(T1, OUT + T2 + 0.2);
-      // the incoming order
+      const xA0 = side * (L / 2 - 0.7), xTurn = side * (NX + 0.75), xA = side * (TW / 2 + 0.09), xR = opp * (TW / 2 + 0.09);
+      const DA = Math.abs(xTurn - xA0), T1 = travel(DA), TURN = 0.55;
+      const DR = Math.abs(lv.x - xR), T2 = travel(DR), OUT = 0.22;
+      const tm = now + 0.45 + Math.max(T1 + TURN, OUT + T2 + 0.1);
       const a = makeTile(side);
-      a.busy = true;
-      a.p = { x: xA0, y: RT + 0.4, z: ZL }; a.alpha = 0;
-      const s0 = tm - T1;
+      a.busy = true; a.p = { x: xA0, y: RT + 0.45, z: ZL }; a.alpha = 0;
+      const s0 = tm - TURN - T1;
       move(a, s0 - 0.4, 0.4, { x: xA0, y: RT, z: ZL }, { fade: [0, 1] });
-      move(a, s0, T1, { x: xA, y: RT, z: ZL }, { trap: DA });
-      // the resting order at the front of the best level on the other side
+      move(a, s0, T1, { x: xTurn, y: RT, z: ZL }, { trap: DA });
+      move(a, s0 + T1, TURN, { x: xA, y: RT, z: ZS });
       const tOut = tm - T2 - OUT;
       at(tOut, (time) => {
-        const k = q.indexOf(front);
-        if (k >= 0) q.splice(k, 1);
+        const j = q.indexOf(front);
+        if (j >= 0) q.splice(j, 1);
+        front.p = { x: lv.x, y: tval(front.yw, time) + liftOf(lv), z: ZS };
         front.rest = false;
-        front.p = { x: lv.x, y: SLOTY + liftOf(lv), z: tval(front.zw, time) };
-        relayout(lv, time, 0);
       });
-      move(front, tOut, OUT, { x: lv.x, y: RT, z: ZL }, { yFast: true });
-      move(front, tOut + OUT, T2, { x: xR, y: RT, z: ZL }, { trap: DR });
-      // they meet: the edges go bright, a ripple runs out along the rail, and the pair drops into the tray
+      at(tOut + OUT + 0.24, (time) => relayout(lv, time, 0));
+      move(front, tOut, OUT, { x: lv.x, y: RT + 0.005, z: ZS });
+      move(front, tOut + OUT, T2, { x: xR, y: RT + 0.005, z: ZS }, { trap: DR });
       for (const [t, s] of [[a, side], [front, opp]]) {
-        move(t, tm, 0.12, { x: s * (TW / 2 + 0.006), y: RT, z: ZL }, { glow: [0, 1] });
-        move(t, tm + 0.42, 0.46, { x: s * (TW / 2 + 0.006), y: TRAY, z: ZL }, { ease: FALL });
-        move(t, tm + 0.88, 1.5, { x: s * (TW / 2 + 0.006), y: TRAY, z: ZL }, { glow: [1, 0], fade: [1, 0], done: () => removeTile(t) });
+        const xm = s * (TW / 2 + 0.006);
+        move(t, tm, 0.12, { x: xm, y: RT + 0.005, z: ZS }, { glow: [0, 1] });
+        move(t, tm + 0.4, 0.5, { x: xm, y: TRAYY, z: ZS }, { ease: FALL });
+        move(t, tm + 0.9, 1.7, { x: xm, y: TRAYY, z: ZS }, { glow: [1, 0], fade: [1, 0], done: () => removeTile(t) });
       }
-      at(tm, (time) => { sim.rip = time; stage.dataset.phase = 'meet'; });
-      at(tm + 0.9, () => { sim.laneBusy = false; stage.dataset.phase = ''; });
-      return tm;
+      at(tm + 0.1, (time) => { sim.rip = time; stage.dataset.phase = 'meet'; });
+      at(tm + 0.95, () => { sim.laneBusy = false; stage.dataset.phase = ''; });
+      return true;
     }
+    // a cancel: a plate slides out of the middle of a stack, and the ones above settle
     function cancel() {
       const tg = TARGETS[N], pool = [];
       for (const side of [-1, 1]) built.levels[side].forEach((lv, i) => {
         const surplus = lv.queue.length - tg[side][i];
         if (surplus < 0 || lv.queue.length < 3) return;
-        lv.queue.forEach((t, k) => { if (k >= 1 && t.rest && !t.busy) pool.push({ t, lv, k, w: 1 + surplus }); });
+        lv.queue.forEach((t, j) => { if (j >= 1 && t.rest && !t.busy) pool.push({ t, lv, j, w: 1 + surplus }); });
       });
       if (!pool.length) return false;
       let r = rnd() * pool.reduce((s, c) => s + c.w, 0), pick = pool[0];
       for (const c of pool) { r -= c.w; if (r <= 0) { pick = c; break; } }
-      const { t, lv, k } = pick, now = sim.t;
-      lv.queue.splice(k, 1); t.rest = false; t.busy = true;
-      t.p = { x: lv.x, y: SLOTY + liftOf(lv), z: tval(t.zw, now) };
-      move(t, now, 0.9, { x: lv.x, y: SLOTY + 0.7, z: t.p.z }, { fade: [1, 0], done: () => removeTile(t) });
-      relayout(lv, now + 0.25, k);
+      const { t, lv, j } = pick, now = sim.t;
+      lv.queue.splice(j, 1); t.busy = true;
+      t.p = { x: lv.x, y: tval(t.yw, now) + liftOf(lv), z: ZS }; t.rest = false;
+      move(t, now, 1.0, { x: lv.x, y: t.p.y + 0.02, z: ZS - 1.25 }, { fade: [1, 0], done: () => removeTile(t) });
+      at(now + 0.45, (time) => relayout(lv, time, j));
       return true;
     }
     function tryAdd() {
@@ -629,18 +646,17 @@ h1 {
       let r = rnd() * pool.reduce((s, c) => s + c.w, 0);
       for (const c of pool) { r -= c.w; if (r <= 0) { add(c.side, c.lv); return; } }
     }
-
     function stepSim(t) {
       while (sim.ev.length && sim.ev[0].time <= t) { const e = sim.ev.shift(); e.fn(e.time); }
       const nx = sim.next;
-      if (t >= nx.add) { tryAdd(); nx.add = t + 0.5 + rnd() * 0.75; }
+      if (t >= nx.add) { tryAdd(); nx.add = t + 0.55 + rnd() * 0.7; }
       if (t >= nx.match) {
         const side = firstMatch ? -1 : (rnd() < 0.5 ? -1 : 1);
         const ok = match(side) || (!firstMatch && match(-side));
         if (ok) firstMatch = false;
-        nx.match = t + (ok ? 2.2 + rnd() * 1.6 : 0.4);
+        nx.match = t + (ok ? 2.6 + rnd() * 1.6 : 0.4);
       }
-      if (t >= nx.cancel) { cancel(); nx.cancel = t + 2.6 + rnd() * 2.4; }
+      if (t >= nx.cancel) { cancel(); nx.cancel = t + 2.8 + rnd() * 2.6; }
     }
 
     /* ---------- pose ---------- */
@@ -654,26 +670,31 @@ h1 {
           m.from = { x: t.p.x, y: t.p.y, z: t.p.z };
           if (typeof m.to === 'function') m.to = m.to();
         }
-        const u = m.d > 0 ? Math.min(1, (now - m.at) / m.d) : 1;
-        const e = m.trap ? trap(m.trap, m.d, now - m.at) : m.ease(u);
-        const ey = m.yFast ? INOUT(Math.min(1, u * 2.2)) : e;
-        t.p = { x: m.from.x + (m.to.x - m.from.x) * e, y: m.from.y + (m.to.y - m.from.y) * ey, z: m.from.z + (m.to.z - m.from.z) * e };
-        // keep the start point, only the live pose moves
-        t.p0 = t.p;
+        const u = m.d > 0 ? clamp01((now - m.at) / m.d) : 1, f = m.from, to = m.to;
+        if (m.place) {
+          // up first, then across onto the stack, then down onto it
+          const peak = Math.max(f.y, to.y) + 0.12;
+          const yu = u < 0.7 ? INOUT(clamp01(u / 0.45)) : 1 - INOUT(clamp01((u - 0.7) / 0.3));
+          const base = u < 0.7 ? f.y : to.y;
+          t.p = { x: to.x, y: base + (peak - base) * yu, z: f.z + (to.z - f.z) * INOUT(clamp01((u - 0.2) / 0.55)) };
+        } else {
+          const e = m.trap ? trap(m.trap, m.d, now - m.at) : m.ease(u);
+          t.p = { x: f.x + (to.x - f.x) * e, y: f.y + (to.y - f.y) * e, z: f.z + (to.z - f.z) * e };
+        }
         if (m.fade) t.alpha = m.fade[0] + (m.fade[1] - m.fade[0]) * u;
         if (m.glow) t.glow = m.glow[0] + (m.glow[1] - m.glow[0]) * (m.glow[1] > m.glow[0] ? u : u * u * (3 - 2 * u));
-        if (u < 1) { t.p = t.p; break; }
+        if (u < 1) break;
         t.moves.shift();
         if (m.done) m.done(m.at + m.d);
         if (!tiles.includes(t)) return;
       }
-      if (t.rest) t.p = { x: t.level.x, y: SLOTY + liftOf(t.level), z: tval(t.zw, now) };
+      if (t.rest) t.p = { x: t.level.x, y: tval(t.yw, now) + liftOf(t.level), z: ZS };
       t.grp.position.set(t.p.x, t.p.y, t.p.z);
       if (t.shown !== t.glow) {
         t.shown = t.glow;
         const c = COL.side[t.side];
         t.sm.color.copy(c.edge).lerp(c.hi, t.glow);
-        t.cm.color.copy(c.edge).lerp(COL.bg, 0.55 * (1 - t.glow));
+        t.cm.color.copy(c.edge).lerp(COL.bg, 0.5 * (1 - t.glow));
         t.mat.uniforms.uGlow.value = t.glow;
       }
       t.mat.uniforms.uA.value = t.alpha;
@@ -681,24 +702,35 @@ h1 {
       t.grp.visible = t.alpha > 0.003;
     }
     function pose(now) {
-      // the ripple: each level dips a little, outward from the spread, staggered by distance
+      // the ripple: each level dips a little as it passes, outward from the spread
       const rt = now - sim.rip;
       for (const side of [-1, 1]) for (const lv of built.levels[side]) {
-        const u = (rt - 0.05 - lv.i * 0.06) / 0.42;
-        lv.bob = u > 0 && u < 1 ? -0.05 * Math.sin(Math.PI * u) * (1 - lv.i / (N + 1)) : 0;
-        lv.group.position.y = HB + LIFT * tval(lv.lift, realNow) + lv.bob;
+        const u = (rt - 0.04 - lv.i * 0.055) / 0.4;
+        lv.bob = u > 0 && u < 1 ? -0.035 * Math.sin(Math.PI * u) * (1 - lv.i / (N + 2)) : 0;
+        lv.group.position.y = RB + 0.02 + liftOf(lv);
       }
-      const rp = rt / 1.6;
-      shared.uRip.value.set(0, rt * 9, rp >= 0 && rp < 1 ? 0.07 * (1 - rp) : 0, 0.5);
-      const fr = rt / 1.8;
-      floorMat.uniforms.uRing.value.y = rt * 5;
-      floorMat.uniforms.uRing.value.z = fr >= 0 && fr < 1 ? 0.035 * (1 - fr) * (1 - fr) : 0;
+      const rp = rt / 1.5;
+      RIP.value.set(0, rt * 9.5, rp >= 0 && rp < 1 ? (1 - rp) * (1 - rp) : 0, 0.55);
+      const fr = rt / 1.9;
+      floorMat.uniforms.uRing.value.y = rt * 4.2;
+      floorMat.uniforms.uRing.value.z = fr >= 0 && fr < 1 ? 0.03 * (1 - fr) * (1 - fr) : 0;
       for (const t of tiles.slice()) poseTile(t, now);
     }
 
-    /* ---------- framing ---------- */
-    let vw = 0, vh = 0, scale = 1;
+    /* ---------- framing: the machine keeps clear of the words ---------- */
+    let vw = 0, vh = 0;
     const composer = makeComposer();
+    const vtmp = new T.Vector3();
+    function textBox() {
+      const r = { l: 1e9, t: 1e9, r: -1e9, b: -1e9 }, range = document.createRange();
+      for (const el of document.querySelectorAll('.intro > *')) {
+        range.selectNodeContents(el);
+        const b = range.getBoundingClientRect();
+        if (!b.width) continue;
+        r.l = Math.min(r.l, b.left); r.t = Math.min(r.t, b.top); r.r = Math.max(r.r, b.right); r.b = Math.max(r.b, b.bottom);
+      }
+      return r;
+    }
     function frame() {
       vw = innerWidth; vh = innerHeight;
       const phone = vw < 720;
@@ -709,10 +741,33 @@ h1 {
       renderer.setSize(vw, vh, false);
       if (composer) { composer.setPixelRatio(dpr); composer.setSize(vw, vh); }
       for (const m of lineMats) if (m.resolution) m.resolution.set(vw, vh);
-      scale = phone ? Math.min(34, Math.max(22, vw / 13)) : Math.min(64, Math.max(34, Math.min(vw / 24, vh / 14.5)));
-      const ax = phone ? 0.5 : 0.6, ay = phone ? 0.7 : 0.62;
-      cam.left = -ax * vw / scale; cam.right = (1 - ax) * vw / scale;
-      cam.top = ay * vh / scale; cam.bottom = -(1 - ay) * vh / scale;
+
+      const view = (x, y, z) => { vtmp.set(x, y, z).applyMatrix4(cam.matrixWorldInverse); return [vtmp.x, -vtmp.y]; };
+      const top = RT + QMAX * PITCH + 0.1, pts = [];
+      for (let x = -L / 2; x <= L / 2 + 1e-6; x += 1) for (const z of [-W / 2, W / 2]) pts.push(view(x, top, z), view(x, 0, z), view(x, -RT * 0.7, z));
+      const box = textBox(), m = phone ? 20 : 36;
+      let s, ax, ay;
+      if (phone) {
+        const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+        const wv = Math.max(...xs) - Math.min(...xs), hv = Math.max(...ys) - Math.min(...ys);
+        const readTop = readEl.parentNode.getBoundingClientRect().top;
+        const band0 = box.b + m, band1 = readTop - 12;
+        s = Math.min(vw * 1.12 / wv, (band1 - band0) / hv, 44);
+        ax = vw / 2 - (Math.max(...xs) + Math.min(...xs)) / 2 * s;
+        ay = (band0 + band1) / 2 - (Math.max(...ys) + Math.min(...ys)) / 2 * s;
+      } else {
+        s = Math.min(60, Math.max(30, Math.min(vw / 25, vh / 15.5)));
+        ax = vw * 0.6; ay = vh * 0.64;
+        const dir = view(1, RT, ZS), dl = Math.hypot(dir[0] - view(0, RT, ZS)[0], dir[1] - view(0, RT, ZS)[1]);
+        const ux = (dir[0] - view(0, RT, ZS)[0]) / dl, uy = (dir[1] - view(0, RT, ZS)[1]) / dl;
+        const hitText = () => pts.some(([px, py]) => {
+          const sx = ax + px * s, sy = ay + py * s;
+          return sx > box.l - m && sx < box.r + m && sy > box.t - m && sy < box.b + m;
+        });
+        for (let j = 0; j < 80 && hitText(); j++) { ax += ux * 8; ay += uy * 8; }
+      }
+      cam.left = -ax / s; cam.right = (vw - ax) / s;
+      cam.top = ay / s; cam.bottom = -(vh - ay) / s;
       cam.updateProjectionMatrix();
     }
 
@@ -736,48 +791,47 @@ h1 {
         pass.needsSwap = false;
         pass.render = (r, write, read) => drawTo(pass.renderToScreen ? null : read);
         c.addPass(pass);
-        c.addPass(new T.UnrealBloomPass(new T.Vector2(256, 256), 0.6, 0.35, 0.68));
+        c.addPass(new T.UnrealBloomPass(new T.Vector2(256, 256), 0.55, 0.42, 0.46));
         return c;
       } catch (e) { console.warn(e); return null; }
     }
     function render() { if (composer) composer.render(); else drawTo(null); }
 
-    /* ---------- the pointer: hover slows the clock; the level under it lifts ---------- */
+    /* ---------- the pointer: hovering slows the clock; the level under it lifts ---------- */
     const rate = { x: 1, v: 0, t: 1 };
     const ray = new T.Raycaster(), ndc = new T.Vector2(), plane = new T.Plane(new T.Vector3(0, 1, 0), -RT), hit = new T.Vector3();
-    let over = null, hot = null;
+    let hot = null;
+    // picked against the rest pose: the rail's top plane, which never moves
     function pick(cx, cy) {
       ndc.set(cx / vw * 2 - 1, -(cy / vh) * 2 + 1);
       ray.setFromCamera(ndc, cam);
       if (!ray.ray.intersectPlane(plane, hit)) return null;
-      const bx = L / 2 + 0.4;
-      if (Math.abs(hit.x) > bx || hit.z < -W / 2 - 0.4 || hit.z > W / 2 + LEDGE) return null;
+      if (Math.abs(hit.x) > L / 2 + 0.2 || hit.z < -W / 2 - 0.3 || hit.z > W / 2 + 1.2) return null;
       if (Math.abs(hit.x) < SPREAD / 2) return 'spread';
+      if (hit.z > W / 2 + 0.2) return null;
       const side = hit.x < 0 ? -1 : 1, i = Math.floor((Math.abs(hit.x) - SPREAD / 2) / P);
       return i < N ? built.levels[side][i] : 'rest';
     }
     function choose(part) {
       if (part === hot) return;
       hot = part;
-      const now = realNow, a = part && typeof part === 'object' ? part : null;
+      const a = part && typeof part === 'object' ? part : null;
       for (const side of [-1, 1]) for (const lv of built.levels[side]) {
         const d = a ? Math.abs(lv.g - a.g) : 0;
-        const v = !a ? 0 : d === 0 ? 1 : d === 1 ? 0.16 : 0;
-        tset(lv.lift, v, now, a ? d * 0.045 : 0);
-        lv.sil.material = lv === a ? LM.hi : LM.carriage;
+        tset(lv.lift, !a ? 0 : d === 0 ? 1 : d === 1 ? 0.14 : 0, realNow, a ? d * 0.045 : 0);
+        lv.sil.material = lv === a ? LM.padHi : LM.pad;
       }
-      built.trayLine.material = part === 'spread' ? LM.hi : LM.carriage;
-      readEl.textContent = !part ? 'rest' : part === 'spread' ? 'spread' : part === 'rest' ? 'rest'
+      built.trayLine.material = part === 'spread' ? LM.hi : LM.sil;
+      readEl.textContent = !part || part === 'rest' ? 'rest' : part === 'spread' ? 'spread'
         : (part.side < 0 ? 'bid' : 'ask') + ' level ' + (part.i + 1);
       wake();
     }
     function onMove(e) {
       const part = pick(e.clientX, e.clientY);
-      over = part;
       rate.t = part ? 0.28 : 1;
       choose(part);
     }
-    function onLeave() { over = null; rate.t = 1; choose(null); }
+    function onLeave() { rate.t = 1; choose(null); }
     stage.addEventListener('pointermove', onMove);
     stage.addEventListener('pointerdown', onMove);
     stage.addEventListener('pointerleave', onLeave);
@@ -795,33 +849,31 @@ h1 {
         let left = dt;
         while (left > 0) {
           const h = Math.min(left, 1 / 120);
-          const acc = -100 * (rate.x - rate.t) - 18 * rate.v;
-          rate.v += acc * h; rate.x += rate.v * h; left -= h;
+          rate.v += (-100 * (rate.x - rate.t) - 18 * rate.v) * h;
+          rate.x += rate.v * h; left -= h;
         }
         sim.t += dt * Math.max(0, rate.x);
         stepSim(sim.t);
       }
       pose(sim.t);
       render();
-      if (!stage.classList.contains('on')) stage.classList.add('on');
-      const lifting = Object.values(built.levels).some((a) => a.some((lv) => !tdone(lv.lift, realNow)));
+      stage.classList.add('on');
+      const lifting = built.levels['-1'].concat(built.levels['1']).some((lv) => !tdone(lv.lift, realNow));
       if (!document.hidden && (!still || lifting)) raf = requestAnimationFrame(tick);
     }
     function wake() { if (!raf && !document.hidden) { last = performance.now() / 1000; raf = requestAnimationFrame(tick); } }
     document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
-    addEventListener('resize', () => { const n = N; frame(); if (still && n !== N) compose(); wake(); });
-    RM.addEventListener && RM.addEventListener('change', () => { still = RM.matches; if (still) compose(); wake(); });
+    addEventListener('resize', () => { const n = N; frame(); if (n !== N) settle(); wake(); });
+    if (RM.addEventListener) RM.addEventListener('change', () => { still = RM.matches; settle(); wake(); });
 
-    // the still frame: a match about to happen, the incoming order on its way to the spread
-    function compose() {
+    // the first frame, and the still one under reduced motion: an incoming order on its way to the spread
+    function settle() {
       reset();
-      let t = 0;
-      while (t < 2.0) { t += 1 / 30; sim.t = t; stepSim(t); pose(t); }
+      for (let t = 0; t < (still ? 2.2 : 1.4); t += 1 / 30) { sim.t = t; stepSim(t); pose(t); }
     }
-
     frame();
-    if (still) compose();
-    else { for (let t = 0; t < 1.2; t += 1 / 30) { sim.t = t; stepSim(t); pose(t); } }
+    settle();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { frame(); wake(); });
     wake();
   }
 })();

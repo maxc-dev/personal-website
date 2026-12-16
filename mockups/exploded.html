@@ -26,10 +26,10 @@
   --ink-3: #8a8983;
   --rule: #3d3c38;
   --fig-hi: #f5f4ef;
-  --fig-edge: #75746e;
-  --fig-mid: #4a4944;
-  --fig-lo: #2d2c29;
-  --fig-sw: 1;
+  --fig-edge: #8e8d87;
+  --fig-mid: #5b5a55;
+  --fig-lo: #34332f;
+  --fig-sw: 1.2;
   --bid: #3ad07e;
   --ask: #f2525a;
   --bid-rest: #2a8f59;
@@ -1005,11 +1005,8 @@ var HL = (() => {
     solidPart(feed, rings(51, -30, 57, -24, 1.8, 0.7), T[4], T[4] + F[4]);
 
     /* the packet: a small rounded block, moved through the paint order as it rises */
-    const pk = solid(root);
-    pk.sil.classList.add("hi");
-    const trail = mk("path", { class: "nf hi" });
-    pk.g.prepend(trail);
-    const pkR = rings(-3.2, -3.2, 3.2, 3.2, 2.2, 0.9);
+    const pk = { g: mk("g", {}, root) };
+    const trail = mk("path", { class: "nf hi" }, pk.g), dot = mk("circle", { r: r2(2.3 * S), class: "dot" }, pk.g);
 
     function drawLayer(L, z) {
       for (const p of L.parts) {
@@ -1062,7 +1059,7 @@ var HL = (() => {
       }
       return 2;
     }
-    const PARK = 0.82;                                      // the still frame: rising through the gap under the engine
+    const PARK = 0.9;                                      // the still frame: rising through the gap under the engine
     function moveSlot(b, z) {
       // below a layer's base: just before that layer (after its guides); above the top layer's base: last
       let want = "top";
@@ -1147,17 +1144,17 @@ var HL = (() => {
         if (leg >= 0.97 && leg <= 1.2) bookUntil = now + 420;
         if (ms >= KEYS[KEYS.length - 1][0]) { pkT0 = -1; pkNext = now + CYCLE - KEYS[KEYS.length - 1][0]; dotUntil = now + 420; q = null; }
         m = true;
-      } else if (act < 0 && !hand && (parked || !live)) {
+      } else if (act < 0 && !hand && !intro && (parked || !live)) {
         parked = true;
         q = packetAt(b, PARK);
       }
       if (q) {
         pk.g.removeAttribute("display");
         moveSlot(b, q[2]);
-        put(pk, prism(P, front, at(pkR[0], q[0], q[1]), at(pkR[1], q[0], q[1]), q[2] - 1.8, q[2] + 1.8));
+        place(dot, P(q[0], q[1], q[2]));
         // a short bright trail behind it, along the path it came by
         const pts = [];
-        for (let k = 0; k <= 6; k++) { const w = packetAt(b, Math.max(0, qLeg - k * 0.018)); pts.push(P(w[0], w[1], w[2] - (k ? 0 : 1.8))); }
+        for (let k = 0; k <= 8; k++) { const w = packetAt(b, Math.max(0, qLeg - k * 0.016)); pts.push(P(w[0], w[1], w[2])); }
         trail.setAttribute("d", open(pts));
       } else pk.g.setAttribute("display", "none");
       lights(now);
