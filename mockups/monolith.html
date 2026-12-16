@@ -36,8 +36,6 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;poi
 /* entrance: the name resolves out of a blur, the rest follows */
 .title{animation:resolve 1.4s cubic-bezier(.23,1,.32,1) .35s both}
 @keyframes resolve{from{opacity:0;filter:blur(18px);transform:translateY(10px)}}
-.eyebrow,.copy{animation:rise .8s cubic-bezier(.23,1,.32,1) both}
-.eyebrow{animation-delay:.9s}.copy{animation-delay:1.05s}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
 
 .ui{position:relative;z-index:3;min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;padding:0 var(--m)}
@@ -48,9 +46,6 @@ header nav a{display:inline-flex;align-items:center;min-height:40px;transition:c
 header nav a:hover,header nav a:focus-visible{color:#fff;outline:none}
 .box{padding:0 16px;border:1px solid var(--hair)}
 .box:hover,.box:focus-visible{border-color:var(--ink)}
-.eyebrow{position:absolute;left:var(--m);top:calc(clamp(128px,23vh,210px) - 34px);display:flex;align-items:center;gap:14px;color:var(--mute)}
-.eyebrow::before{content:"";width:40px;height:1px;background:currentColor}
-.eyebrow b{font-weight:500;color:var(--ink)}
 
 main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--g);padding-bottom:32px}
 .copy{grid-column:1/6}
@@ -60,15 +55,11 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
 .ghost{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--ink)}
 .ghost:hover,.ghost:focus-visible{color:#fff;outline:none}
 .ghost:focus-visible,.btn:focus-visible{box-shadow:0 0 0 2px var(--ink)}
-.stats{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;column-gap:clamp(32px,5vw,72px);margin-top:36px;padding-top:20px;border-top:1px solid var(--hair)}
-.stats div{display:grid;gap:10px}
-.stats .label{color:var(--mute)}
 
 
-.eyebrow .px.u{color:var(--up)}.eyebrow .px.d{color:var(--dn)}
 
 .nogl .haze{display:block;background:radial-gradient(45% 65% at 72% 46%,rgba(255,255,255,.08),transparent 70%)}
-@media (prefers-reduced-motion:reduce){.title,.eyebrow,.copy{animation:none}}
+@media (prefers-reduced-motion:reduce){.title,.copy{animation:none}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 @media (max-width:900px){
@@ -79,12 +70,9 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
   .lines{grid-template-columns:repeat(4,1fr)}
   .lines i:nth-child(n+5){display:none}
   .title{top:118px}
-  .eyebrow{top:88px}
-  .eyebrow .lw{display:none}
   header nav{gap:16px}
   header .mark{grid-column:1/6}
   header nav{grid-column:6/13}
-  .stats{column-gap:24px}
   .cta{gap:20px}
   main{padding-bottom:24px}
 }
@@ -105,7 +93,6 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
       <a class="label box" href="https://www.linkedin.com/in/mxcr/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
     </nav>
   </header>
-  <p class="eyebrow label" aria-hidden="true"><b>EUR/USD</b><b class="px" id="epx">1.08300</b> <span class="lw">· live candles</span> · simulated <span class="lw">· &copy; <span id="yr">2026</span></span></p>
 
   <main>
     <section class="copy">
@@ -113,11 +100,6 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
       <div class="cta">
         <a class="btn label" href="https://github.com/maxc-dev/" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
         <a class="ghost label" href="https://www.linkedin.com/in/mxcr/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">▶</span> LinkedIn</a>
-      </div>
-      <div class="stats">
-        <div><span class="stat">Rust</span><span class="label">Language</span></div>
-        <div><span class="stat">FX</span><span class="label">Markets</span></div>
-        <div><span class="stat">1st</span><span class="label">BSc Computer Science</span></div>
       </div>
     </section>
   </main>
@@ -133,7 +115,6 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script>
 {
-  document.getElementById('yr').textContent = new Date().getFullYear();
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // fit the title to the grid width: one line on wide screens, two on phones
@@ -153,7 +134,6 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
   document.fonts && document.fonts.ready.then(fit);
 
   const $ = id => document.getElementById(id);
-  const ui = { px: $('epx') };
   const fmt = p => (1.08 + p * 1e-4).toFixed(5);
 
   let ok = false;
@@ -473,11 +453,6 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
 
       if (composer) composer.render(); else renderer.render(scene, cam);
 
-      if (now - uiT > 100 || reduce) {
-        uiT = now;
-        const dir = live.c >= live.o ? 'u' : 'd';
-        ui.px.textContent = fmt(live.c); ui.px.className = 'px ' + dir;
-      }
       if (!reduce) requestAnimationFrame(frame);
     }
     resize();
