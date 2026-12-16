@@ -54,7 +54,9 @@ header .mark{grid-column:1/4}
 
 main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--g);padding-bottom:32px}
 .copy{grid-column:1/6}
-.cta{display:flex;align-items:center;gap:32px;margin-top:28px}
+.bio{margin:18px 0 0;max-width:44ch;font:400 15px/1.6 "Inter Tight",system-ui,sans-serif;color:var(--mute);text-wrap:pretty}
+.bio b{font-weight:500;color:var(--ink)}
+.cta{display:flex;align-items:center;gap:32px;margin-top:24px}
 .ghost{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);transition:color .15s ease-out,transform .16s cubic-bezier(.23,1,.32,1)}
 .ghost span{display:inline-block;transition:transform .2s cubic-bezier(.23,1,.32,1)}
 .ghost:active{transform:scale(.97)}
@@ -67,10 +69,13 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
 [data-type=geist]{--mono:"Geist Mono",ui-monospace,Menlo,Consolas,monospace}
 [data-type=geist] .title{font-family:Geist,system-ui,sans-serif;font-weight:600;letter-spacing:-.06em}
 [data-type=geist] .sub{font-family:Geist,system-ui,sans-serif;font-weight:400;letter-spacing:-.035em}
+[data-type=geist] .bio{font-family:Geist,system-ui,sans-serif}
 [data-type=plex] .title{font-family:"IBM Plex Sans",system-ui,sans-serif;font-weight:600;letter-spacing:-.055em}
 [data-type=plex] .sub{font-family:"IBM Plex Sans",system-ui,sans-serif;font-weight:400;letter-spacing:-.03em}
+[data-type=plex] .bio{font-family:"IBM Plex Sans",system-ui,sans-serif}
 [data-type=mono]{--mono:"Geist Mono",ui-monospace,Menlo,Consolas,monospace}
 [data-type=mono] .title{font-family:"Geist Mono",ui-monospace,monospace;font-weight:500;letter-spacing:-.085em;word-spacing:-.32em}
+[data-type=mono] .bio,[data-type=jetbrains] .bio{font:400 13px/1.65 var(--mono);letter-spacing:-.01em}
 [data-type=mono] .sub{font:400 clamp(20px,2.2vw,30px)/1.2 "Geist Mono",ui-monospace,monospace;letter-spacing:-.04em}
 [data-type=jetbrains]{--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
 [data-type=jetbrains] .title{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:700;letter-spacing:-.07em;word-spacing:-.3em}
@@ -108,6 +113,7 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
   <main>
     <section class="copy">
       <p class="sub">Rust Trading<br>Systems Engineer</p>
+      <p class="bio">Specialising in low-latency trading infrastructure: matching engines, order management and market-making systems. I&nbsp;tune hot paths from <b>flamegraphs down to CPU counters</b>, keeping them allocation-free, cache-friendly and predictable in the tail.</p>
       <nav class="cta" aria-label="Profiles">
         <a class="ghost label" href="https://github.com/maxc-dev/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">▶</span> GitHub</a>
         <a class="ghost label" href="https://www.linkedin.com/in/mxcr/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">▶</span> LinkedIn</a>
@@ -139,6 +145,17 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
     const w = two ? Math.max(...lns) : lns[0] + lns[1] + sp;
     const cap = parseFloat(getComputedStyle(title).getPropertyValue('--cap')) || 240;
     title.style.fontSize = Math.min(cap, 100 * title.clientWidth / w * .995) + 'px';
+    // on short screens keep the name clear of the copy: lift it toward the header, then shrink only if that is not enough
+    title.style.top = '';
+    const sub = document.querySelector('.sub'), head = document.querySelector('header');
+    const top = parseFloat(getComputedStyle(title).top);
+    let subY = 0; for (let e = sub; e; e = e.offsetParent) subY += e.offsetTop; // offsets ignore the entrance transform
+    const over = top + title.offsetHeight - (subY - (two ? 28 : 48));
+    if (over > 0) {
+      const lift = Math.min(over, Math.max(0, top - (head.offsetTop + head.offsetHeight + 8)));
+      title.style.top = top - lift + 'px';
+      if (over > lift) title.style.fontSize = parseFloat(title.style.fontSize) * (1 - (over - lift) / title.offsetHeight) + 'px';
+    }
   }
 
   // type styles to compare
