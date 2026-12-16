@@ -72,7 +72,7 @@ body {
 
 h1 {
   margin: 0; font: 500 clamp(44px, 5.2vw, 72px)/1 var(--sans); letter-spacing: -.035em;
-  overflow-wrap: break-word; min-width: 0;
+  overflow-wrap: break-word; min-width: 0; text-wrap: balance;
 }
 .role { margin: 12px 0 0; font: 400 clamp(17px, 1.5vw, 20px)/1.35 var(--sans); color: var(--ink); }
 .bio { margin: 16px 0 0; max-width: 36ch; font-size: 15px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; }
@@ -781,7 +781,7 @@ h1 {
         ax = vw / 2 - (Math.max(...xs) + Math.min(...xs)) / 2 * s;
         ay = (band0 + band1) / 2 - (Math.max(...ys) + Math.min(...ys)) / 2 * s;
       } else {
-        s = Math.min(62, Math.max(30, Math.min(vw / 22, vh / 14)));
+        s = Math.min(80, Math.max(30, Math.min(vw / 22, vh / 14)));
         ax = vw * 0.6; ay = vh * 0.64;
         const dir = view(1, RT, ZS), dl = Math.hypot(dir[0] - view(0, RT, ZS)[0], dir[1] - view(0, RT, ZS)[1]);
         const ux = (dir[0] - view(0, RT, ZS)[0]) / dl, uy = (dir[1] - view(0, RT, ZS)[1]) / dl;
@@ -894,10 +894,17 @@ h1 {
     addEventListener('resize', () => { const n = N, a = AZ; frame(); if (n !== N || a !== AZ) settle(); wake(); });
     if (RM.addEventListener) RM.addEventListener('change', () => { still = RM.matches; settle(); wake(); });
 
-    // the first frame, and the still one under reduced motion: an incoming order on its way to the spread
+    // the first frame: the book at rest with an order on its way to the spread.
+    // under reduced motion, one composed still: the book at rest and a fill at the spread
     function settle() {
       reset();
-      for (let t = 0; t < (still ? 2.2 : 1.4); t += 1 / 30) { sim.t = t; stepSim(t); pose(t); }
+      if (still) {
+        sim.next.add = sim.next.cancel = Infinity;
+        for (let t = 0; t < 8 && !(sim.rip > 0 && t > sim.rip + 0.06); t += 1 / 60) { sim.t = t; stepSim(t); pose(t); }
+        delete stage.dataset.phase;
+        return;
+      }
+      for (let t = 0; t < 1.4; t += 1 / 30) { sim.t = t; stepSim(t); pose(t); }
     }
     frame();
     settle();
