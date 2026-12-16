@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Max Carter | Rust Trading Systems Engineer</title>
+<meta name="description" content="Max Carter, Rust Trading Systems Engineer. Specialising in low-latency trading infrastructure: matching engines, order management and market-making systems.">
+<!--
+  Direction
+  Product: the homepage of an engineer who builds low-latency trading systems in Rust, for peers and teams who want to know what he does
+  Character: exact, unhurried, mechanical
+  World: a matching engine built as a precision instrument, machined dark rails and dark glass at night
+  Moments: the machine itself, the only place with colour: orders queue as glass tiles at price levels and meet at the spread
+  Signature: price-time priority made visible: after every fill the queue steps forward, front first, staggered by distance
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap">
+<style>
+/* Hallmark · theme: custom (by request: matching engine) · shape: single screen · hero: stage · nav: none · footer: none · posture: restrained · signature: the matching engine */
+:root {
+  --bg: #0a0b0b;
+  --ink: #ecebe7;
+  --ink-2: #a6a6a1;
+  --ink-3: #74746f;
+  --hair: rgba(236, 235, 231, .16);
+  --hair-2: rgba(236, 235, 231, .42);
+  --bid: #36b077;
+  --bid-hi: #d2ffe6;
+  --bid-glass: #020b06;
+  --bid-rim: #1c8a55;
+  --ask: #ff5d63;
+  --ask-hi: #ffd6d8;
+  --ask-glass: #0d0203;
+  --ask-rim: #b52c34;
+  --m-body: #111213;
+  --m-top: #1d1e20;
+  --m-sil: #5a5c5f;
+  --m-crease: #2b2c2e;
+  --m-hi: #e9e8e4;
+  --sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, Menlo, Consolas, monospace;
+  --ease: cubic-bezier(.23, 1, .32, 1);
+  --pad-x: clamp(20px, 5vw, 64px);
+  --pad-y: clamp(28px, 8vh, 88px);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+html { background: var(--bg); color-scheme: dark; }
+body {
+  min-height: 100vh; min-height: 100dvh;
+  background: var(--bg); color: var(--ink);
+  font: 400 16px/1.5 var(--sans);
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  font-variant-numeric: tabular-nums;
+}
+
+.stage { position: fixed; inset: 0; z-index: 0; display: none; touch-action: pan-y; }
+.stage canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .6s var(--ease); }
+.stage.on canvas { opacity: 1; }
+.js:not(.nogl) .stage { display: block; }
+
+.page {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 1280px; min-height: 100vh; min-height: 100dvh; margin: 0 auto;
+  padding: var(--pad-y) var(--pad-x) clamp(20px, 4vh, 40px);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 32px;
+  pointer-events: none;
+}
+.intro, .read { pointer-events: auto; }
+.intro { max-width: 420px; }
+
+h1 {
+  margin: 0; font: 500 clamp(44px, 5.2vw, 72px)/1 var(--sans); letter-spacing: -.035em;
+  overflow-wrap: break-word; min-width: 0; text-wrap: balance;
+}
+.role { margin: 12px 0 0; font: 400 clamp(17px, 1.5vw, 20px)/1.35 var(--sans); color: var(--ink); }
+.bio { margin: 16px 0 0; max-width: 36ch; font-size: 15px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; }
+
+.links { display: flex; gap: 8px; margin: 16px 0 0 -12px; }
+.links a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px;
+  color: var(--ink); font-size: 15px; text-decoration: underline; text-decoration-color: var(--hair);
+  text-decoration-thickness: 1px; text-underline-offset: 5px; border-radius: 8px;
+  transition: text-decoration-color .16s var(--ease), transform .16s var(--ease);
+}
+.links a:active { transform: scale(.97); }
+.links a:focus-visible { outline: 1.5px solid var(--ink); outline-offset: -4px; text-decoration-color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  .links a:hover { text-decoration-color: var(--hair-2); }
+}
+
+.read {
+  display: none; align-self: flex-start; gap: 16px; margin: 0;
+  font: 400 12px/16px var(--mono); color: var(--ink-3);
+}
+.read output { color: var(--ink-2); min-width: 11ch; }
+.js:not(.nogl) .read { display: flex; }
+
+@media (max-width: 719px) {
+  :root { --pad-y: 32px; }
+  .intro { max-width: 340px; }
+  .bio { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage canvas, .links a { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="stage" id="stage" role="img" aria-label="A matching engine: orders queue as glass tiles at price levels along a rail and match at the spread">
+  <canvas id="gl"></canvas>
+</div>
+<main class="page">
+  <header class="intro">
+    <h1>Max Carter</h1>
+    <p class="role">Rust Trading Systems Engineer</p>
+    <p class="bio">Specialising in low-latency trading infrastructure: matching engines, order management and market-making systems.</p>
+    <nav class="links" aria-label="Profiles">
+      <a href="https://github.com/maxc-dev/" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://www.linkedin.com/in/mxcr/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </nav>
+  </header>
+  <p class="read" aria-hidden="true"><span>matching engine</span><output id="read">rest</output></p>
+</main>
+<script>
+(() => {
+  'use strict';
+  const root = document.documentElement;
+  root.classList.add('js');
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('gl');
+  const readEl = document.getElementById('read');
+  const RM = matchMedia('(prefers-reduced-motion: reduce)');
+
+  const load = (src) => new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = src; s.async = false; s.onload = ok; s.onerror = no;
+    document.head.appendChild(s);
+  });
+  const EX = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/';
+  const EXTRA = ['lines/LineSegmentsGeometry.js', 'lines/LineMaterial.js', 'lines/LineSegments2.js',
+    'shaders/CopyShader.js', 'shaders/LuminosityHighPassShader.js', 'postprocessing/EffectComposer.js',
+    'postprocessing/RenderPass.js', 'postprocessing/ShaderPass.js', 'postprocessing/UnrealBloomPass.js'];
+  const fail = () => root.classList.add('nogl');
+  load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js')
+    .then(() => Promise.all(EXTRA.map((f) => load(EX + f).catch(() => null))))
+    .then(() => { try { init(); } catch (e) { console.warn(e); fail(); } }, fail);
+
+  function init() {
+    const T = THREE;
+    const css = getComputedStyle(root);
+    const C = (n) => new T.Color(css.getPropertyValue(n).trim());
+    const COL = {
+      bg: C('--bg'), body: C('--m-body'), top: C('--m-top'), sil: C('--m-sil'), crease: C('--m-crease'), hi: C('--m-hi'),
+      side: {
+        '-1': { edge: C('--bid'), hi: C('--bid-hi'), glass: C('--bid-glass'), rim: C('--bid-rim') },
+        '1': { edge: C('--ask'), hi: C('--ask-hi'), glass: C('--ask-glass'), rim: C('--ask-rim') },
+      },
+    };
+    const FAT = !!(T.LineSegments2 && T.LineMaterial && T.LineSegmentsGeometry);
+
+    /* ---------- world: a slim rail of price levels, a stack of orders on each ---------- */
+    const TW = 1.0, TD = 0.84, TH = 0.1, PITCH = 0.17, QMAX = 6;   // an order: a thin plate of dark glass
+    const P = 1.55, PADW = 1.24, PADD = 1.08;                      // level pitch and the pad each stack stands on
+    const W = 3.0, SPREAD = 3.7, NX = 1.5, END = 1.2;
+    const RT = 1.05, RB = 0.89, PADY = RT - 0.02, LIFT = 0.24, TRAYY = 0.05;
+    const ZL = W / 2 - 0.5, ZS = W / 2 - 1.06 - PADD / 2, ZR = (-W / 2 + ZS - PADD / 2 - 0.06) / 2, NZ = ZS - PADD / 2 - 0.02;
+    const ky = (k) => PADY + k * PITCH;
+    // the 2:1 view (elevation 30°); the azimuth turns steeper on a phone so the rail runs down the screen
+    const EL = 30 * Math.PI / 180, VIEW = new T.Vector3(), TOWARD = [0, 1];
+    let AZ = -1;
+    const TARGET = new T.Vector3(0, RT, ZS);
+    const DIST = 64, FOGN = DIST - 1, FOGF = DIST + 21;
+
+    let N = 0, L = 0;
+    const lx = (side, i) => side * (SPREAD / 2 + P / 2 + i * P);
+
+    /* ---------- renderer ---------- */
+    const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+    renderer.setClearColor(COL.bg, 1);
+    renderer.autoClear = false;
+    const scene = new T.Scene();
+    scene.fog = new T.Fog(COL.bg, FOGN, FOGF);
+    const cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 160);
+    function aim(deg) {
+      AZ = deg;
+      const a = deg * Math.PI / 180;
+      VIEW.set(-Math.sin(a) * Math.cos(EL), -Math.sin(EL), -Math.cos(a) * Math.cos(EL));
+      TOWARD[0] = Math.sin(a); TOWARD[1] = Math.cos(a);
+      cam.position.copy(TARGET).addScaledVector(VIEW, -DIST);
+      cam.up.set(0, 1, 0);
+      cam.lookAt(TARGET);
+      cam.updateMatrixWorld();
+    }
+    const machine = new T.Group();
+    scene.add(machine);
+    const lineMats = new Set();
+
+    /* ---------- shapes and outlines ---------- */
+    function rr(path, x0, z0, x1, z1, r) {
+      const y0 = -z1, y1 = -z0;
+      r = Math.max(0.001, Math.min(r, (x1 - x0) / 2 - 1e-4, (y1 - y0) / 2 - 1e-4));
+      path.moveTo(x0 + r, y0);
+      path.lineTo(x1 - r, y0); path.absarc(x1 - r, y0 + r, r, -Math.PI / 2, 0, false);
+      path.lineTo(x1, y1 - r); path.absarc(x1 - r, y1 - r, r, 0, Math.PI / 2, false);
+      path.lineTo(x0 + r, y1); path.absarc(x0 + r, y1 - r, r, Math.PI / 2, Math.PI, false);
+      path.lineTo(x0, y0 + r); path.absarc(x0 + r, y0 + r, r, Math.PI, Math.PI * 1.5, false);
+      return path;
+    }
+    function rpoly(path, pts, radii) {
+      const n = pts.length, a0 = [], a1 = [];
+      for (let i = 0; i < n; i++) {
+        const p = pts[i], a = pts[(i + n - 1) % n], b = pts[(i + 1) % n];
+        const da = Math.hypot(a[0] - p[0], a[1] - p[1]), db = Math.hypot(b[0] - p[0], b[1] - p[1]);
+        const r = Math.min(radii[i], da / 2, db / 2);
+        a0.push([p[0] + (a[0] - p[0]) / da * r, p[1] + (a[1] - p[1]) / da * r]);
+        a1.push([p[0] + (b[0] - p[0]) / db * r, p[1] + (b[1] - p[1]) / db * r]);
+      }
+      path.moveTo(a1[n - 1][0], -a1[n - 1][1]);
+      for (let i = 0; i < n; i++) {
+        path.lineTo(a0[i][0], -a0[i][1]);
+        path.quadraticCurveTo(pts[i][0], -pts[i][1], a1[i][0], -a1[i][1]);
+      }
+      return path;
+    }
+    function extrude(shape, y0, y1, b, seg) {
+      const g = new T.ExtrudeGeometry(shape, {
+        depth: Math.max(0.002, y1 - y0 - 2 * b), bevelEnabled: true, bevelThickness: b, bevelSize: b,
+        bevelSegments: seg || 3, curveSegments: 6,
+      });
+      g.rotateX(-Math.PI / 2);
+      g.translate(0, y0 + b, 0);
+      return g;
+    }
+    // edges where a face toward the camera meets one turned away: the silhouette, fixed for an orthographic view
+    function silhouette(geo) {
+      const pos = geo.attributes.position, n = pos.count, map = new Map(), id = new Uint32Array(n), V = [];
+      for (let i = 0; i < n; i++) {
+        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        const k = Math.round(x * 2000) + ',' + Math.round(y * 2000) + ',' + Math.round(z * 2000);
+        let j = map.get(k);
+        if (j === undefined) { j = V.length / 3; map.set(k, j); V.push(x, y, z); }
+        id[i] = j;
+      }
+      const idx = geo.index ? geo.index.array : null, tri = idx ? idx.length / 3 : n / 3, E = new Map();
+      for (let t = 0; t < tri; t++) {
+        const a = id[idx ? idx[3 * t] : 3 * t], b = id[idx ? idx[3 * t + 1] : 3 * t + 1], c = id[idx ? idx[3 * t + 2] : 3 * t + 2];
+        if (a === b || b === c || a === c) continue;
+        const ux = V[3 * b] - V[3 * a], uy = V[3 * b + 1] - V[3 * a + 1], uz = V[3 * b + 2] - V[3 * a + 2];
+        const vx = V[3 * c] - V[3 * a], vy = V[3 * c + 1] - V[3 * a + 1], vz = V[3 * c + 2] - V[3 * a + 2];
+        const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+        if (nx * nx + ny * ny + nz * nz < 1e-14) continue;
+        const f = nx * VIEW.x + ny * VIEW.y + nz * VIEW.z < 0 ? 1 : 0;
+        for (const [p, q] of [[a, b], [b, c], [c, a]]) {
+          const lo = Math.min(p, q), hi = Math.max(p, q), key = lo * 1048576 + hi, e = E.get(key);
+          if (!e) E.set(key, { lo, hi, f, g: -1, n: 1 }); else { e.n++; e.g = f; }
+        }
+      }
+      const out = [];
+      for (const e of E.values()) {
+        if ((e.n === 2 && e.f !== e.g) || (e.n === 1 && e.f)) {
+          out.push(V[3 * e.lo], V[3 * e.lo + 1], V[3 * e.lo + 2], V[3 * e.hi], V[3 * e.hi + 1], V[3 * e.hi + 2]);
+        }
+      }
+      return out;
+    }
+    // the part of a top ring that faces the camera: one dim crease, not the whole ring
+    function crease(shape, y, full) {
+      const pts = shape.extractPoints(6).shape.map((p) => [p.x, -p.y]);
+      const n = pts.length; let area = 0;
+      for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n]; area += a[0] * b[1] - b[0] * a[1]; }
+      const s = area > 0 ? 1 : -1, out = [];
+      for (let i = 0; i < n; i++) {
+        const a = pts[i], b = pts[(i + 1) % n];
+        if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 1e-6) continue;
+        const nx = s * (b[1] - a[1]), nz = -s * (b[0] - a[0]);
+        if (full || nx * TOWARD[0] + nz * TOWARD[1] > 1e-6) out.push(a[0], y, a[1], b[0], y, b[1]);
+      }
+      return out;
+    }
+    // the rail's own hairlines carry the ripple: a bright band that runs out from the spread after a fill
+    const RIP = { value: new T.Vector4(0, -50, 0, 0.6) };
+    function lineMat(color, width, ripple) {
+      let m;
+      if (FAT) {
+        m = new T.LineMaterial({ color, linewidth: width, transparent: true });
+        m.resolution.set(innerWidth || 1, innerHeight || 1);
+        if (ripple) {
+          m.onBeforeCompile = (sh) => {
+            sh.uniforms.uRip = RIP;
+            sh.vertexShader = sh.vertexShader
+              .replace('void main() {', 'varying float vRx;\nvoid main() {\nvRx = (modelMatrix * vec4(position.y < 0.5 ? instanceStart : instanceEnd, 1.0)).x;')
+            sh.fragmentShader = sh.fragmentShader
+              .replace('void main() {', 'uniform vec4 uRip; varying float vRx;\nvoid main() {')
+              .replace('gl_FragColor = vec4( diffuseColor.rgb, alpha );',
+                'float rd = abs(abs(vRx) - uRip.y); gl_FragColor = vec4(mix(diffuseColor.rgb, vec3(0.95, 0.95, 0.93), clamp(uRip.z * exp(-rd * rd / 0.07), 0.0, 1.0)), alpha);');
+          };
+          m.customProgramCacheKey = () => 'ripple';
+        }
+      } else {
+        m = new T.LineBasicMaterial({ color, transparent: true });
+      }
+      m.fog = true;
+      lineMats.add(m);
+      return m;
+    }
+    function lineGeo(arr) {
+      if (FAT) { const g = new T.LineSegmentsGeometry(); g.setPositions(arr); return g; }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(arr, 3)); return g;
+    }
+    const lines = (geo, mat, order) => {
+      const o = FAT ? new T.LineSegments2(geo, mat) : new T.LineSegments(geo, mat);
+      o.renderOrder = order || 2;
+      return o;
+    };
+
+    /* ---------- materials ---------- */
+    const VS = `
+      varying vec3 vN; varying vec3 vWN; varying vec3 vW; varying vec3 vL; varying float vD;
+      void main() {
+        vL = position;
+        vN = normalize(normalMatrix * normal);
+        vWN = normalize(mat3(modelMatrix) * normal);
+        vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz;
+        vec4 mv = viewMatrix * w; vD = -mv.z;
+        gl_Position = projectionMatrix * mv;
+      }`;
+    const FOGC = `col = mix(col, uBg, smoothstep(${FOGN.toFixed(1)}, ${FOGF.toFixed(1)}, vD));`;
+    // dark glass: near black body, a fresnel rim on the rounded edges, a soft reflection across the top
+    const glassFS = `
+      uniform vec3 uBase; uniform vec3 uRim; uniform vec3 uHi; uniform float uA; uniform float uGlow; uniform vec3 uBg; uniform float uMirror;
+      varying vec3 vN; varying vec3 vWN; varying vec3 vW; varying vec3 vL; varying float vD;
+      void main() {
+        vec3 n = normalize(vWN) * vec3(1.0, 1.0 - 2.0 * uMirror, 1.0);
+        float up = clamp(n.y, 0.0, 1.0);
+        float bevel = smoothstep(0.04, 0.26, 1.0 - max(abs(n.y), length(n.xz)));
+        float f = 1.0 - clamp(abs(normalize(vN).z), 0.0, 1.0);
+        float back = clamp(0.5 - vL.z / ${TD.toFixed(2)}, 0.0, 1.0);
+        float across = clamp(0.5 + vL.x / ${TW.toFixed(2)}, 0.0, 1.0);
+        vec3 col = uBase * (0.8 + 1.2 * up);
+        col += uRim * up * (0.035 + 0.17 * pow(back, 2.2) * (0.55 + 0.45 * across));
+        col += uRim * bevel * (0.75 + 0.9 * f);
+        col += uRim * (1.0 - up) * (1.0 - bevel) * 0.32;
+        col += uHi * uGlow * (0.1 + 1.1 * bevel + 0.12 * up + 0.2 * (1.0 - up));
+        col *= 1.0 - 0.2 * uMirror;
+        ${FOGC}
+        gl_FragColor = vec4(col, uA);
+      }`;
+    const solidFS = `
+      uniform vec3 uBase; uniform vec3 uTop; uniform vec3 uBg; uniform vec4 uRip; uniform float uMirror;
+      varying vec3 vN; varying vec3 vWN; varying vec3 vW; varying vec3 vL; varying float vD;
+      void main() {
+        vec3 n = normalize(vWN) * vec3(1.0, 1.0 - 2.0 * uMirror, 1.0);
+        float up = clamp(n.y, 0.0, 1.0);
+        float key = clamp(dot(n, normalize(vec3(-0.45, 0.75, 0.5))), 0.0, 1.0);
+        float bevel = smoothstep(0.04, 0.26, 1.0 - max(abs(n.y), length(n.xz)));
+        vec3 col = mix(uBase, uTop, up) * (0.62 + 0.5 * key);
+        col += vec3(0.05) * bevel;
+        float sheen = smoothstep(0.0, 1.0, 1.0 - abs(vW.z - ${(ZS - 0.6).toFixed(2)}) / 2.2) * up;
+        col += vec3(0.012) * sheen;
+        float d = abs(abs(vW.x) - uRip.y);
+        col += vec3(0.85) * uRip.z * (0.16 * exp(-d * d / uRip.w) + 0.1 * exp(-d * d / 0.05)) * (0.35 + 0.65 * up);
+        col *= 1.0 - 0.5 * uMirror;
+        ${FOGC}
+        gl_FragColor = vec4(col, 1.0);
+      }`;
+    const BG = { value: COL.bg }, MIRROR = { value: 0 };
+    const solidMat = (base, top) => new T.ShaderMaterial({
+      vertexShader: VS, fragmentShader: solidFS,
+      uniforms: { uBase: { value: base }, uTop: { value: top }, uBg: BG, uRip: RIP, uMirror: MIRROR },
+      polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+    });
+    const glassMat = (side) => new T.ShaderMaterial({
+      vertexShader: VS, fragmentShader: glassFS, transparent: true,
+      uniforms: {
+        uBase: { value: COL.side[side].glass }, uRim: { value: COL.side[side].rim }, uHi: { value: COL.side[side].hi },
+        uA: { value: 1 }, uGlow: { value: 0 }, uBg: BG, uMirror: MIRROR,
+      },
+      polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+    });
+    const k = (c, f) => c.clone().multiplyScalar(f);
+    const MAT = {
+      rail: solidMat(COL.body, COL.top),
+      pad: solidMat(k(COL.body, 0.8), k(COL.top, 0.72)),
+      post: solidMat(k(COL.body, 0.85), k(COL.top, 0.8)),
+      tray: solidMat(k(COL.body, 0.8), k(COL.top, 0.75)),
+      trayFloor: solidMat(k(COL.body, 0.5), k(COL.top, 0.42)),
+    };
+    const LW = { sil: 1.1, crease: 1, tile: 1.3 };
+    const dim = COL.crease.clone().lerp(COL.sil, 0.4);
+    const LM = {
+      rail: lineMat(COL.sil, LW.sil, true), sil: lineMat(COL.sil, LW.sil), crease: lineMat(COL.crease, LW.crease),
+      hi: lineMat(COL.hi, LW.sil), pad: lineMat(dim, LW.crease), padHi: lineMat(COL.hi, LW.sil),
+    };
+
+    /* ---------- the floor: a dark mirror, no lines on it ---------- */
+    const floorMat = new T.ShaderMaterial({
+      transparent: true, depthWrite: false,
+      uniforms: { uBg: BG, uHalf: { value: new T.Vector2(1, 1) }, uRing: { value: new T.Vector3(ZS, 0, 0) } },
+      vertexShader: `varying vec3 vW; varying float vD; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vec4 mv = viewMatrix * w; vD = -mv.z; gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `
+        uniform vec3 uBg; uniform vec2 uHalf; uniform vec3 uRing;
+        varying vec3 vW; varying float vD;
+        void main() {
+          vec2 q = abs(vec2(vW.x, vW.z)) - uHalf + 0.6;
+          float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.6;
+          float a = mix(0.5, 1.0, smoothstep(-0.5, 5.0, d));
+          vec3 col = uBg * (1.0 - 0.35 * smoothstep(1.4, -0.6, d));
+          float r = length(vec2(vW.x, vW.z - uRing.x));
+          col += vec3(0.8) * uRing.z * exp(-pow(r - uRing.y, 2.0) * 2.2);
+          gl_FragColor = vec4(col, a);
+        }`,
+    });
+    const floor = new T.Mesh(new T.PlaneGeometry(400, 400), floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.renderOrder = 1;
+    scene.add(floor);
+
+    /* ---------- the order plate, shared by every order ---------- */
+    const tb = 0.03;
+    const tileShape = rr(new T.Shape(), -TW / 2 + tb, -TD / 2 + tb, TW / 2 - tb, TD / 2 - tb, 0.12);
+    const tileGeo = extrude(tileShape, 0, TH, tb, 3);
+    let tileSil = null, tileCr = null;
+
+    /* ---------- build the machine for N levels a side ---------- */
+    let built = null;
+    const tiles = [];
+    const noMirror = [];
+    function build(n, az) {
+      if (built) {
+        machine.remove(built.group);
+        built.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+      }
+      tiles.slice().forEach(removeTile);
+      if (tileSil) { tileSil.dispose(); tileCr.dispose(); }
+      aim(az);
+      tileSil = lineGeo(silhouette(tileGeo));
+      tileCr = lineGeo(crease(rr(new T.Shape(), -TW / 2 + tb + 0.03, -TD / 2 + tb + 0.03, TW / 2 - tb - 0.03, TD / 2 - tb - 0.03, 0.1), TH + 0.002));
+      noMirror.length = 0;
+      N = n; L = 2 * (SPREAD / 2 + N * P + END);
+      const g = new T.Group();
+
+      // the rail: one slim machined plate, a pocket for each level, a notch at the spread
+      const rb = 0.04, x = L / 2 - rb, zf = W / 2 - rb, zb = -W / 2 + rb, nx = NX + rb, nz = NZ - rb;
+      const outline = [[-x, zb], [x, zb], [x, zf], [nx, zf], [nx, nz], [-nx, nz], [-nx, zf], [-x, zf]];
+      const radii = [0.6, 0.6, 0.6, 0.1, 0.3, 0.3, 0.1, 0.6];
+      const railShape = rpoly(new T.Shape(), outline, radii), railSilShape = rpoly(new T.Shape(), outline, radii);
+      const rims = [];
+      for (const side of [-1, 1]) for (let i = 0; i < N; i++) {
+        const cx = lx(side, i), ox = PADW / 2 + 0.04 + rb, oz = PADD / 2 + 0.04 + rb;
+        railShape.holes.push(rr(new T.Path(), cx - ox, ZS - oz, cx + ox, ZS + oz, 0.18 + rb));
+        rims.push(...crease(rr(new T.Shape(), cx - ox, ZS - oz, cx + ox, ZS + oz, 0.18 + rb), RT + 0.002, true));
+      }
+      const railMesh = new T.Mesh(extrude(railShape, RB, RT, rb, 3), MAT.rail);
+      g.add(railMesh);
+      noMirror.push(railMesh);
+      const rsil = extrude(railSilShape, RB, RT, rb, 3);
+      g.add(lines(lineGeo(silhouette(rsil)), LM.rail));
+      rsil.dispose();
+      g.add(lines(lineGeo(crease(railSilShape, RT + 0.002)), LM.crease));
+      g.add(lines(lineGeo(rims), LM.crease));
+
+      // posts: slim columns down to the mirror
+      const postShape = rr(new T.Shape(), -0.11, -0.11, 0.11, 0.11, 0.1);
+      const postGeo = extrude(postShape, 0, RB + 0.02, 0.02, 2), postSil = lineGeo(silhouette(postGeo));
+      for (const px of [-(L / 2 - 1.1), -(SPREAD / 2 + 2 * P), SPREAD / 2 + 2 * P, L / 2 - 1.1]) {
+        const pg = new T.Group();
+        pg.add(new T.Mesh(postGeo, MAT.post), lines(postSil, LM.pad));
+        pg.position.set(px, 0, ZS + 0.15);
+        g.add(pg);
+      }
+
+      // the trades tray, on the floor under the notch
+      const tx = NX + 0.15, tz0 = NZ - 0.15, tz1 = W / 2 + 0.45, tw2 = 0.12;
+      const trayShape = rr(new T.Shape(), -tx + 0.03, tz0 + 0.03, tx - 0.03, tz1 - 0.03, 0.42);
+      const traySil = rr(new T.Shape(), -tx + 0.03, tz0 + 0.03, tx - 0.03, tz1 - 0.03, 0.42);
+      trayShape.holes.push(rr(new T.Path(), -tx + tw2 - 0.03, tz0 + tw2 - 0.03, tx - tw2 + 0.03, tz1 - tw2 + 0.03, 0.3));
+      g.add(new T.Mesh(extrude(trayShape, 0, 0.17, 0.03, 2), MAT.tray));
+      const tsg = extrude(traySil, 0, 0.17, 0.03, 2);
+      const trayLine = lines(lineGeo(silhouette(tsg)), LM.pad);
+      g.add(trayLine);
+      tsg.dispose();
+      g.add(lines(lineGeo(crease(rr(new T.Shape(), -tx + tw2 - 0.03, tz0 + tw2 - 0.03, tx - tw2 + 0.03, tz1 - tw2 + 0.03, 0.3), 0.172, true)), LM.crease));
+      g.add(new T.Mesh(extrude(rr(new T.Shape(), -tx + tw2, tz0 + tw2, tx - tw2, tz1 - tw2, 0.28), 0, TRAYY, 0.01, 1), MAT.trayFloor));
+
+      // pads: one per level, the stack stands on it and it lifts under the pointer
+      const pb = 0.025;
+      const padShape = rr(new T.Shape(), -PADW / 2 + pb, -PADD / 2 + pb, PADW / 2 - pb, PADD / 2 - pb, 0.16);
+      const padGeo = extrude(padShape, 0, PADY - (RB + 0.02), pb, 2), padSil = lineGeo(silhouette(padGeo));
+      const levels = { '-1': [], '1': [] };
+      for (const side of [-1, 1]) for (let i = 0; i < N; i++) {
+        const pg = new T.Group();
+        const sl = lines(padSil, LM.pad);
+        const pm = new T.Mesh(padGeo, MAT.pad);
+        pg.add(pm, sl);
+        noMirror.push(pm);
+        pg.position.set(lx(side, i), RB + 0.02, ZS);
+        g.add(pg);
+        levels[side].push({ side, i, x: lx(side, i), queue: [], group: pg, sil: sl, lift: tw(0), bob: 0, g: side < 0 ? N - 1 - i : N + i });
+      }
+      machine.add(g);
+      built = { group: g, levels, trayLine };
+      floorMat.uniforms.uHalf.value.set(L / 2, W / 2);
+      reset();
+    }
+
+    /* ---------- clocks ---------- */
+    const bez = (x1, y1, x2, y2) => (t) => {
+      let u = t;
+      for (let j = 0; j < 8; j++) {
+        const cx = 3 * x1 * u * (1 - u) * (1 - u) + 3 * x2 * u * u * (1 - u) + u * u * u - t;
+        const dx = 3 * x1 * (1 - u) * (1 - 3 * u) + 3 * x2 * u * (2 - 3 * u) + 3 * u * u;
+        if (Math.abs(dx) < 1e-6) break;
+        u = Math.min(1, Math.max(0, u - cx / dx));
+      }
+      return 3 * y1 * u * (1 - u) * (1 - u) + 3 * y2 * u * u * (1 - u) + u * u * u;
+    };
+    const SETTLE = bez(0.32, 0.72, 0, 1);              // the discrete clock: 700ms on (.32, .72, 0, 1)
+    const INOUT = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const FALL = (t) => t * t * t;
+    const clamp01 = (v) => Math.min(1, Math.max(0, v));
+    function tw(v) { return { from: v, to: v, t0: -1e9, d: 0.7 }; }
+    function tset(w, to, now, delay, d) { if (w.to === to) return; w.from = tval(w, now); w.to = to; w.t0 = now + (delay || 0); w.d = d || 0.7; }
+    function tval(w, now) { return w.from + (w.to - w.from) * SETTLE(clamp01((now - w.t0) / w.d)); }
+    const tdone = (w, now) => now >= w.t0 + w.d;
+    // constant speed with a short ramp at each end, so orders on one lane never overtake
+    const V = 5.4, RAMP = 0.32;
+    const travel = (D) => D / V + RAMP;
+    function trap(D, Tt, t) {
+      if (D <= 0 || t >= Tt) return 1;
+      if (t <= 0) return 0;
+      const ra = Math.min(RAMP, Tt / 2), v = D / (Tt - ra), acc = v / ra;
+      const s = t < ra ? 0.5 * acc * t * t : t < Tt - ra ? 0.5 * acc * ra * ra + v * (t - ra) : D - 0.5 * acc * (Tt - t) * (Tt - t);
+      return s / D;
+    }
+
+    /* ---------- the book ---------- */
+    function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+    let rnd = mulberry(5);
+    const TARGETS = {
+      6: { '-1': [2, 3, 5, 4, 3, 4], '1': [3, 2, 4, 5, 4, 3] },
+      3: { '-1': [2, 4, 3], '1': [3, 2, 4] },
+    };
+    let sim = null, firstMatch = true;
+
+    function makeTile(side) {
+      const grp = new T.Group();
+      const mat = glassMat(side);
+      const mesh = new T.Mesh(tileGeo, mat);
+      mesh.renderOrder = 1;
+      const sm = lineMat(COL.side[side].edge, LW.tile), cm = lineMat(COL.side[side].edge.clone().lerp(COL.bg, 0.5), LW.crease);
+      grp.add(mesh, lines(tileSil, sm, 3), lines(tileCr, cm, 3));
+      machine.add(grp);
+      const t = { side, grp, mat, sm, cm, p: { x: 0, y: 0, z: 0 }, moves: [], rest: false, busy: false, level: null, yw: null, glow: 0, alpha: 1, shown: -1 };
+      tiles.push(t);
+      return t;
+    }
+    function removeTile(t) {
+      const j = tiles.indexOf(t);
+      if (j >= 0) tiles.splice(j, 1);
+      machine.remove(t.grp); t.mat.dispose(); t.sm.dispose(); t.cm.dispose();
+      lineMats.delete(t.sm); lineMats.delete(t.cm);
+    }
+    function move(t, at, d, to, opt) { t.moves.push(Object.assign({ at, d, to, from: null, ease: INOUT }, opt || {})); }
+    const at = (time, fn) => { sim.ev.push({ time, fn }); sim.ev.sort((a, b) => a.time - b.time); };
+    // price-time priority: after a plate leaves, the ones above settle down a step, nearest first
+    function relayout(lv, now, origin) {
+      lv.queue.forEach((t, j) => { if (t.rest) tset(t.yw, ky(j), now, Math.max(0, j - origin) * 0.05); });
+    }
+    function restOn(t, lv, j) { t.rest = true; t.level = lv; t.yw = tw(ky(j)); }
+    function reset() {
+      tiles.slice().forEach(removeTile);
+      rnd = mulberry(5);
+      sim = { t: 0, ev: [], laneBusy: false, feedFree: { '-1': 0, '1': 0 }, next: { add: 0.9, match: 0.1, cancel: 3.6 }, rip: -100 };
+      firstMatch = true;
+      const tg = TARGETS[N];
+      for (const side of [-1, 1]) built.levels[side].forEach((lv, i) => {
+        lv.queue.length = 0;
+        for (let j = 0; j < tg[side][i]; j++) { const t = makeTile(side); lv.queue.push(t); restOn(t, lv, j); }
+      });
+    }
+
+    // a new order: in from the far end along the back of the rail, then up and onto its level's stack
+    function add(side, lv) {
+      if (lv.queue.length >= QMAX || sim.t < sim.feedFree[side]) return false;
+      const now = sim.t, t = makeTile(side), x0 = side * (L / 2 - 0.7);
+      t.level = lv; lv.queue.push(t);
+      t.p = { x: x0, y: RT + 0.45, z: ZR }; t.alpha = 0;
+      move(t, now, 0.4, { x: x0, y: RT, z: ZR }, { fade: [0, 1] });
+      const D = Math.abs(lv.x - x0), Tt = travel(D);
+      move(t, now + 0.4, Tt, { x: lv.x, y: RT, z: ZR }, { trap: D });
+      move(t, now + 0.4 + Tt, 0.8, () => ({ x: lv.x, y: ky(lv.queue.indexOf(t)) + liftOf(lv), z: ZS }), {
+        place: true, done: (tm) => { restOn(t, lv, lv.queue.indexOf(t)); relayout(lv, tm, 0); },
+      });
+      sim.feedFree[side] = now + 1.0;
+      return true;
+    }
+    // a fill: an incoming order meets the oldest order at the best level on the other side
+    function match(side) {
+      const opp = -side, lv = built.levels[opp][0], q = lv.queue, front = q[0];
+      if (sim.laneBusy || !front || !front.rest || front.busy) return false;
+      if (q.filter((t) => t.rest && !t.busy).length < 2) return false;
+      const now = sim.t;
+      sim.laneBusy = true; front.busy = true;
+      const xA0 = side * (L / 2 - 0.7), xTurn = side * (NX + 0.75), xA = side * (TW / 2 + 0.09), xR = opp * (TW / 2 + 0.09);
+      const DA = Math.abs(xTurn - xA0), T1 = travel(DA), TURN = 0.55;
+      const DR = Math.abs(lv.x - xR), T2 = travel(DR), OUT = 0.22;
+      const tm = now + 0.45 + Math.max(T1 + TURN, OUT + T2 + 0.1);
+      const a = makeTile(side);
+      a.busy = true; a.p = { x: xA0, y: RT + 0.45, z: ZL }; a.alpha = 0;
+      const s0 = tm - TURN - T1;
+      move(a, s0 - 0.4, 0.4, { x: xA0, y: RT, z: ZL }, { fade: [0, 1] });
+      move(a, s0, T1, { x: xTurn, y: RT, z: ZL }, { trap: DA });
+      move(a, s0 + T1, TURN, { x: xA, y: RT, z: ZS });
+      const tOut = tm - T2 - OUT;
+      at(tOut, (time) => {
+        const j = q.indexOf(front);
+        if (j >= 0) q.splice(j, 1);
+        front.p = { x: lv.x, y: tval(front.yw, time) + liftOf(lv), z: ZS };
+        front.rest = false;
+      });
+      at(tOut + OUT + 0.24, (time) => relayout(lv, time, 0));
+      move(front, tOut, OUT, { x: lv.x, y: RT + 0.005, z: ZS });
+      move(front, tOut + OUT, T2, { x: xR, y: RT + 0.005, z: ZS }, { trap: DR });
+      for (const [t, s] of [[a, side], [front, opp]]) {
+        const xm = s * (TW / 2 + 0.006);
+        move(t, tm, 0.16, { x: xm, y: RT + 0.1, z: ZS }, { glow: [0, 1] });
+        move(t, tm + 0.42, 0.52, { x: xm, y: TRAYY, z: ZS }, { ease: FALL });
+        move(t, tm + 0.94, 1.7, { x: xm, y: TRAYY, z: ZS }, { glow: [1, 0], fade: [1, 0], done: () => removeTile(t) });
+      }
+      at(tm + 0.1, (time) => { sim.rip = time; stage.dataset.phase = 'meet'; });
+      at(tm + 0.95, () => { sim.laneBusy = false; stage.dataset.phase = ''; });
+      return true;
+    }
+    // a cancel: a plate slides out of the middle of a stack, and the ones above settle
+    function cancel() {
+      const tg = TARGETS[N], pool = [];
+      for (const side of [-1, 1]) built.levels[side].forEach((lv, i) => {
+        const surplus = lv.queue.length - tg[side][i];
+        if (surplus < 0 || lv.queue.length < 3) return;
+        lv.queue.forEach((t, j) => { if (j >= 1 && t.rest && !t.busy) pool.push({ t, lv, j, w: 1 + surplus }); });
+      });
+      if (!pool.length) return false;
+      let r = rnd() * pool.reduce((s, c) => s + c.w, 0), pick = pool[0];
+      for (const c of pool) { r -= c.w; if (r <= 0) { pick = c; break; } }
+      const { t, lv, j } = pick, now = sim.t;
+      lv.queue.splice(j, 1); t.busy = true;
+      t.p = { x: lv.x, y: tval(t.yw, now) + liftOf(lv), z: ZS }; t.rest = false;
+      move(t, now, 1.0, { x: lv.x, y: t.p.y + 0.02, z: ZS - 1.25 }, { fade: [1, 0], done: () => removeTile(t) });
+      at(now + 0.45, (time) => relayout(lv, time, j));
+      return true;
+    }
+    function tryAdd() {
+      const tg = TARGETS[N], pool = [];
+      for (const side of [-1, 1]) {
+        if (sim.t < sim.feedFree[side]) continue;
+        built.levels[side].forEach((lv, i) => {
+          const w = tg[side][i] + 0.8 - lv.queue.length;
+          if (w > 0 && lv.queue.length < QMAX) pool.push({ side, lv, w: w * w });
+        });
+      }
+      if (!pool.length) return;
+      let r = rnd() * pool.reduce((s, c) => s + c.w, 0);
+      for (const c of pool) { r -= c.w; if (r <= 0) { add(c.side, c.lv); return; } }
+    }
+    function stepSim(t) {
+      while (sim.ev.length && sim.ev[0].time <= t) { const e = sim.ev.shift(); e.fn(e.time); }
+      const nx = sim.next;
+      if (t >= nx.add) { tryAdd(); nx.add = t + 0.55 + rnd() * 0.7; }
+      if (t >= nx.match) {
+        const side = firstMatch ? -1 : (rnd() < 0.5 ? -1 : 1);
+        const ok = match(side) || (!firstMatch && match(-side));
+        if (ok) firstMatch = false;
+        nx.match = t + (ok ? 2.6 + rnd() * 1.6 : 0.4);
+      }
+      if (t >= nx.cancel) { cancel(); nx.cancel = t + 2.8 + rnd() * 2.6; }
+    }
+
+    /* ---------- pose ---------- */
+    let realNow = 0;
+    const liftOf = (lv) => LIFT * tval(lv.lift, realNow) + lv.bob;
+    function poseTile(t, now) {
+      while (t.moves.length) {
+        const m = t.moves[0];
+        if (now < m.at) break;
+        if (!m.from) {
+          m.from = { x: t.p.x, y: t.p.y, z: t.p.z };
+          if (typeof m.to === 'function') m.to = m.to();
+        }
+        const u = m.d > 0 ? clamp01((now - m.at) / m.d) : 1, f = m.from, to = m.to;
+        if (m.place) {
+          // up first, then across onto the stack, then down onto it
+          const peak = Math.max(f.y, to.y) + 0.12;
+          const yu = u < 0.7 ? INOUT(clamp01(u / 0.45)) : 1 - INOUT(clamp01((u - 0.7) / 0.3));
+          const base = u < 0.7 ? f.y : to.y;
+          t.p = { x: to.x, y: base + (peak - base) * yu, z: f.z + (to.z - f.z) * INOUT(clamp01((u - 0.2) / 0.55)) };
+        } else {
+          const e = m.trap ? trap(m.trap, m.d, now - m.at) : m.ease(u);
+          t.p = { x: f.x + (to.x - f.x) * e, y: f.y + (to.y - f.y) * e, z: f.z + (to.z - f.z) * e };
+        }
+        if (m.fade) t.alpha = m.fade[0] + (m.fade[1] - m.fade[0]) * u;
+        if (m.glow) t.glow = m.glow[0] + (m.glow[1] - m.glow[0]) * (m.glow[1] > m.glow[0] ? u : u * u * (3 - 2 * u));
+        if (u < 1) break;
+        t.moves.shift();
+        if (m.done) m.done(m.at + m.d);
+        if (!tiles.includes(t)) return;
+      }
+      if (t.rest) t.p = { x: t.level.x, y: tval(t.yw, now) + liftOf(t.level), z: ZS };
+      t.grp.position.set(t.p.x, t.p.y, t.p.z);
+      if (t.shown !== t.glow) {
+        t.shown = t.glow;
+        const c = COL.side[t.side];
+        t.sm.color.copy(c.edge).lerp(c.hi, t.glow);
+        t.sm.linewidth = LW.tile + 0.9 * t.glow;
+        t.cm.color.copy(c.edge).lerp(COL.bg, 0.5 * (1 - t.glow));
+        t.mat.uniforms.uGlow.value = t.glow;
+      }
+      t.mat.uniforms.uA.value = t.alpha;
+      t.sm.opacity = t.alpha; t.cm.opacity = t.alpha;
+      t.grp.visible = t.alpha > 0.003;
+    }
+    function pose(now) {
+      // the ripple: each level dips a little as it passes, outward from the spread
+      const rt = now - sim.rip;
+      const RS = 6.5, RD = 2.0, rs = rt >= 0 && rt < RD ? Math.pow(1 - rt / RD, 1.5) : 0;
+      for (const side of [-1, 1]) for (const lv of built.levels[side]) {
+        const u = (rt - Math.abs(lv.x) / RS + 0.12) / 0.5;
+        lv.bob = u > 0 && u < 1 ? -0.075 * Math.sin(Math.PI * u) * rs : 0;
+        lv.group.position.y = RB + 0.02 + liftOf(lv);
+      }
+      // the fill: a short swell of light, then it lets go
+      if (bloom) bloom.strength = BLOOM + (rt >= 0 && rt < 0.9 ? 0.5 * Math.sin(Math.PI * Math.min(1, rt / 0.9)) ** 2 : 0);
+      RIP.value.set(0, rt * RS, rs, 0.4);
+      const fr = rt / 1.9;
+      floorMat.uniforms.uRing.value.y = rt * 4.2;
+      floorMat.uniforms.uRing.value.z = fr >= 0 && fr < 1 ? 0.03 * (1 - fr) * (1 - fr) : 0;
+      for (const t of tiles.slice()) poseTile(t, now);
+    }
+
+    /* ---------- framing: the machine keeps clear of the words ---------- */
+    let vw = 0, vh = 0;
+    const BLOOM = 0.55;
+    let bloom = null;
+    const composer = makeComposer();
+    const vtmp = new T.Vector3();
+    function textBox() {
+      const r = { l: 1e9, t: 1e9, r: -1e9, b: -1e9 }, range = document.createRange();
+      for (const el of document.querySelectorAll('.intro > *')) {
+        range.selectNodeContents(el);
+        const b = range.getBoundingClientRect();
+        if (!b.width) continue;
+        r.l = Math.min(r.l, b.left); r.t = Math.min(r.t, b.top); r.r = Math.max(r.r, b.right); r.b = Math.max(r.b, b.bottom);
+      }
+      return r;
+    }
+    function frame() {
+      vw = innerWidth; vh = innerHeight;
+      const phone = vw < 720;
+      const n = phone ? 3 : 6, az = phone ? 64 : 38;
+      if (n !== N || az !== AZ) build(n, az);
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(vw, vh, false);
+      if (composer) { composer.setPixelRatio(dpr); composer.setSize(vw, vh); }
+      for (const m of lineMats) if (m.resolution) m.resolution.set(vw, vh);
+
+      const view = (x, y, z) => { vtmp.set(x, y, z).applyMatrix4(cam.matrixWorldInverse); return [vtmp.x, -vtmp.y]; };
+      const top = RT + QMAX * PITCH + 0.1, pts = [];
+      for (let x = -L / 2; x <= L / 2 + 1e-6; x += 1) for (const z of [-W / 2, W / 2]) pts.push(view(x, top, z), view(x, 0, z), view(x, -RT * 0.7, z));
+      const box = textBox(), m = phone ? 20 : 36;
+      let s, ax, ay;
+      if (phone) {
+        const core = [], X = SPREAD / 2 + N * P;
+        for (const x of [-X, X]) for (const z of [-W / 2, W / 2]) core.push(view(x, RT, z));
+        const xs = core.map((p) => p[0]), ys = pts.map((p) => p[1]);
+        const wv = Math.max(...xs) - Math.min(...xs), hv = Math.max(...ys) - Math.min(...ys);
+        const readTop = readEl.parentNode.getBoundingClientRect().top;
+        const band0 = box.b + m, band1 = readTop - 12;
+        s = Math.min(vw * 1.12 / wv, (band1 - band0) / hv, 56);
+        ax = vw / 2 - (Math.max(...xs) + Math.min(...xs)) / 2 * s;
+        ay = (band0 + band1) / 2 - (Math.max(...ys) + Math.min(...ys)) / 2 * s;
+      } else {
+        s = Math.min(80, Math.max(30, Math.min(vw / 22, vh / 14)));
+        ax = vw * 0.6; ay = vh * 0.64;
+        const dir = view(1, RT, ZS), dl = Math.hypot(dir[0] - view(0, RT, ZS)[0], dir[1] - view(0, RT, ZS)[1]);
+        const ux = (dir[0] - view(0, RT, ZS)[0]) / dl, uy = (dir[1] - view(0, RT, ZS)[1]) / dl;
+        const hitText = () => pts.some(([px, py]) => {
+          const sx = ax + px * s, sy = ay + py * s;
+          return sx > box.l - m && sx < box.r + m && sy > box.t - m && sy < box.b + m;
+        });
+        for (let j = 0; j < 80 && hitText(); j++) { ax += ux * 8; ay += uy * 8; }
+      }
+      cam.left = -ax / s; cam.right = (vw - ax) / s;
+      cam.top = ay / s; cam.bottom = -(vh - ay) / s;
+      cam.updateProjectionMatrix();
+    }
+
+    /* ---------- render: the mirror first, then the machine over it ---------- */
+    function drawTo(target) {
+      renderer.setRenderTarget(target);
+      renderer.clear(true, true, true);
+      machine.scale.y = -1; floor.visible = false; MIRROR.value = 1;
+      for (const o of noMirror) o.visible = false;
+      renderer.render(scene, cam);
+      renderer.clearDepth();
+      machine.scale.y = 1; floor.visible = true; MIRROR.value = 0;
+      for (const o of noMirror) o.visible = true;
+      renderer.render(scene, cam);
+    }
+    function makeComposer() {
+      if (!(T.EffectComposer && T.UnrealBloomPass && T.Pass)) return null;
+      try {
+        const gl2 = renderer.capabilities.isWebGL2 && T.WebGLMultisampleRenderTarget;
+        const rt = gl2 ? new T.WebGLMultisampleRenderTarget(4, 4, { format: T.RGBAFormat }) : undefined;
+        const c = new T.EffectComposer(renderer, rt);
+        const pass = new T.Pass();
+        pass.needsSwap = false;
+        pass.render = (r, write, read) => drawTo(pass.renderToScreen ? null : read);
+        c.addPass(pass);
+        bloom = new T.UnrealBloomPass(new T.Vector2(256, 256), BLOOM, 0.42, 0.46);
+        c.addPass(bloom);
+        return c;
+      } catch (e) { console.warn(e); return null; }
+    }
+    function render() { if (composer) composer.render(); else drawTo(null); }
+
+    /* ---------- the pointer: hovering slows the clock; the level under it lifts ---------- */
+    const rate = { x: 1, v: 0, t: 1 };
+    const ray = new T.Raycaster(), ndc = new T.Vector2(), plane = new T.Plane(new T.Vector3(0, 1, 0), -RT), hit = new T.Vector3();
+    let hot = null;
+    // picked against the rest pose: the rail's top plane, which never moves
+    function pick(cx, cy) {
+      ndc.set(cx / vw * 2 - 1, -(cy / vh) * 2 + 1);
+      ray.setFromCamera(ndc, cam);
+      if (!ray.ray.intersectPlane(plane, hit)) return null;
+      if (Math.abs(hit.x) > L / 2 + 0.2 || hit.z < -W / 2 - 0.3 || hit.z > W / 2 + 1.2) return null;
+      if (Math.abs(hit.x) < SPREAD / 2) return 'spread';
+      if (hit.z > W / 2 + 0.2) return null;
+      const side = hit.x < 0 ? -1 : 1, i = Math.floor((Math.abs(hit.x) - SPREAD / 2) / P);
+      return i < N ? built.levels[side][i] : 'rest';
+    }
+    function choose(part) {
+      if (part === hot) return;
+      hot = part;
+      const a = part && typeof part === 'object' ? part : null;
+      for (const side of [-1, 1]) for (const lv of built.levels[side]) {
+        const d = a ? Math.abs(lv.g - a.g) : 0;
+        tset(lv.lift, !a ? 0 : d === 0 ? 1 : d === 1 ? 0.14 : 0, realNow, a ? d * 0.045 : 0);
+        lv.sil.material = lv === a ? LM.padHi : LM.pad;
+      }
+      built.trayLine.material = part === 'spread' ? LM.padHi : LM.pad;
+      readEl.textContent = !part || part === 'rest' ? 'rest' : part === 'spread' ? 'spread'
+        : (part.side < 0 ? 'bid' : 'ask') + ' level ' + (part.i + 1);
+      wake();
+    }
+    function onMove(e) {
+      const part = pick(e.clientX, e.clientY);
+      rate.t = part ? 0.28 : 1;
+      choose(part);
+    }
+    function onLeave() { rate.t = 1; choose(null); }
+    stage.addEventListener('pointermove', onMove);
+    stage.addEventListener('pointerdown', onMove);
+    stage.addEventListener('pointerleave', onLeave);
+    stage.addEventListener('pointercancel', onLeave);
+    stage.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') onLeave(); });
+
+    /* ---------- the loop: one frame loop, asleep when the tab is hidden ---------- */
+    let raf = 0, last = 0, still = RM.matches;
+    function tick(nowMs) {
+      raf = 0;
+      realNow = nowMs / 1000;
+      const dt = Math.min(0.1, Math.max(0, realNow - last));
+      last = realNow;
+      if (!still) {
+        let left = dt;
+        while (left > 0) {
+          const h = Math.min(left, 1 / 120);
+          rate.v += (-100 * (rate.x - rate.t) - 18 * rate.v) * h;
+          rate.x += rate.v * h; left -= h;
+        }
+        sim.t += dt * Math.max(0, rate.x);
+        stepSim(sim.t);
+      }
+      pose(sim.t);
+      render();
+      stage.classList.add('on');
+      const lifting = built.levels['-1'].concat(built.levels['1']).some((lv) => !tdone(lv.lift, realNow));
+      if (!document.hidden && (!still || lifting)) raf = requestAnimationFrame(tick);
+    }
+    function wake() { if (!raf && !document.hidden) { last = performance.now() / 1000; raf = requestAnimationFrame(tick); } }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+    addEventListener('resize', () => { const n = N, a = AZ; frame(); if (n !== N || a !== AZ) settle(); wake(); });
+    if (RM.addEventListener) RM.addEventListener('change', () => { still = RM.matches; settle(); wake(); });
+
+    // the first frame: the book at rest with an order on its way to the spread.
+    // under reduced motion, one composed still: the book at rest and a fill at the spread
+    function settle() {
+      reset();
+      if (still) {
+        sim.next.add = sim.next.cancel = Infinity;
+        for (let t = 0; t < 8 && !(sim.rip > 0 && t > sim.rip + 0.06); t += 1 / 60) { sim.t = t; stepSim(t); pose(t); }
+        delete stage.dataset.phase;
+        return;
+      }
+      for (let t = 0; t < 1.4; t += 1 / 30) { sim.t = t; stepSim(t); pose(t); }
+    }
+    frame();
+    settle();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { frame(); wake(); });
+    wake();
+  }
+})();
+</script>
+</body>
+</html>
