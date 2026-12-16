@@ -178,7 +178,7 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
       void main(){ float f = 1.0 - abs(dot(normalize(vN), vV));
         float top = smoothstep(-.5, .5, vP.y);
         vec3 col = uBase * (.45 + .75 * top) + uRim * (pow(f, 1.5) * .95 + .06 + .25 * step(.49, vP.y));
-        col *= .9 + .1 * step(.5, fract(gl_FragCoord.y * .5));
+        col *= .95;
         float a = uA;
         if (uMirror > .5) { a *= .55 * exp(-(uFloor - vW.y) * .28); col *= .85; }
         col = mix(col, uBg, smoothstep(uFog.x, uFog.y, vD));
