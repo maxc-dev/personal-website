@@ -246,7 +246,7 @@ footer{font-size:13px;color:var(--mute)}
 
     // ---------- 3D layout, in world units: one row per tick, bids to the left (-x), offers to the right (+x)
     const P = 1, WIN = 11, SH = .5, SD = 1.1, ZF = SD / 2, SW = 4.1, GAP = .26, IN = SW / 2 + GAP;
-    let ROOM = 7.5, UNIT = ROOM / 9, XW = IN + ROOM, W = 1, H = 1, DPR = 1;
+    let ROOM = 7.5, UNIT = ROOM / 8, XW = IN + ROOM, W = 1, H = 1, DPR = 1;
     const rowY = t => (t - center) * P;
     const fade = y => { const a = Math.abs(y), e0 = WIN - 1.5, e1 = WIN + .5; if (a <= e0) return 1; if (a >= e1) return 0; const k = (a - e0) / (e1 - e0); return 1 - k * k * (3 - 2 * k); };
     const tickLo = () => Math.ceil(center - WIN + .5), tickHi = () => Math.floor(center + WIN - .5);
@@ -420,7 +420,7 @@ footer{font-size:13px;color:var(--mute)}
       renderer.setPixelRatio(DPR); renderer.setSize(W, H, false);
       cam.aspect = W / H; cam.updateProjectionMatrix();
       // let the sides use the width the box has
-      ROOM = clamp((W / H * 2 * WIN * .9 - 2 * IN) / 2 - 1.5, 5, 7.5); UNIT = ROOM / 9; XW = IN + ROOM;
+      ROOM = clamp((W / H * 2 * WIN * .9 - 2 * IN) / 2 - 1.5, 5, 8.5); UNIT = ROOM / 8; XW = IN + ROOM;
       hull.scale.set(2 * XW, 2 * WIN, SD); hull.updateMatrixWorld();
       grid.l.material.uniforms.uXf.value = XW;
       fitCamera();

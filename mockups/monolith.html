@@ -7,7 +7,7 @@
 <meta name="description" content="Max Carter - Rust Trading Systems Engineer. BSc Computer Science, First Class Honours.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;600&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@400;500&family=Big+Shoulders+Display:wght@700;800&family=Unbounded:wght@300;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;600&family=IBM+Plex+Mono:wght@400;500&family=Geist:wght@400;600&family=Geist+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
 <style>
 /* five text styles: display, sub, stat, label, data. one accent. one grid. */
 :root{--bg:#050505;--ink:#ededea;--mute:#85858a;--hair:rgba(237,237,234,.12);--acc:#ededea;--up:#22c55e;--dn:#ef4444;--m:clamp(20px,4vw,56px);--g:24px;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
@@ -59,17 +59,18 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
 
 .nogl .haze{display:block;background:radial-gradient(45% 65% at 72% 46%,rgba(255,255,255,.08),transparent 70%)}
 @media (prefers-reduced-motion:reduce){.title,.copy{animation:none}}
-/* type styles, switched from the header (or keys 1 to 5, or #serif etc. in the address) */
-[data-type=serif] .title{--cap:310;font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:-.025em;line-height:.9;text-shadow:0 0 30px rgba(255,255,255,.1)}
-[data-type=serif] .title .ln:last-child{font-style:italic}
-[data-type=serif] .sub{font:400 clamp(32px,3.6vw,50px)/1.02 "Instrument Serif",Georgia,serif;letter-spacing:-.01em}
+/* type styles, switched from the header (or keys 1 to 5, or #geist etc. in the address) */
+[data-type=geist]{--mono:"Geist Mono",ui-monospace,Menlo,Consolas,monospace}
+[data-type=geist] .title{font-family:Geist,system-ui,sans-serif;font-weight:600;letter-spacing:-.06em}
+[data-type=geist] .sub{font-family:Geist,system-ui,sans-serif;font-weight:400;letter-spacing:-.035em}
+[data-type=plex] .title{font-family:"IBM Plex Sans",system-ui,sans-serif;font-weight:600;letter-spacing:-.055em}
+[data-type=plex] .sub{font-family:"IBM Plex Sans",system-ui,sans-serif;font-weight:400;letter-spacing:-.03em}
 [data-type=mono]{--mono:"Geist Mono",ui-monospace,Menlo,Consolas,monospace}
 [data-type=mono] .title{font-family:"Geist Mono",ui-monospace,monospace;font-weight:500;letter-spacing:-.085em;word-spacing:-.32em;text-shadow:0 0 24px rgba(255,255,255,.12)}
 [data-type=mono] .sub{font:400 clamp(20px,2.2vw,30px)/1.2 "Geist Mono",ui-monospace,monospace;letter-spacing:-.04em}
-[data-type=condensed] .title{--cap:400;font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:-.005em;line-height:.84;text-shadow:0 0 30px rgba(255,255,255,.1)}
-[data-type=condensed] .sub{font:700 clamp(34px,3.9vw,56px)/.95 "Big Shoulders Display",Impact,sans-serif;text-transform:uppercase;letter-spacing:.005em}
-[data-type=wide] .title{font-family:Unbounded,system-ui,sans-serif;font-weight:500;letter-spacing:-.06em;line-height:.95;text-shadow:0 0 24px rgba(255,255,255,.12)}
-[data-type=wide] .sub{font:300 clamp(20px,2.1vw,30px)/1.18 Unbounded,system-ui,sans-serif;letter-spacing:-.04em}
+[data-type=jetbrains]{--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+[data-type=jetbrains] .title{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:700;letter-spacing:-.07em;word-spacing:-.3em;text-shadow:0 0 24px rgba(255,255,255,.12)}
+[data-type=jetbrains] .sub{font:400 clamp(20px,2.2vw,30px)/1.2 "JetBrains Mono",ui-monospace,monospace;letter-spacing:-.03em}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 @media (max-width:900px){
@@ -137,7 +138,7 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
   }
 
   // type styles to compare
-  const TYPES = [['grotesk', 'Grotesk'], ['serif', 'Serif'], ['mono', 'Mono'], ['condensed', 'Condensed'], ['wide', 'Wide']];
+  const TYPES = [['grotesk', 'Grotesk'], ['geist', 'Geist'], ['plex', 'Plex'], ['mono', 'Mono'], ['jetbrains', 'JetBrains']];
   let ti = Math.max(0, TYPES.findIndex(t => '#' + t[0] === location.hash));
   function setType(i, animate) {
     ti = (i + TYPES.length) % TYPES.length;

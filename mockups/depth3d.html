@@ -520,6 +520,7 @@ footer{position:relative;z-index:2;display:flex;justify-content:space-between;fl
 
       if (composer) composer.render(); else renderer.render(scene, cam);
     }
+    window.__d3 = { pick, ptr, cam, SIDE, get SW() { return SW; }, get SH() { return SH; }, ray };
     function loop(now) { if (visible) render(now); else last = now; requestAnimationFrame(loop); }
     resize();
     if (reduce) render(performance.now()); else requestAnimationFrame(loop);
