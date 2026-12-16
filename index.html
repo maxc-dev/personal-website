@@ -1,41 +1,484 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Max Carter | Rust Systems Engineer</title>
-  <meta name="description" content="Max Carter - Rust systems engineer working in trading systems. BSc Computer Science, First Class Honours." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="stylesheet" href="style.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Max Carter | Rust Trading Systems Engineer</title>
+<meta name="description" content="Max Carter, Rust Trading Systems Engineer specialising in low-latency trading infrastructure: matching engines, order management and market-making systems.">
+<link rel="canonical" href="https://maxc.dev/">
+<meta name="theme-color" content="#050505">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://maxc.dev/">
+<meta property="og:title" content="Max Carter | Rust Trading Systems Engineer">
+<meta property="og:description" content="Max Carter, Rust Trading Systems Engineer specialising in low-latency trading infrastructure: matching engines, order management and market-making systems.">
+<meta property="og:image" content="https://maxc.dev/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#050505;--ink:#ededea;--mute:#85858a;--hair:rgba(237,237,234,.12);--up:#22c55e;--dn:#ef4444;--m:clamp(20px,4vw,56px);--g:24px;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{position:relative;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.label{font:500 11px/1.2 var(--mono);letter-spacing:.2em;text-transform:uppercase}
+.data{font:400 12px/1.5 var(--mono);letter-spacing:.04em}
+.sub{font:400 clamp(28px,3.2vw,44px)/1.08 "Inter Tight",system-ui,sans-serif;letter-spacing:-.025em}
+
+.lines{position:fixed;inset:0 var(--m);display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--g);pointer-events:none;z-index:1}
+.lines i{border-left:1px solid rgba(237,237,234,.035);border-right:1px solid rgba(237,237,234,.035)}
+.haze{display:none;position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* the title sits in front of the scene */
+.title{position:fixed;z-index:3;left:var(--m);right:var(--m);top:clamp(128px,23vh,210px);margin:0;font:600 min(18vw,240px)/.86 "Inter Tight",system-ui,sans-serif;letter-spacing:-.05em;white-space:nowrap;color:#f2f2ef;text-shadow:var(--glow);pointer-events:none;user-select:none}
+/* a soft, even halo: tight inner light, wider bloom, a faint far haze */
+:root{--glow:0 0 10px rgba(255,255,255,.2),0 0 32px rgba(255,255,255,.16),0 0 90px rgba(255,255,255,.09),0 0 180px rgba(255,255,255,.05)}
+/* the r reaches into the t at this tracking: give the pair a little air */
+.title .k{margin-right:.05em}
+.title .ln{display:inline-block}
+.title.two .sp{display:block;height:0;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none}
+.tip{position:fixed;left:0;top:0;z-index:4;margin-top:-10px;padding:7px 10px;background:rgba(5,5,5,.88);border:1px solid var(--hair);color:var(--ink);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s ease-out}
+.tip.on{opacity:1}
+.tip b{font-weight:500;margin-right:6px}.tip b.u{color:var(--up)}.tip b.d{color:var(--dn)}
+
+/* entrance: the name resolves out of a blur, the rest follows */
+.title{animation:resolve 1.4s cubic-bezier(.23,1,.32,1) .35s both}
+@keyframes resolve{from{opacity:0;filter:blur(18px);transform:translateY(10px)}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.copy{animation:rise .8s cubic-bezier(.23,1,.32,1) 1s both}
+
+.ui{position:relative;z-index:3;min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;padding:0 var(--m)}
+header{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--g);align-items:center;padding-block:26px}
+header .mark{grid-column:1/4;justify-self:start;display:inline-flex;align-items:center;min-height:44px}
+.mark:focus-visible{outline:none;box-shadow:0 0 0 2px var(--ink)}
+
+main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--g);padding-bottom:32px}
+.copy{grid-column:1/6}
+.bio{margin:18px 0 0;max-width:44ch;font:400 15px/1.6 "Inter Tight",system-ui,sans-serif;color:var(--mute);text-wrap:pretty}
+.cta{display:flex;align-items:center;gap:32px;margin-top:24px}
+.ghost{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);transition:color .15s ease-out,transform .16s cubic-bezier(.23,1,.32,1)}
+.ghost span{display:inline-block;transition:transform .2s cubic-bezier(.23,1,.32,1)}
+.ghost:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.ghost:hover{color:#fff}.ghost:hover span{transform:translateX(3px)}}
+.ghost:focus-visible{color:#fff;outline:none;box-shadow:0 0 0 2px var(--ink)}
+
+.nogl .haze{display:block;background:radial-gradient(45% 65% at 72% 46%,rgba(255,255,255,.08),transparent 70%)}
+@media (prefers-reduced-motion:reduce){.title,.copy{animation:none}}
+
+@media (max-width:900px){
+  .copy{grid-column:1/13}
+}
+@media (max-width:720px){
+  :root{--g:12px}
+  .lines{grid-template-columns:repeat(4,1fr)}
+  .lines i:nth-child(n+5){display:none}
+  .title{top:118px}
+  header .mark{grid-column:1/6}
+  .cta{gap:20px}
+  main{padding-bottom:24px}
+}
+/* landscape phones and other short screens: tighten the copy so the name keeps its size */
+@media (max-height:520px) and (min-width:721px){
+  header{padding-block:14px}
+  .sub{font-size:24px}
+  .bio{margin-top:8px;font-size:14px}
+  .cta{margin-top:6px}
+  main{padding-bottom:10px}
+}
+</style>
 </head>
 <body>
-  <main class="card">
-    <header>
-      <h1>Max Carter</h1>
-      <p class="title">Rust Systems Engineer · FX Trading Systems</p>
-      <p class="degree">BSc Computer Science - First Class Honours</p>
-    </header>
+<div class="lines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="haze" aria-hidden="true"></div>
+<h1 class="title" id="title"><span class="ln">Max</span><span class="sp"> </span><span class="ln">Ca<span class="k">r</span>ter</span></h1>
+<canvas id="c" aria-hidden="true"></canvas>
+<div class="tip data" id="tip" aria-hidden="true"></div>
 
-    <nav class="links" aria-label="Profiles">
-      <a href="https://github.com/maxc-dev/" target="_blank" rel="noopener noreferrer">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M12 .5C5.37.5 0 5.87 0 12.5c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.34-5.47-5.95 0-1.31.47-2.39 1.24-3.23-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.92 1.24 3.23 0 4.62-2.81 5.64-5.49 5.94.43.37.81 1.1.81 2.22v3.29c0 .32.21.7.82.58A12.01 12.01 0 0 0 24 12.5C24 5.87 18.63.5 12 .5z"/>
-        </svg>
-        <span>GitHub</span>
-      </a>
-      <a href="https://www.linkedin.com/in/mxcr/" target="_blank" rel="noopener noreferrer">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.07 2.07 0 1 1 0-4.14 2.07 2.07 0 0 1 0 4.14zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.22.79 24 1.77 24h20.45c.98 0 1.78-.78 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/>
-        </svg>
-        <span>LinkedIn</span>
-      </a>
-    </nav>
+<div class="ui">
+  <header>
+    <a class="mark label" href="/">maxc.dev</a>
+  </header>
+
+  <main>
+    <section class="copy">
+      <p class="sub">Rust Trading<br>Systems Engineer</p>
+      <p class="bio">Specialising in low-latency trading infrastructure: matching engines, order management and market-making systems.</p>
+      <nav class="cta" aria-label="Profiles">
+        <a class="ghost label" href="https://github.com/maxc-dev/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">▶</span> GitHub</a>
+        <a class="ghost label" href="https://www.linkedin.com/in/mxcr/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">▶</span> LinkedIn</a>
+      </nav>
+    </section>
   </main>
+</div>
 
-  <footer>
-    <span id="year"></span> Max Carter
-  </footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script>
+{
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  <script src="script.js"></script>
+  // fit the title to the grid width: one line on wide screens, two on phones
+  const title = document.getElementById('title');
+  function fit() {
+    const two = innerWidth < 720;
+    title.classList.toggle('two', two);
+    title.style.fontSize = '100px';
+    const lns = [...title.querySelectorAll('.ln')].map(s => s.getBoundingClientRect().width);
+    const sp = title.querySelector('.sp').getBoundingClientRect().width;
+    const w = two ? Math.max(...lns) : lns[0] + lns[1] + sp;
+    title.style.fontSize = Math.min(240, 100 * title.clientWidth / w * .995) + 'px';
+    // on short screens keep the name clear of the copy: lift it toward the header, then shrink only if that is not enough
+    title.style.top = '';
+    const sub = document.querySelector('.sub'), head = document.querySelector('header');
+    const top = parseFloat(getComputedStyle(title).top);
+    let subY = 0; for (let e = sub; e; e = e.offsetParent) subY += e.offsetTop; // offsets ignore the entrance transform
+    const over = top + title.offsetHeight - (subY - (two ? 28 : innerHeight < 520 ? 24 : 48));
+    if (over > 0) {
+      const lift = Math.min(over, Math.max(0, top - (head.offsetTop + head.offsetHeight + 8)));
+      title.style.top = top - lift + 'px';
+      if (over > lift) title.style.fontSize = parseFloat(title.style.fontSize) * (1 - (over - lift) / title.offsetHeight) + 'px';
+    }
+  }
+
+  fit();
+  addEventListener('resize', fit);
+  document.fonts && document.fonts.ready.then(fit);
+
+  const $ = id => document.getElementById(id);
+  const fmt = p => (1.08 + p * 1e-4).toFixed(5);
+
+  let ok = false;
+  try { if (window.THREE) { init(); ok = true; } } catch (e) { console.warn(e); }
+  if (!ok) document.body.classList.add('nogl');
+
+  function init() {
+    const cv = $('c');
+    const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false, powerPreference: 'high-performance' });
+    const BG = new THREE.Color(0x050505);
+    renderer.setClearColor(BG, 1);
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0x050505, 16, 46);
+    const cam = new THREE.PerspectiveCamera(40, 1, .1, 200);
+
+    const N = 22, G = 1.25, BW = .72, T = 2.4, FLOOR = -.4, H = 4;
+    const box = new THREE.BoxGeometry(1, 1, 1), edgeGeo = new THREE.EdgesGeometry(box);
+
+    // dark glass: a fresnel rim, brighter at the top, fogged with distance; mirrored copies fade below the floor
+    const vs = `uniform float uMirror; varying vec3 vN; varying vec3 vV; varying vec3 vP; varying vec3 vW; varying float vD;
+      void main(){ vP = position; vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; vec4 mv = viewMatrix * w;
+        vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); vD = -mv.z; gl_Position = projectionMatrix * mv; }`;
+    const fs = `uniform vec3 uBase; uniform vec3 uRim; uniform float uA; uniform float uMirror; uniform float uFloor; uniform vec3 uBg; uniform vec2 uFog;
+      varying vec3 vN; varying vec3 vV; varying vec3 vP; varying vec3 vW; varying float vD;
+      void main(){ float f = 1.0 - abs(dot(normalize(vN), vV));
+        float top = smoothstep(-.5, .5, vP.y);
+        vec3 col = uBase * (.45 + .75 * top) + uRim * (pow(f, 1.5) * .95 + .06 + .25 * step(.49, vP.y));
+        col *= .9 + .1 * step(.5, fract(gl_FragCoord.y * .5));
+        float a = uA;
+        if (uMirror > .5) { a *= .55 * exp(-(uFloor - vW.y) * .28); col *= .85; }
+        col = mix(col, uBg, smoothstep(uFog.x, uFog.y, vD));
+        gl_FragColor = vec4(col, a); }`;
+    const S = {
+      up:   { base: [.012, .04, .022], rim: [.13, .72, .36], edge: 0x4ade80, eo: .8, dust: [.55, .95, .7] },
+      dn:   { base: [.075, .012, .012], rim: [.8, .2, .2], edge: 0xf87171, eo: .7, dust: [1, .6, .6] },
+      liveU: { base: [.02, .09, .045], rim: [.3, 1, .55], edge: 0xffffff, eo: 1, dust: [.8, 1, .85] },
+      liveD: { base: [.14, .02, .02], rim: [1, .35, .35], edge: 0xffffff, eo: 1, dust: [1, .8, .8] }
+    };
+    const mat = mirror => new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, transparent: true, side: THREE.DoubleSide,
+      uniforms: { uBase: { value: new THREE.Color() }, uRim: { value: new THREE.Color() }, uA: { value: 1 }, uMirror: { value: mirror ? 1 : 0 },
+        uFloor: { value: FLOOR }, uBg: { value: BG }, uFog: { value: new THREE.Vector2(16, 46) } } });
+
+    // the mirror world: everything under the floor, flipped
+    const mirror = new THREE.Group(); mirror.scale.y = -1; mirror.position.y = 2 * FLOOR; scene.add(mirror);
+
+    const candles = [];
+    let vol = .9, drift = 0;
+    const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.2832 * v); };
+    function make(o) {
+      const mm = [mat(0), mat(0), mat(1), mat(1)];
+      const em = new THREE.LineBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+      const emr = new THREE.LineBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+      const cd = { o, c: o, h: o, l: o, x: 0, live: true, die: 0, rise: reduce ? 1 : 0, mm, em, emr,
+        body: new THREE.Mesh(box, mm[0]), wick: new THREE.Mesh(box, mm[1]), edge: new THREE.LineSegments(edgeGeo, em),
+        rbody: new THREE.Mesh(box, mm[2]), rwick: new THREE.Mesh(box, mm[3]), redge: new THREE.LineSegments(edgeGeo, emr) };
+      cd.body.userData.cd = cd;
+      cd.body.renderOrder = cd.wick.renderOrder = cd.edge.renderOrder = 3;
+      scene.add(cd.body, cd.wick, cd.edge); mirror.add(cd.rbody, cd.rwick, cd.redge);
+      style(cd);
+      return cd;
+    }
+    function style(cd) {
+      const up = cd.c >= cd.o, s = cd.live ? (up ? S.liveU : S.liveD) : up ? S.up : S.dn;
+      for (const [i, m] of cd.mm.entries()) {
+        const wick = i % 2;
+        m.uniforms.uBase.value.setRGB(...(wick ? s.rim.map(v => v * .5) : s.base)); m.uniforms.uRim.value.setRGB(...s.rim);
+      }
+      cd.em.color.setHex(s.edge); cd.emr.color.setHex(s.edge);
+      cd.kind = cd.live ? (up ? 'liveU' : 'liveD') : up ? 'up' : 'dn';
+      if (cd === hot) cd.em.color.setHex(0xffffff);
+    }
+    function walk(cd, dt) {
+      drift = drift * Math.exp(-dt * .8) + gauss() * Math.sqrt(dt) * .25;
+      cd.c += (gauss() * Math.sqrt(dt) * 1.6 + drift * dt * 2) * vol + (30 - cd.c) * dt * .16;
+      cd.h = Math.max(cd.h, cd.c); cd.l = Math.min(cd.l, cd.c);
+    }
+    function close(cd) {
+      cd.live = false; style(cd);
+      const n = make(cd.c); n.x = cd.x + G; n.rise = 1;
+      candles.push(n);
+      const alive = candles.filter(k => !k.die);
+      if (alive.length > N) alive[0].die = 1e-6;
+      ring = 1;
+    }
+    let hot = null, ring = 0;
+    // history
+    let p = 30;
+    for (let i = 0; i < N; i++) {
+      const cd = make(p); cd.live = false;
+      for (let k = 0; k < 24; k++) walk(cd, T / 24);
+      style(cd); candles.push(cd); p = cd.c;
+    }
+    candles.push(make(p));
+    candles.forEach((cd, i) => cd.x = -(candles.length - 1 - i) * G);
+
+    // the floor: dark lacquer with a faint grid, a pool of light under the live candle, and the mirror world showing through
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(220, 120), new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, extensions: { derivatives: true },
+      uniforms: { uBg: { value: BG }, uLive: { value: new THREE.Vector2() }, uGlow: { value: new THREE.Color() }, uG: { value: G }, uFog: { value: new THREE.Vector2(16, 46) }, uRing: { value: 0 } },
+      vertexShader: `varying vec3 vW; varying float vD; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; vec4 mv = viewMatrix * w; vD = -mv.z; gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `uniform vec3 uBg; uniform vec2 uLive; uniform vec3 uGlow; uniform float uG; uniform vec2 uFog; uniform float uRing; varying vec3 vW; varying float vD;
+        void main(){
+          vec2 c = vec2(vW.x / uG + .5, vW.z / uG);
+          vec2 g = abs(fract(c) - .5) / fwidth(c);
+          float line = (1.0 - min(min(g.x, g.y), 1.0)) * exp(-vD * .045);
+          float r = length(vW.xz - uLive);
+          float pool = exp(-r * r * .22) * .26 + exp(-r * .55) * .06;
+          float wave = uRing > 0.0 ? exp(-pow(r - uRing * 9.0, 2.0) * 3.0) * (1.0 - uRing) * .35 : 0.0;
+          vec3 col = uBg + vec3(.055) * line + uGlow * (pool + wave);
+          float a = .6 + .32 * smoothstep(6.0, 34.0, vD);
+          col = mix(col, uBg, smoothstep(uFog.x, uFog.y, vD));
+          gl_FragColor = vec4(col, a);
+        }`
+    }));
+    floor.rotation.x = -Math.PI / 2; floor.position.y = FLOOR; floor.renderOrder = 2; scene.add(floor);
+
+    // a hairline at the live price that runs the width of the world
+    const laserGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-90, 0, 0), new THREE.Vector3(40, 0, 0)]);
+    const laserMat = new THREE.LineBasicMaterial({ transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false });
+    const laser = new THREE.Line(laserGeo, laserMat); laser.renderOrder = 4; scene.add(laser);
+
+    // particles: dust that streams off the blocks, plus a few accent sparks off the live candle
+    const PN = 5000;
+    const pPos = new Float32Array(PN * 3), pCol = new Float32Array(PN * 3), pA = new Float32Array(PN), pS = new Float32Array(PN);
+    const pV = new Float32Array(PN * 3), pL = new Float32Array(PN), pM = new Float32Array(PN);
+    for (let i = 0; i < PN; i++) pPos[i * 3 + 1] = -999;
+    const pg = new THREE.BufferGeometry();
+    pg.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+    pg.setAttribute('aCol', new THREE.BufferAttribute(pCol, 3));
+    pg.setAttribute('aA', new THREE.BufferAttribute(pA, 1));
+    pg.setAttribute('aS', new THREE.BufferAttribute(pS, 1));
+    const pmat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uPx: { value: 1 } },
+      vertexShader: `attribute vec3 aCol; attribute float aA; attribute float aS; uniform float uPx; varying vec3 vC; varying float vA;
+        void main(){ vC = aCol; vA = aA * (1.0 - smoothstep(18.0, 44.0, -(modelViewMatrix * vec4(position,1.0)).z)); vec4 mv = modelViewMatrix * vec4(position,1.0);
+          gl_PointSize = aS * uPx * (34.0 / -mv.z); gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `varying vec3 vC; varying float vA;
+        void main(){ float d = length(gl_PointCoord - .5); float a = smoothstep(.5, .05, d) * vA; gl_FragColor = vec4(vC * a, a); }`
+    });
+    const pts = new THREE.Points(pg, pmat); pts.frustumCulled = false; pts.renderOrder = 5; scene.add(pts);
+    let pi = 0;
+    function emit(x, y, z, vx, vy, vz, life, r, g, b, s) {
+      const i = pi; pi = (pi + 1) % PN;
+      pPos[i * 3] = x; pPos[i * 3 + 1] = y; pPos[i * 3 + 2] = z;
+      pV[i * 3] = vx; pV[i * 3 + 1] = vy; pV[i * 3 + 2] = vz;
+      pCol[i * 3] = r; pCol[i * 3 + 1] = g; pCol[i * 3 + 2] = b;
+      pL[i] = life; pM[i] = life; pS[i] = s;
+    }
+
+    // far dust, fixed
+    const DN = 700, dPos = new Float32Array(DN * 3), dA = new Float32Array(DN), dCol = new Float32Array(DN * 3), dS = new Float32Array(DN);
+    for (let i = 0; i < DN; i++) {
+      dPos[i * 3] = -34 + Math.random() * 44; dPos[i * 3 + 1] = FLOOR + Math.random() * 14; dPos[i * 3 + 2] = -14 + Math.random() * 10;
+      dA[i] = .08 + Math.random() * .3; dS[i] = .6 + Math.random() * 1.6;
+      dCol[i * 3] = .8; dCol[i * 3 + 1] = .8; dCol[i * 3 + 2] = .82;
+    }
+    const dg = new THREE.BufferGeometry();
+    dg.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
+    dg.setAttribute('aCol', new THREE.BufferAttribute(dCol, 3));
+    dg.setAttribute('aA', new THREE.BufferAttribute(dA, 1));
+    dg.setAttribute('aS', new THREE.BufferAttribute(dS, 1));
+    const dust = new THREE.Points(dg, pmat); dust.frustumCulled = false; scene.add(dust);
+
+    // bloom, when the post-processing scripts loaded; plain rendering otherwise
+    let composer = null, bloom = null;
+    if (THREE.EffectComposer && THREE.RenderPass && THREE.UnrealBloomPass) {
+      try {
+        const gl2 = renderer.capabilities.isWebGL2 && THREE.WebGLMultisampleRenderTarget;
+        const rt = gl2 ? new THREE.WebGLMultisampleRenderTarget(4, 4, { format: THREE.RGBAFormat }) : undefined;
+        composer = new THREE.EffectComposer(renderer, rt);
+        composer.addPass(new THREE.RenderPass(scene, cam));
+        bloom = new THREE.UnrealBloomPass(new THREE.Vector2(256, 256), .85, .55, .16);
+        composer.addPass(bloom);
+      } catch (e) { console.warn(e); composer = null; }
+    }
+
+    // view: camera position and target, wide and narrow
+    const VW = [7.5, 3, 7.5, -20, 2.5, 2.2], VN = [4, 3, 8, -8, 2.1, 0];
+    VW.fov = 40; VN.fov = 55;
+    let W = 0, Hh = 0, narrow = false, lo = 0, hi = 1, first = true;
+    const ptr = { x: 0, y: 0, tx: 0, ty: 0, cx: -1, cy: -1 };
+    addEventListener('pointermove', e => { ptr.tx = e.clientX / innerWidth * 2 - 1; ptr.ty = e.clientY / innerHeight * 2 - 1; ptr.cx = e.clientX; ptr.cy = e.clientY; if (reduce) frame(performance.now()); });
+    function resize() {
+      W = innerWidth; Hh = innerHeight; narrow = W < 720;
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      renderer.setPixelRatio(dpr); renderer.setSize(W, Hh, false);
+      if (composer) { composer.setPixelRatio(dpr); composer.setSize(W, Hh); }
+      cam.aspect = W / Hh; cam.fov = (narrow ? VN : VW).fov || (narrow ? 50 : 36); cam.updateProjectionMatrix();
+      pmat.uniforms.uPx.value = dpr * Math.min(1.4, Hh / 820);
+      if (reduce) frame(performance.now());
+    }
+    addEventListener('resize', resize);
+
+    // hover a candle to read it
+    const tip = $('tip'), ray = new THREE.Raycaster(), v2 = new THREE.Vector2();
+    function pick() {
+      if (ptr.cx < 0 || !matchMedia('(hover:hover) and (pointer:fine)').matches) return null;
+      v2.set(ptr.cx / W * 2 - 1, -(ptr.cy / Hh) * 2 + 1); ray.setFromCamera(v2, cam);
+      const hit = ray.intersectObjects(candles.filter(c => !c.die).map(c => c.body))[0];
+      return hit ? hit.object.userData.cd : null;
+    }
+
+    const t0 = performance.now();
+    let acc = 0, last = t0, emitAcc = 0;
+    function frame(now) {
+      const dt = reduce ? 0 : Math.max(0, Math.min(.05, (now - last) / 1000)); last = now;
+      const age = reduce ? 9 : (now - t0) / 1000;
+      const live = candles[candles.length - 1];
+      if (!reduce && age > 1.2) {
+        walk(live, dt);
+        if ((live.c >= live.o ? 'liveU' : 'liveD') !== live.kind) style(live);
+        acc += dt;
+        if (acc >= T) { acc -= T; close(live); }
+      }
+      // range of what is on screen, eased
+      let l = Infinity, h = -Infinity;
+      for (const cd of candles) if (!cd.die) { l = Math.min(l, cd.l); h = Math.max(h, cd.h); }
+      const pad = (h - l) * .08 + .4;
+      if (first) { lo = l - pad; hi = h + pad; first = false; }
+      const e = 1 - Math.exp(-(dt || 1) * 2.5);
+      lo += (l - pad - lo) * e; hi += (h + pad - hi) * e;
+      const sc = H / (hi - lo), Y = v => (v - lo) * sc;
+
+      const ease = 1 - Math.exp(-(dt || 1) * 5);
+      for (let i = candles.length - 1, k = 0; i >= 0; i--, k++) {
+        const cd = candles[i];
+        // intro: the blocks rise out of the floor, newest first
+        if (cd.rise < 1) { const d = age - .15 - k * .05; cd.rise = d <= 0 ? 0 : Math.min(1, d / .9); }
+        const r = 1 - (1 - cd.rise) ** 3;
+        cd.x += (-k * G - cd.x) * ease;
+        const yo = Y(cd.o), yc = Y(cd.c), bh = Math.max(.06, Math.abs(yc - yo)) * (.05 + .95 * r), by = FLOOR + ((yo + yc) / 2 - FLOOR) * r;
+        cd.body.position.set(cd.x, by, 0); cd.body.scale.set(BW, bh, BW);
+        cd.edge.position.copy(cd.body.position); cd.edge.scale.copy(cd.body.scale);
+        const wl = Math.max(.06, Y(cd.h) - Y(cd.l)) * (.05 + .95 * r);
+        cd.wick.position.set(cd.x, FLOOR + ((Y(cd.h) + Y(cd.l)) / 2 - FLOOR) * r, 0); cd.wick.scale.set(.06, wl, .06);
+        cd.rbody.position.copy(cd.body.position); cd.rbody.scale.copy(cd.body.scale);
+        cd.redge.position.copy(cd.body.position); cd.redge.scale.copy(cd.body.scale);
+        cd.rwick.position.copy(cd.wick.position); cd.rwick.scale.copy(cd.wick.scale);
+        const vis = cd.rise > 0 ? 1 : 0;
+        let a = vis * Math.min(1, cd.rise * 3);
+        if (cd.die) {
+          cd.die += dt / 1.6;
+          a *= Math.max(0, 1 - cd.die);
+          cd.body.scale.x = cd.body.scale.z = BW * (.4 + .6 * a);
+          // the oldest block comes apart into dust
+          const n = Math.round(dt * 900 * a);
+          for (let j = 0; j < n; j++) emit(cd.x + (Math.random() - .5) * BW, by + (Math.random() - .5) * bh, (Math.random() - .5) * BW,
+            -.4 - Math.random() * 1.6, (Math.random() - .3) * .6, (Math.random() - .5) * .6, 1.8 + Math.random() * 2.6, ...S[cd.kind].dust.map(v => v * .8), 1 + Math.random() * 2.4);
+        }
+        for (const m of cd.mm) m.uniforms.uA.value = a;
+        cd.em.opacity = (cd === hot ? 1 : S[cd.kind].eo) * a; cd.emr.opacity = cd.em.opacity * .28;
+        if (cd.die >= 1) {
+          scene.remove(cd.body, cd.wick, cd.edge); mirror.remove(cd.rbody, cd.rwick, cd.redge);
+          cd.mm.forEach(m => m.dispose()); cd.em.dispose(); cd.emr.dispose();
+          candles.splice(i, 1); k--;
+        }
+      }
+
+      // steady dust off the left faces of the blocks, heavier on the older ones
+      if (!reduce && age > 1) {
+        emitAcc += dt * (narrow ? 150 : 260);
+        const alive = candles.filter(k => !k.die);
+        while (emitAcc >= 1) {
+          emitAcc--;
+          const r = Math.random(), cd = alive[Math.floor(r * r * (alive.length - 1))];
+          if (!cd) break;
+          const yo = Y(cd.o), yc = Y(cd.c), y = Math.min(yo, yc) + Math.random() * Math.max(.06, Math.abs(yc - yo));
+          const br = .45 + Math.random() * .5, d = S[cd.kind].dust;
+          emit(cd.x - BW / 2, y, (Math.random() - .5) * BW, -.25 - Math.random() * 1.1, Math.random() * .35, (Math.random() - .5) * .3,
+            1.5 + Math.random() * 3, d[0] * br, d[1] * br, d[2] * br, .8 + Math.random() * 2);
+        }
+        if (Math.random() < dt * 9) {
+          const y = Y(live.c);
+          emit(live.x + (Math.random() - .5) * BW, y, BW / 2, (Math.random() - .5) * .6, .2 + Math.random() * .6, .3, .8 + Math.random(), 1, 1, 1, 1.2 + Math.random() * 1.8);
+        }
+      }
+      // move the dust: drift left, lift a little, curl
+      for (let i = 0; i < PN; i++) {
+        if (pL[i] <= 0) { pA[i] = 0; continue; }
+        pL[i] -= dt;
+        const j = i * 3, y = pPos[j + 1];
+        pV[j] += (Math.sin(y * 1.7 + now * .0007) * .25 - .05) * dt;
+        pV[j + 1] += Math.cos(pPos[j] * 1.3 + now * .0005) * .18 * dt;
+        pPos[j] += pV[j] * dt; pPos[j + 1] += pV[j + 1] * dt; pPos[j + 2] += pV[j + 2] * dt;
+        const t = pL[i] / pM[i];
+        pA[i] = Math.min(1, (1 - t) * 6) * t * .9;
+      }
+      pg.attributes.position.needsUpdate = true; pg.attributes.aA.needsUpdate = true;
+      pg.attributes.aCol.needsUpdate = true; pg.attributes.aS.needsUpdate = true;
+
+      // the live price: a hairline across the world and a pool of light on the floor
+      const up = live.c >= live.o, ly = Y(live.c), lr = Math.min(1, Math.max(0, (age - 1.1) / .6));
+      laser.position.y = ly; laserMat.color.setHex(up ? 0x4ade80 : 0xf87171); laserMat.opacity = .55 * lr;
+      floor.material.uniforms.uLive.value.set(live.x, 0);
+      floor.material.uniforms.uGlow.value.setHex(up ? 0x22c55e : 0xef4444).multiplyScalar(lr);
+      if (ring > 0) { ring += dt / 1.4; if (ring >= 1) ring = 0; }
+      floor.material.uniforms.uRing.value = ring;
+
+      // camera: low over the floor, dollying in during the intro, drifting with the pointer
+      ptr.x += (ptr.tx - ptr.x) * ease * .6; ptr.y += (ptr.ty - ptr.y) * ease * .6;
+      const v = narrow ? VN : VW, d = reduce ? 0 : (1 - Math.min(1, age / 2.6)) ** 3;
+      const sway = reduce ? 0 : Math.sin(now / 5200) * .35;
+      cam.position.set(v[0] + ptr.x * 1.1 + sway - d * 2.5, v[1] - ptr.y * .5 + d * 1.6, v[2] + d * 5);
+      cam.lookAt(v[3], v[4], v[5]);
+
+      const nh = pick();
+      if (nh !== hot) { const was = hot; hot = nh; if (was) style(was); if (hot) style(hot); }
+      if (hot) {
+        const pr = hot.body.position.clone(); pr.y += hot.body.scale.y / 2 + .3; pr.project(cam);
+        tip.innerHTML = `<b class="${hot.c >= hot.o ? 'u' : 'd'}">${hot.live ? 'Live' : (hot.c >= hot.o ? 'Up' : 'Down')}</b> O ${fmt(hot.o)} H ${fmt(hot.h)} L ${fmt(hot.l)} C ${fmt(hot.c)}`;
+        tip.style.transform = `translate(${Math.round((pr.x + 1) / 2 * W)}px,${Math.round((1 - pr.y) / 2 * Hh)}px) translate(-50%,-100%)`;
+        tip.classList.add('on');
+      } else tip.classList.remove('on');
+
+      if (composer) composer.render(); else renderer.render(scene, cam);
+
+      if (!reduce) requestAnimationFrame(frame);
+    }
+    resize();
+    if (!reduce) requestAnimationFrame(frame); else frame(performance.now());
+  }
+}
+</script>
 </body>
 </html>
