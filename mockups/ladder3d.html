@@ -664,8 +664,9 @@ footer{font-size:13px;color:var(--mute)}
       // hover (or a fresh tap): the cell of the half-row you would trade
       if (hv) {
         const a = hover ? 1 : 1 - (now - tap.at) / 450, d = hv.isBuy ? -1 : 1, y = rowY(hv.t);
-        hovCage.at(d * (XW + .3) / 2, y, 0, XW + .3, P * .96, SD + .04);
-        hovFill.at(d * (XW + .3) / 2, y, ZF + .025, XW + .3, P * .96);
+        const x0 = SW / 2 + .06, x1 = XW + .3; // from the edge of the price column outwards; the price itself lights up
+        hovCage.at(d * (x0 + x1) / 2, y, 0, x1 - x0, P * .96, SD + .04);
+        hovFill.at(d * (x0 + x1) / 2, y, ZF + .025, x1 - x0, P * .96);
         const c = hv.isBuy ? C.upb : C.dnb;
         hovCage.e.uniforms.uCol.value.copy(c); hovFill.e.uniforms.uCol.value.copy(c);
         hovCage.e.uniforms.uA.value = .6 * a; hovFill.e.uniforms.uA.value = .06 * a;
