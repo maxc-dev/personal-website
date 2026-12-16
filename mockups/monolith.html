@@ -20,15 +20,25 @@ a{color:inherit;text-decoration:none}
 .sub{font:400 clamp(28px,3.2vw,44px)/1.08 "Inter Tight",system-ui,sans-serif;letter-spacing:-.025em}
 .stat{font:400 clamp(22px,2.2vw,30px)/1 "Inter Tight",system-ui,sans-serif;letter-spacing:-.02em}
 
-.lines{position:fixed;inset:0 var(--m);display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--g);pointer-events:none;z-index:0}
+.lines{position:fixed;inset:0 var(--m);display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--g);pointer-events:none;z-index:1}
 .lines i{border-left:1px solid rgba(237,237,234,.035);border-right:1px solid rgba(237,237,234,.035)}
-.haze{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(40% 55% at 70% 46%,rgba(255,255,255,.06),transparent 70%)}
+.haze{display:none;position:fixed;inset:0;z-index:0;pointer-events:none}
 
-/* the title sits behind the canvas, so the candles stand in front of it */
+/* the title sits in front of the scene */
 .title{position:fixed;z-index:3;left:var(--m);right:var(--m);top:clamp(128px,23vh,210px);margin:0;font:600 100px/.86 "Inter Tight",system-ui,sans-serif;letter-spacing:-.05em;white-space:nowrap;color:#f2f2ef;text-shadow:0 0 24px rgba(255,255,255,.18),0 0 80px rgba(255,255,255,.08);pointer-events:none;user-select:none}
 .title .ln{display:inline-block}
 .title.two .sp{display:block;height:0;overflow:hidden}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:2;pointer-events:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none}
+.tip{position:fixed;left:0;top:0;z-index:4;margin-top:-10px;padding:7px 10px;background:rgba(5,5,5,.88);border:1px solid var(--hair);color:var(--ink);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s ease-out}
+.tip.on{opacity:1}
+.tip b{font-weight:500;margin-right:6px}.tip b.u{color:var(--up)}.tip b.d{color:var(--dn)}
+
+/* entrance: the name resolves out of a blur, the rest follows */
+.title{animation:resolve 1.4s cubic-bezier(.23,1,.32,1) .35s both}
+@keyframes resolve{from{opacity:0;filter:blur(18px);transform:translateY(10px)}}
+.eyebrow,.copy{animation:rise .8s cubic-bezier(.23,1,.32,1) both}
+.eyebrow{animation-delay:.9s}.copy{animation-delay:1.05s}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
 
 .ui{position:relative;z-index:3;min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;padding:0 var(--m)}
 header{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--g);align-items:center;padding-block:26px}
@@ -54,28 +64,14 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
 .stats div{display:grid;gap:10px}
 .stats .label{color:var(--mute)}
 
-.panel{grid-column:10/13;align-self:end;border:1px solid var(--hair);background:rgba(3,4,7,.6);backdrop-filter:blur(4px)}
-.panel .hd{display:flex;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--hair);color:var(--mute)}
-.panel .hd b{font-weight:500;color:var(--ink)}
-.ohlc{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:6px 10px;padding:12px 14px}
-.ohlc span{color:var(--mute)}
-.tags{display:flex;gap:8px;padding:0 14px 14px}
-.tags span{padding:5px 8px;border:1px solid var(--hair);color:var(--mute)}
 
-.meter{position:fixed;z-index:3;right:calc(var(--m) - 34px);top:50%;transform:translateY(-50%);display:grid;justify-items:center;gap:12px;color:var(--mute)}
-.meter .v{writing-mode:vertical-rl}
-.meter .track{position:relative;width:10px;height:180px;background:repeating-linear-gradient(to bottom,rgba(233,238,252,.3) 0 1px,transparent 1px 6px)}
-.meter .mk{position:absolute;left:-4px;right:-4px;height:2px;background:var(--acc);top:50%;transition:top .3s,background .3s}
-.meter .mk.u{background:var(--up)}.meter .mk.d{background:var(--dn)}
 .eyebrow .px.u{color:var(--up)}.eyebrow .px.d{color:var(--dn)}
-.meter .px{color:var(--ink)}
 
-.nogl .haze{background:radial-gradient(45% 65% at 72% 46%,rgba(255,255,255,.08),transparent 70%)}
+.nogl .haze{display:block;background:radial-gradient(45% 65% at 72% 46%,rgba(255,255,255,.08),transparent 70%)}
+@media (prefers-reduced-motion:reduce){.title,.eyebrow,.copy{animation:none}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-@media (max-width:1100px){.meter{display:none}}
 @media (max-width:900px){
-  .panel{display:none}
   .copy{grid-column:1/13}
 }
 @media (max-width:720px){
@@ -99,6 +95,7 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
 <div class="haze" aria-hidden="true"></div>
 <h1 class="title" id="title"><span class="ln">Max</span><span class="sp"> </span><span class="ln">Carter</span></h1>
 <canvas id="c" aria-hidden="true"></canvas>
+<div class="tip data" id="tip" aria-hidden="true"></div>
 
 <div class="ui">
   <header>
@@ -126,9 +123,14 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
   </main>
 </div>
 
-<div class="meter label" aria-hidden="true"><span class="v">Range</span><div class="track"><i class="mk" id="mk"></i></div><span class="px data" id="mpx">-</span></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script>
 {
   document.getElementById('yr').textContent = new Date().getFullYear();
@@ -151,7 +153,7 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
   document.fonts && document.fonts.ready.then(fit);
 
   const $ = id => document.getElementById(id);
-  const ui = { px: $('epx'), mk: $('mk'), mpx: $('mpx') };
+  const ui = { px: $('epx') };
   const fmt = p => (1.08 + p * 1e-4).toFixed(5);
 
   let ok = false;
@@ -160,50 +162,69 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
 
   function init() {
     const cv = $('c');
-    const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' });
-    renderer.setClearColor(0x000000, 0);
+    const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false, powerPreference: 'high-performance' });
+    const BG = new THREE.Color(0x050505);
+    renderer.setClearColor(BG, 1);
     const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0x050505, 16, 46);
     const cam = new THREE.PerspectiveCamera(40, 1, .1, 200);
 
-    const N = 20, G = 1.25, BW = .7, H = 9, T = 2.4;
+    const N = 22, G = 1.25, BW = .72, T = 2.4, FLOOR = -.4;
+    let H = 4;
     const box = new THREE.BoxGeometry(1, 1, 1), edgeGeo = new THREE.EdgesGeometry(box);
 
-    // dark glass blocks with a blue rim, brighter towards the top, faint scanlines
-    const vs = `varying vec3 vN; varying vec3 vV; varying vec3 vP;
-      void main(){ vP = position; vec4 mv = modelViewMatrix * vec4(position,1.0);
-        vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`;
-    const fs = `uniform vec3 uBase; uniform vec3 uRim; uniform float uA;
-      varying vec3 vN; varying vec3 vV; varying vec3 vP;
+    // dark glass: a fresnel rim, brighter at the top, fogged with distance; mirrored copies fade below the floor
+    const vs = `uniform float uMirror; varying vec3 vN; varying vec3 vV; varying vec3 vP; varying vec3 vW; varying float vD;
+      void main(){ vP = position; vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; vec4 mv = viewMatrix * w;
+        vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); vD = -mv.z; gl_Position = projectionMatrix * mv; }`;
+    const fs = `uniform vec3 uBase; uniform vec3 uRim; uniform float uA; uniform float uMirror; uniform float uFloor; uniform vec3 uBg; uniform vec2 uFog;
+      varying vec3 vN; varying vec3 vV; varying vec3 vP; varying vec3 vW; varying float vD;
       void main(){ float f = 1.0 - abs(dot(normalize(vN), vV));
         float top = smoothstep(-.5, .5, vP.y);
         vec3 col = uBase * (.45 + .75 * top) + uRim * (pow(f, 1.5) * .95 + .06 + .25 * step(.49, vP.y));
-        col *= .88 + .12 * step(.5, fract(gl_FragCoord.y * .5));
-        gl_FragColor = vec4(col, uA); }`;
+        col *= .9 + .1 * step(.5, fract(gl_FragCoord.y * .5));
+        float a = uA;
+        if (uMirror > .5) { a *= .55 * exp(-(uFloor - vW.y) * .28); col *= .85; }
+        col = mix(col, uBg, smoothstep(uFog.x, uFog.y, vD));
+        gl_FragColor = vec4(col, a); }`;
     const S = {
-      up:   { base: [.012, .04, .022], rim: [.13, .72, .36], edge: 0x4ade80, eo: .85, dust: [.55, .95, .7] },
-      dn:   { base: [.075, .012, .012], rim: [.8, .2, .2], edge: 0xf87171, eo: .75, dust: [1, .6, .6] },
+      up:   { base: [.012, .04, .022], rim: [.13, .72, .36], edge: 0x4ade80, eo: .8, dust: [.55, .95, .7] },
+      dn:   { base: [.075, .012, .012], rim: [.8, .2, .2], edge: 0xf87171, eo: .7, dust: [1, .6, .6] },
       liveU: { base: [.02, .09, .045], rim: [.3, 1, .55], edge: 0xffffff, eo: 1, dust: [.8, 1, .85] },
       liveD: { base: [.14, .02, .02], rim: [1, .35, .35], edge: 0xffffff, eo: 1, dust: [1, .8, .8] }
     };
-    const mat = () => new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, transparent: true,
-      uniforms: { uBase: { value: new THREE.Color() }, uRim: { value: new THREE.Color() }, uA: { value: 1 } } });
+    const mat = mirror => new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, transparent: true, side: THREE.DoubleSide,
+      uniforms: { uBase: { value: new THREE.Color() }, uRim: { value: new THREE.Color() }, uA: { value: 1 }, uMirror: { value: mirror ? 1 : 0 },
+        uFloor: { value: FLOOR }, uBg: { value: BG }, uFog: { value: new THREE.Vector2(16, 46) } } });
+
+    // the mirror world: everything under the floor, flipped
+    const mirror = new THREE.Group(); mirror.scale.y = -1; mirror.position.y = 2 * FLOOR; scene.add(mirror);
 
     const candles = [];
     let vol = .9, drift = 0;
     const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.2832 * v); };
     function make(o) {
-      const m1 = mat(), m2 = mat(), em = new THREE.LineBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
-      const cd = { o, c: o, h: o, l: o, x: 0, live: true, die: 0, body: new THREE.Mesh(box, m1), wick: new THREE.Mesh(box, m2), edge: new THREE.LineSegments(edgeGeo, em), m1, m2, em };
-      scene.add(cd.body, cd.wick, cd.edge);
+      const mm = [mat(0), mat(0), mat(1), mat(1)];
+      const em = new THREE.LineBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+      const emr = new THREE.LineBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+      const cd = { o, c: o, h: o, l: o, x: 0, live: true, die: 0, rise: reduce ? 1 : 0, mm, em, emr,
+        body: new THREE.Mesh(box, mm[0]), wick: new THREE.Mesh(box, mm[1]), edge: new THREE.LineSegments(edgeGeo, em),
+        rbody: new THREE.Mesh(box, mm[2]), rwick: new THREE.Mesh(box, mm[3]), redge: new THREE.LineSegments(edgeGeo, emr) };
+      cd.body.userData.cd = cd;
+      cd.body.renderOrder = cd.wick.renderOrder = cd.edge.renderOrder = 3;
+      scene.add(cd.body, cd.wick, cd.edge); mirror.add(cd.rbody, cd.rwick, cd.redge);
       style(cd);
       return cd;
     }
     function style(cd) {
       const up = cd.c >= cd.o, s = cd.live ? (up ? S.liveU : S.liveD) : up ? S.up : S.dn;
-      cd.m1.uniforms.uBase.value.setRGB(...s.base); cd.m1.uniforms.uRim.value.setRGB(...s.rim);
-      cd.m2.uniforms.uBase.value.setRGB(...s.rim.map(v => v * .5)); cd.m2.uniforms.uRim.value.setRGB(...s.rim);
-      cd.em.color.setHex(s.edge); cd.em.opacity = s.eo;
+      for (const [i, m] of cd.mm.entries()) {
+        const wick = i % 2;
+        m.uniforms.uBase.value.setRGB(...(wick ? s.rim.map(v => v * .5) : s.base)); m.uniforms.uRim.value.setRGB(...s.rim);
+      }
+      cd.em.color.setHex(s.edge); cd.emr.color.setHex(s.edge);
       cd.kind = cd.live ? (up ? 'liveU' : 'liveD') : up ? 'up' : 'dn';
+      if (cd === hot) cd.em.color.setHex(0xffffff);
     }
     function walk(cd, dt) {
       drift = drift * Math.exp(-dt * .8) + gauss() * Math.sqrt(dt) * .25;
@@ -212,11 +233,13 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
     }
     function close(cd) {
       cd.live = false; style(cd);
-      const n = make(cd.c); n.x = cd.x + G;
+      const n = make(cd.c); n.x = cd.x + G; n.rise = 1;
       candles.push(n);
       const alive = candles.filter(k => !k.die);
       if (alive.length > N) alive[0].die = 1e-6;
+      ring = 1;
     }
+    let hot = null, ring = 0;
     // history
     let p = 30;
     for (let i = 0; i < N; i++) {
@@ -226,6 +249,32 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
     }
     candles.push(make(p));
     candles.forEach((cd, i) => cd.x = -(candles.length - 1 - i) * G);
+
+    // the floor: dark lacquer with a faint grid, a pool of light under the live candle, and the mirror world showing through
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(220, 120), new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, extensions: { derivatives: true },
+      uniforms: { uBg: { value: BG }, uLive: { value: new THREE.Vector2() }, uGlow: { value: new THREE.Color() }, uG: { value: G }, uFog: { value: new THREE.Vector2(16, 46) }, uRing: { value: 0 } },
+      vertexShader: `varying vec3 vW; varying float vD; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; vec4 mv = viewMatrix * w; vD = -mv.z; gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `uniform vec3 uBg; uniform vec2 uLive; uniform vec3 uGlow; uniform float uG; uniform vec2 uFog; uniform float uRing; varying vec3 vW; varying float vD;
+        void main(){
+          vec2 c = vec2(vW.x / uG + .5, vW.z / uG);
+          vec2 g = abs(fract(c) - .5) / fwidth(c);
+          float line = (1.0 - min(min(g.x, g.y), 1.0)) * exp(-vD * .045);
+          float r = length(vW.xz - uLive);
+          float pool = exp(-r * r * .22) * .26 + exp(-r * .55) * .06;
+          float wave = uRing > 0.0 ? exp(-pow(r - uRing * 9.0, 2.0) * 3.0) * (1.0 - uRing) * .35 : 0.0;
+          vec3 col = uBg + vec3(.055) * line + uGlow * (pool + wave);
+          float a = .6 + .32 * smoothstep(6.0, 34.0, vD);
+          col = mix(col, uBg, smoothstep(uFog.x, uFog.y, vD));
+          gl_FragColor = vec4(col, a);
+        }`
+    }));
+    floor.rotation.x = -Math.PI / 2; floor.position.y = FLOOR; floor.renderOrder = 2; scene.add(floor);
+
+    // a hairline at the live price that runs the width of the world
+    const laserGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-90, 0, 0), new THREE.Vector3(40, 0, 0)]);
+    const laserMat = new THREE.LineBasicMaterial({ transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false });
+    const laser = new THREE.Line(laserGeo, laserMat); laser.renderOrder = 4; scene.add(laser);
 
     // particles: dust that streams off the blocks, plus a few accent sparks off the live candle
     const PN = 5000;
@@ -241,12 +290,12 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       uniforms: { uPx: { value: 1 } },
       vertexShader: `attribute vec3 aCol; attribute float aA; attribute float aS; uniform float uPx; varying vec3 vC; varying float vA;
-        void main(){ vC = aCol; vA = aA; vec4 mv = modelViewMatrix * vec4(position,1.0);
+        void main(){ vC = aCol; vA = aA * (1.0 - smoothstep(18.0, 44.0, -(modelViewMatrix * vec4(position,1.0)).z)); vec4 mv = modelViewMatrix * vec4(position,1.0);
           gl_PointSize = aS * uPx * (34.0 / -mv.z); gl_Position = projectionMatrix * mv; }`,
       fragmentShader: `varying vec3 vC; varying float vA;
         void main(){ float d = length(gl_PointCoord - .5); float a = smoothstep(.5, .05, d) * vA; gl_FragColor = vec4(vC * a, a); }`
     });
-    const pts = new THREE.Points(pg, pmat); pts.frustumCulled = false; scene.add(pts);
+    const pts = new THREE.Points(pg, pmat); pts.frustumCulled = false; pts.renderOrder = 5; scene.add(pts);
     let pi = 0;
     function emit(x, y, z, vx, vy, vz, life, r, g, b, s) {
       const i = pi; pi = (pi + 1) % PN;
@@ -259,8 +308,8 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
     // far dust, fixed
     const DN = 700, dPos = new Float32Array(DN * 3), dA = new Float32Array(DN), dCol = new Float32Array(DN * 3), dS = new Float32Array(DN);
     for (let i = 0; i < DN; i++) {
-      dPos[i * 3] = -34 + Math.random() * 44; dPos[i * 3 + 1] = -3 + Math.random() * 16; dPos[i * 3 + 2] = -14 + Math.random() * 10;
-      dA[i] = .08 + Math.random() * .35; dS[i] = .6 + Math.random() * 1.6;
+      dPos[i * 3] = -34 + Math.random() * 44; dPos[i * 3 + 1] = FLOOR + Math.random() * 14; dPos[i * 3 + 2] = -14 + Math.random() * 10;
+      dA[i] = .08 + Math.random() * .3; dS[i] = .6 + Math.random() * 1.6;
       dCol[i * 3] = .8; dCol[i * 3 + 1] = .8; dCol[i * 3 + 2] = .82;
     }
     const dg = new THREE.BufferGeometry();
@@ -270,28 +319,53 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
     dg.setAttribute('aS', new THREE.BufferAttribute(dS, 1));
     const dust = new THREE.Points(dg, pmat); dust.frustumCulled = false; scene.add(dust);
 
+    // bloom, when the post-processing scripts loaded; plain rendering otherwise
+    let composer = null, bloom = null;
+    if (THREE.EffectComposer && THREE.RenderPass && THREE.UnrealBloomPass) {
+      try {
+        const gl2 = renderer.capabilities.isWebGL2 && THREE.WebGLMultisampleRenderTarget;
+        const rt = gl2 ? new THREE.WebGLMultisampleRenderTarget(4, 4, { format: THREE.RGBAFormat }) : undefined;
+        composer = new THREE.EffectComposer(renderer, rt);
+        composer.addPass(new THREE.RenderPass(scene, cam));
+        bloom = new THREE.UnrealBloomPass(new THREE.Vector2(256, 256), .85, .55, .16);
+        composer.addPass(bloom);
+      } catch (e) { console.warn(e); composer = null; }
+    }
+
     // view: camera position and target, wide and narrow (a #cam= hash overrides, for tuning)
-    let VW = [7, 2, 5, -13, 6.8, -2], VN = [5, 2, 9, -12, 5.4, -2];
-    VW.fov = 40; VN.fov = 60;
-    const hc = location.hash.match(/cam=([-\d.,]+)/); if (hc) { const a = hc[1].split(',').map(Number); VW = a.slice(0, 6); VN = a.slice(0, 6); if (a[6]) VW.fov = VN.fov = a[6]; }
-    let W = 0, Hh = 0, narrow = false, lo = 0, hi = 1, init = true;
-    const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
-    addEventListener('pointermove', e => { ptr.tx = e.clientX / innerWidth * 2 - 1; ptr.ty = e.clientY / innerHeight * 2 - 1; });
+    let VW = [7.5, 3, 7.5, -20, 2.5, 2.2], VN = [4, 3, 8, -8, 2.1, 0];
+    VW.fov = 40; VN.fov = 55;
+    const hc = location.hash.match(/cam=([-\d.,]+)/); if (hc) { const a = hc[1].split(',').map(Number); VW = a.slice(0, 6); VN = a.slice(0, 6); if (a[6]) VW.fov = VN.fov = a[6]; if (a[7]) H = a[7]; }
+    let W = 0, Hh = 0, narrow = false, lo = 0, hi = 1, first = true;
+    const ptr = { x: 0, y: 0, tx: 0, ty: 0, cx: -1, cy: -1 };
+    addEventListener('pointermove', e => { ptr.tx = e.clientX / innerWidth * 2 - 1; ptr.ty = e.clientY / innerHeight * 2 - 1; ptr.cx = e.clientX; ptr.cy = e.clientY; if (reduce) frame(performance.now()); });
     function resize() {
       W = innerWidth; Hh = innerHeight; narrow = W < 720;
       const dpr = Math.min(devicePixelRatio || 1, 2);
       renderer.setPixelRatio(dpr); renderer.setSize(W, Hh, false);
+      if (composer) { composer.setPixelRatio(dpr); composer.setSize(W, Hh); }
       cam.aspect = W / Hh; cam.fov = (narrow ? VN : VW).fov || (narrow ? 50 : 36); cam.updateProjectionMatrix();
       pmat.uniforms.uPx.value = dpr * Math.min(1.4, Hh / 820);
       if (reduce) frame(performance.now());
     }
     addEventListener('resize', resize);
 
-    let acc = 0, last = performance.now(), uiT = 0, emitAcc = 0;
+    // hover a candle to read it
+    const tip = $('tip'), ray = new THREE.Raycaster(), v2 = new THREE.Vector2();
+    function pick() {
+      if (ptr.cx < 0 || !matchMedia('(hover:hover) and (pointer:fine)').matches) return null;
+      v2.set(ptr.cx / W * 2 - 1, -(ptr.cy / Hh) * 2 + 1); ray.setFromCamera(v2, cam);
+      const hit = ray.intersectObjects(candles.filter(c => !c.die).map(c => c.body))[0];
+      return hit ? hit.object.userData.cd : null;
+    }
+
+    const t0 = performance.now();
+    let acc = 0, last = t0, uiT = 0, emitAcc = 0;
     function frame(now) {
       const dt = reduce ? 0 : Math.max(0, Math.min(.05, (now - last) / 1000)); last = now;
+      const age = reduce ? 9 : (now - t0) / 1000;
       const live = candles[candles.length - 1];
-      if (!reduce) {
+      if (!reduce && age > 1.2) {
         walk(live, dt);
         if ((live.c >= live.o ? 'liveU' : 'liveD') !== live.kind) style(live);
         acc += dt;
@@ -300,8 +374,8 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
       // range of what is on screen, eased
       let l = Infinity, h = -Infinity;
       for (const cd of candles) if (!cd.die) { l = Math.min(l, cd.l); h = Math.max(h, cd.h); }
-      const pad = (h - l) * .12 + .5;
-      if (init) { lo = l - pad; hi = h + pad; init = false; }
+      const pad = (h - l) * .08 + .4;
+      if (first) { lo = l - pad; hi = h + pad; first = false; }
       const e = 1 - Math.exp(-(dt || 1) * 2.5);
       lo += (l - pad - lo) * e; hi += (h + pad - hi) * e;
       const sc = H / (hi - lo), Y = v => (v - lo) * sc;
@@ -309,29 +383,40 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
       const ease = 1 - Math.exp(-(dt || 1) * 5);
       for (let i = candles.length - 1, k = 0; i >= 0; i--, k++) {
         const cd = candles[i];
+        // intro: the blocks rise out of the floor, newest first
+        if (cd.rise < 1) { const d = age - .15 - k * .05; cd.rise = d <= 0 ? 0 : Math.min(1, d / .9); }
+        const r = 1 - (1 - cd.rise) ** 3;
         cd.x += (-k * G - cd.x) * ease;
-        const yo = Y(cd.o), yc = Y(cd.c), bh = Math.max(.06, Math.abs(yc - yo)), by = (yo + yc) / 2;
+        const yo = Y(cd.o), yc = Y(cd.c), bh = Math.max(.06, Math.abs(yc - yo)) * (.05 + .95 * r), by = FLOOR + ((yo + yc) / 2 - FLOOR) * r;
         cd.body.position.set(cd.x, by, 0); cd.body.scale.set(BW, bh, BW);
         cd.edge.position.copy(cd.body.position); cd.edge.scale.copy(cd.body.scale);
-        cd.wick.position.set(cd.x, (Y(cd.h) + Y(cd.l)) / 2, 0); cd.wick.scale.set(.06, Math.max(.06, Y(cd.h) - Y(cd.l)), .06);
+        const wl = Math.max(.06, Y(cd.h) - Y(cd.l)) * (.05 + .95 * r);
+        cd.wick.position.set(cd.x, FLOOR + ((Y(cd.h) + Y(cd.l)) / 2 - FLOOR) * r, 0); cd.wick.scale.set(.06, wl, .06);
+        cd.rbody.position.copy(cd.body.position); cd.rbody.scale.copy(cd.body.scale);
+        cd.redge.position.copy(cd.body.position); cd.redge.scale.copy(cd.body.scale);
+        cd.rwick.position.copy(cd.wick.position); cd.rwick.scale.copy(cd.wick.scale);
+        const vis = cd.rise > 0 ? 1 : 0;
+        let a = vis * Math.min(1, cd.rise * 3);
         if (cd.die) {
           cd.die += dt / 1.6;
-          const a = Math.max(0, 1 - cd.die);
-          cd.m1.uniforms.uA.value = a; cd.m2.uniforms.uA.value = a; cd.em.opacity = S[cd.kind].eo * a;
+          a *= Math.max(0, 1 - cd.die);
           cd.body.scale.x = cd.body.scale.z = BW * (.4 + .6 * a);
           // the oldest block comes apart into dust
           const n = Math.round(dt * 900 * a);
           for (let j = 0; j < n; j++) emit(cd.x + (Math.random() - .5) * BW, by + (Math.random() - .5) * bh, (Math.random() - .5) * BW,
             -.4 - Math.random() * 1.6, (Math.random() - .3) * .6, (Math.random() - .5) * .6, 1.8 + Math.random() * 2.6, ...S[cd.kind].dust.map(v => v * .8), 1 + Math.random() * 2.4);
-          if (cd.die >= 1) {
-            scene.remove(cd.body, cd.wick, cd.edge); cd.m1.dispose(); cd.m2.dispose(); cd.em.dispose();
-            candles.splice(i, 1); k--;
-          }
+        }
+        for (const m of cd.mm) m.uniforms.uA.value = a;
+        cd.em.opacity = (cd === hot ? 1 : S[cd.kind].eo) * a; cd.emr.opacity = cd.em.opacity * .28;
+        if (cd.die >= 1) {
+          scene.remove(cd.body, cd.wick, cd.edge); mirror.remove(cd.rbody, cd.rwick, cd.redge);
+          cd.mm.forEach(m => m.dispose()); cd.em.dispose(); cd.emr.dispose();
+          candles.splice(i, 1); k--;
         }
       }
 
       // steady dust off the left faces of the blocks, heavier on the older ones
-      if (!reduce) {
+      if (!reduce && age > 1) {
         emitAcc += dt * (narrow ? 150 : 260);
         const alive = candles.filter(k => !k.die);
         while (emitAcc >= 1) {
@@ -362,18 +447,36 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
       pg.attributes.position.needsUpdate = true; pg.attributes.aA.needsUpdate = true;
       pg.attributes.aCol.needsUpdate = true; pg.attributes.aS.needsUpdate = true;
 
-      // camera: low and to the right, so the newest block towers and the rest recede into the title
+      // the live price: a hairline across the world and a pool of light on the floor
+      const up = live.c >= live.o, ly = Y(live.c), lr = Math.min(1, Math.max(0, (age - 1.1) / .6));
+      laser.position.y = ly; laserMat.color.setHex(up ? 0x4ade80 : 0xf87171); laserMat.opacity = .55 * lr;
+      floor.material.uniforms.uLive.value.set(live.x, 0);
+      floor.material.uniforms.uGlow.value.setHex(up ? 0x22c55e : 0xef4444).multiplyScalar(lr);
+      if (ring > 0) { ring += dt / 1.4; if (ring >= 1) ring = 0; }
+      floor.material.uniforms.uRing.value = ring;
+
+      // camera: low over the floor, dollying in during the intro, drifting with the pointer
       ptr.x += (ptr.tx - ptr.x) * ease * .6; ptr.y += (ptr.ty - ptr.y) * ease * .6;
-      const v = narrow ? VN : VW;
-      cam.position.set(v[0] + ptr.x * .7, v[1] - ptr.y * .4, v[2]); cam.lookAt(v[3], v[4], v[5]);
-      renderer.render(scene, cam);
+      const v = narrow ? VN : VW, d = reduce ? 0 : (1 - Math.min(1, age / 2.6)) ** 3;
+      const sway = reduce ? 0 : Math.sin(now / 5200) * .35;
+      cam.position.set(v[0] + ptr.x * 1.1 + sway - d * 2.5, v[1] - ptr.y * .5 + d * 1.6, v[2] + d * 5);
+      cam.lookAt(v[3], v[4], v[5]);
+
+      const nh = pick();
+      if (nh !== hot) { const was = hot; hot = nh; if (was) style(was); if (hot) style(hot); }
+      if (hot) {
+        const pr = hot.body.position.clone(); pr.y += hot.body.scale.y / 2 + .3; pr.project(cam);
+        tip.innerHTML = `<b class="${hot.c >= hot.o ? 'u' : 'd'}">${hot.live ? 'Live' : (hot.c >= hot.o ? 'Up' : 'Down')}</b> O ${fmt(hot.o)} H ${fmt(hot.h)} L ${fmt(hot.l)} C ${fmt(hot.c)}`;
+        tip.style.transform = `translate(${Math.round((pr.x + 1) / 2 * W)}px,${Math.round((1 - pr.y) / 2 * Hh)}px) translate(-50%,-100%)`;
+        tip.classList.add('on');
+      } else tip.classList.remove('on');
+
+      if (composer) composer.render(); else renderer.render(scene, cam);
 
       if (now - uiT > 100 || reduce) {
         uiT = now;
         const dir = live.c >= live.o ? 'u' : 'd';
-        ui.px.textContent = fmt(live.c); ui.px.className = 'px ' + dir; ui.mk.className = 'mk ' + dir;
-        const pct = Math.max(0, Math.min(1, (live.c - lo) / (hi - lo)));
-        ui.mk.style.top = ((1 - pct) * 100) + '%'; ui.mpx.textContent = fmt(live.c);
+        ui.px.textContent = fmt(live.c); ui.px.className = 'px ' + dir;
       }
       if (!reduce) requestAnimationFrame(frame);
     }

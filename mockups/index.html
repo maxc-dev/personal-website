@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>maxc.dev mockups</title>
-<meta name="claude:search" content="A viewer for dark, animated homepage mockups for a personal site with a fintech theme. Tabs switch between a live order book running in the browser whose trades spell out the name, 3D glass candlesticks, a tradable price ladder, a depth chart, a candlestick chart, order-book ridgelines and a 3D order-book terrain, with desktop and phone previews. Like a design review or portfolio comparison page.">
+<meta name="claude:search" content="A viewer for dark, animated homepage mockups for a personal site with a fintech theme. Tabs switch between 3D glass candlesticks, a tradable price ladder, a depth chart, and a candlestick chart, with desktop and phone previews. Like a design review or portfolio comparison page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
@@ -47,13 +47,10 @@ iframe{display:block;width:100%;height:100%;min-height:520px;border:1px solid va
 <script>
 {
   const mocks = [
-    {id: 'engine', name: 'Engine', tag: 'new', note: 'A real order book, written in Rust and compiled to WebAssembly, matching millions of synthetic orders a second in your tab. Your name is built from its fills. Click the book or press B or S to trade into it: the sweep shows on the depth chart and floods the name.'},
-    {id: 'monolith', name: 'Monolith', tag: 'saved', note: 'Saved for review: 3D glass candles in green and red under the name, with the oldest candle dissolving into dust.'},
+    {id: 'monolith', name: 'Monolith', tag: 'v2', note: 'Glass candles in green and red standing on a glossy floor, with real bloom on the edges, reflections, an entrance where the candles rise out of the floor, a ripple of light when each candle closes, and pointer parallax. Hover a candle to read its open, high, low and close.'},
     {id: 'ladder', name: 'Ladder', tag: '2D', note: 'A toy price ladder you can trade on. Click left of the prices to buy, right to sell, or press B or S. Fills, resting orders, position and P&L are all simulated.'},
     {id: 'depth', name: 'Depth', tag: 'dark', note: 'Dark depth chart with green bids and red asks. Hover to inspect a level.'},
-    {id: 'candles', name: 'Candles', tag: 'v3', note: 'Live candlesticks in traditional green and red.'},
-    {id: 'ridgeline', name: 'Ridgeline', tag: 'v2', note: 'Glowing book walls, the price threading through the ridges, shocks that thin the book. Move the pointer up and down to change the angle; hover a ridge to read it.'},
-    {id: 'terrain', name: 'Terrain', tag: '3D', note: 'The order book over the last few seconds as a field of 3D bars. Move the pointer to tilt it.'}
+    {id: 'candles', name: 'Candles', tag: 'v3', note: 'Live candlesticks in traditional green and red.'}
   ];
   const tabs = document.getElementById('tabs'), frame = document.getElementById('frame');
   const about = document.getElementById('about'), open = document.getElementById('open'), stage = document.getElementById('stage');
