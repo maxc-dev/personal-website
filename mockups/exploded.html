@@ -32,6 +32,8 @@
   --fig-sw: 1;
   --bid: #3ad07e;
   --ask: #f2525a;
+  --bid-rest: #2a8f59;
+  --ask-rest: #a8434a;
   --sans: "Geist", ui-sans-serif, system-ui, sans-serif;
   --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --ease: cubic-bezier(.23, 1, .32, 1);
@@ -43,10 +45,10 @@ html, body { margin: 0; overflow-x: clip; background: var(--ground); color: var(
 body { font: 400 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 
 .page { position: relative; max-width: 1280px; margin-inline: auto; padding-inline: var(--pad); }
-.hero { position: relative; min-height: 100svh; display: flex; align-items: center; padding-block: 40px; }
-.copy { position: relative; z-index: 1; width: min(420px, 38%); }
-h1 { margin: 0; font: 500 clamp(44px, 5.4vw, 76px)/.95 var(--sans); letter-spacing: -.045em; overflow-wrap: break-word; min-width: 0; }
-.role { margin: 18px 0 0; font: 400 clamp(19px, 1.7vw, 23px)/1.3 var(--sans); letter-spacing: -.012em; color: var(--ink-2); }
+.hero { position: relative; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); align-items: center; }
+.copy { position: relative; z-index: 1; grid-area: 1 / 1; padding-block: 48px; }
+h1 { margin: 0; font: 500 clamp(44px, 5.6vw, 78px)/.95 var(--sans); letter-spacing: -.045em; overflow-wrap: break-word; min-width: 0; }
+.role { margin: 18px 0 0; font: 400 clamp(19px, 1.75vw, 23px)/1.3 var(--sans); letter-spacing: -.012em; color: var(--ink-2); }
 .bio { margin: 22px 0 0; max-width: 34ch; font-size: 16px; line-height: 1.6; color: var(--ink-3); text-wrap: pretty; }
 .links { display: flex; gap: 28px; margin: 22px 0 0; }
 .links a {
@@ -57,17 +59,19 @@ h1 { margin: 0; font: 500 clamp(44px, 5.4vw, 76px)/.95 var(--sans); letter-spaci
 @media (hover: hover) and (pointer: fine) { .links a:hover { text-decoration-color: var(--ink); } }
 .links a:focus-visible { outline: 1.5px solid var(--ink); outline-offset: 3px; border-radius: 2px; text-decoration-color: var(--ink); }
 
-/* the drawing: a 5:4 stage, big, to the right; its empty left margin runs under the copy */
-.drawing { position: absolute; z-index: 0; top: 50%; right: calc(var(--pad) * -0.6); height: min(94svh, 860px, 64vw); aspect-ratio: 5 / 4; transform: translateY(-50%); margin: 0; }
+/* the drawing owns the right two thirds at full height; its empty left margin runs under the copy */
+.drawing { position: relative; grid-area: 1 / 1 / 2 / 3; justify-self: end; align-self: stretch; width: calc(72% + var(--pad)); margin: 0 calc(var(--pad) * -1) 0 0; }
 .stage {
-  position: relative; aspect-ratio: 5 / 4; height: 100%;
+  position: absolute; inset: 0; aspect-ratio: auto;
   --hairline-plate: var(--ground); --hairline-hi: var(--fig-hi); --hairline-edge: var(--fig-edge);
   --hairline-mid: var(--fig-mid); --hairline-lo: var(--fig-lo); --hairline-stroke: var(--fig-sw);
 }
 .stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stage .bid { stroke: var(--bid-rest); }
+.stage .ask { stroke: var(--ask-rest); }
 .stage .bid.on { stroke: var(--bid); }
 .stage .ask.on { stroke: var(--ask); }
-.readout { position: absolute; right: 9%; bottom: 7%; margin: 0; font: 400 13px/1 var(--mono); color: var(--ink-3); font-variant-numeric: tabular-nums; pointer-events: none; }
+.readout { position: absolute; right: calc(var(--pad) + 4px); bottom: 32px; margin: 0; font: 400 13px/1 var(--mono); color: var(--ink-3); font-variant-numeric: tabular-nums; pointer-events: none; }
 
 /* without scripting the drawing is the still rest pose, styled here instead of by the kernel */
 .nojs .stage svg :where(path, ellipse) { fill: var(--ground); stroke: var(--fig-mid); stroke-width: var(--fig-sw); vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
@@ -79,13 +83,13 @@ h1 { margin: 0; font: 500 clamp(44px, 5.4vw, 76px)/.95 var(--sans); letter-spaci
 .nojs .stage svg .dot { stroke: none; fill: var(--fig-hi); }
 .nojs .stage svg .dot.m { fill: var(--fig-edge); }
 .nojs .stage svg .dot.off { fill: var(--fig-lo); }
+.nojs .stage svg .fo { stroke: none; }
 
 @media (max-width: 820px) {
-  .hero { display: block; min-height: 0; padding-block: 44px 24px; }
-  .copy { width: auto; max-width: 30rem; }
-  .drawing { position: relative; top: auto; right: auto; transform: none; height: auto; width: calc(100% + var(--pad) * 2); margin: 8px calc(var(--pad) * -1) 0; }
-  .stage { width: 100%; height: auto; }
-  .readout { right: var(--pad); bottom: 6px; }
+  .hero { display: flex; flex-direction: column; align-items: stretch; }
+  .copy { padding-block: 40px 0; max-width: 30rem; }
+  .drawing { flex: 1 0 auto; width: auto; min-height: max(340px, 58vw); margin: 0 calc(var(--pad) * -1); }
+  .readout { right: var(--pad); bottom: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .links a { transition: none; }
@@ -830,59 +834,89 @@ var HL = (() => {
 <script>
 /*
  * Exploded: the path an order takes through a trading system, drawn as an
- * exploded assembly. Bottom to top: the network card (a long board, a row of
- * port cages at its end, a finned heatsink, the edge connector's fingers), the
- * ring buffer (a disc ringed by slot tabs, a run of them full), the gateway
- * (parallel lanes ending at a gate), the matching engine (a heavy plate holding
- * the book: bid tabs and ask tabs facing each other across the spread) and the
- * market data feed (a thin plate with a fan of guides leaving it).
+ * exploded assembly. Bottom to top: the network card (two port cages at its
+ * end, a finned heatsink, the edge connector's fingers), the ring buffer (a
+ * disc ringed by slot tabs, a run of them full), the gateway (four lanes
+ * between rails, closed by a gate), the matching engine (a heavy plate holding
+ * the book: bids and asks facing each other across the spread) and the market
+ * data feed (a thin open frame, a fan of guides leaving its corner).
  *
  * The pointer turns the assembly like a CAD model (azimuth and a little
- * elevation, on springs); across, it also opens the gaps (a spring per gap);
- * its height picks a layer, and the layers above lift away to open it (700ms
+ * elevation, on springs); across, it opens the gaps (a spring per gap); its
+ * height picks a layer, and the layers above lift away to open it (700ms
  * tweens, staggered by distance). Picking reads the target pose, never the one
- * on screen. When idle, a packet rises through the stack along the guides; each
- * layer it passes takes the bright stroke, and the book flashes as it matches.
+ * on screen. Idle, a packet rises through the stack along the guides every few
+ * seconds; each layer it passes takes the bright stroke, and the book flashes
+ * as it matches. At rest, and with reduced motion, the packet waits mid-flight
+ * under the engine: the still frame is the thumbnail.
  */
 (() => {
   const {
-    Cam, clamp, lerp, facing, fillet, poly, open, prism, proj, ringAt, rings, rrect, circ, seg,
-    spring, stepS, tween, tset, tval, tdone, bezier, reducedMotion,
+    Cam, clamp, lerp, facing, fillet, hull, poly, open, prism, proj, ringAt, rings, rrect, circ, run, seg,
+    spring, stepS, tween, tset, tval, tdone, bezier, reducedMotion, r2,
     mk, solid, put, flatDot, place, register, pointer, disposer, tour, inject,
   } = HL;
 
   /* ---- the world, in units: x and y on the ground, z up ---- */
-  const PW = 60, PD = 32, PR = 8;                     // the plates: half length, half depth, corner radius
-  const T = [1.8, 4, 3, 5, 1.6];                     // thickness: nic, ring, gateway, engine, feed
-  const F = [11.4, 2.4, 3, 2.8, 1.8];                // the tallest feature on each top
+  const PW = 60, PD = 32, PR = 8;                    // the plates: half length, half depth, corner radius
+  const T = [1.8, 4, 3, 6, 1.8];                    // thickness: nic, ring, gateway, engine, feed
+  const F = [11.4, 2.4, 2.6, 3, 2];                 // the tallest feature on each top
   const NAMES = ["nic", "ring", "gateway", "engine", "feed"];
-  const REST = [8, 6, 10, 16];                       // clear gaps at rest: uneven, widest over the engine
-  const GLO = 7, GHI = 20, LIFT = 18, SPREAD = 3, STEP = 45, HYS = 4;
-  const AZ0 = 40, AZR = 22, K0 = 0.5, KR = 0.07;      // the camera at rest, and how far the pointer turns it
-  const S = 1.46, CX = 190, CY = 164;                // scale and pivot, fitted to the extreme pose over the camera's range
+  const REST = [38, 34, 42, 50];                    // clear gaps at rest: uneven, widest over the engine
+  const GLO = 28, GHI = 47, GOPEN = 62, SPREAD = 3, STEP = 45, HYS = 4;
+  const AZ0 = 40, AZR = 14, K0 = 0.5, KR = 0.05;    // the camera at rest, and how far the pointer turns it
   const SQ = Math.SQRT1_2;
   const corner = (sx, sy) => [sx * (PW - PR + PR * SQ), sy * (PD - PR + PR * SQ)];
   const RIGHT = corner(1, -1), LEFT = corner(-1, 1), NEAR = corner(1, 1);
+  const FAN = [[-30, 30], [-15, 40], [0, 48], [15, 39], [30, 29]].map(([d, len]) => {
+    const a = (-45 + d) * Math.PI / 180;
+    return [RIGHT[0] + len * Math.cos(a), RIGHT[1] + len * Math.sin(a)];
+  });
 
   const at = (ring, dx, dy) => ring.map((q) => ({ u: q.u + dx, v: q.v + dy, nu: q.nu, nv: q.nv }));
   const turn = (ring, a) => {
     const c = Math.cos(a), s = Math.sin(a);
     return ring.map((q) => ({ u: q.u * c - q.v * s, v: q.u * s + q.v * c, nu: q.nu * c - q.nv * s, nv: q.nu * s + q.nv * c }));
   };
+  /** Each layer's base z: the stack is centred on its own middle, so it opens both ways. */
+  const bases = (g, lift) => {
+    const b = []; let z = 0;
+    for (let i = 0; i < 5; i++) { b.push(z + lift[i]); z += T[i] + F[i] + (i < 4 ? g[i] : 0); }
+    const H = z - F[4];
+    return b.map((v) => v - H / 2);
+  };
+  const opened = (g) => Math.max(0, GOPEN - g);
+  const up = (i, a, g) => (a >= 0 && i > a ? opened(g) + SPREAD * (i - a - 1) : 0);
 
-  function mount({ stage, svg, read }) {
-    const bag = disposer();
-    let C = Cam(AZ0, K0, S), P = proj(C), front = facing(C);
-    function aim(az, k) {
-      C = Cam(az, k, S);
-      const q = proj(C)(0, 0, 0);
-      C.ox = CX - q[0]; C.oy = CY - q[1];
-      P = proj(C); front = facing(C);
+  /** The scale and pivot: every pose the pointer can ask for, at every camera it can ask for, inside the 400 × 320 frame. */
+  function frameFit() {
+    const pts = (b) => {
+      const out = [];
+      for (const [x, y] of [[-64, -32], [68, -32], [68, 32], [-64, 32], [-34, 38], [26, 38]]) out.push([x, y, b[0]], [x, y, b[0] + T[0] + F[0]]);
+      for (let i = 1; i < 5; i++) for (const q of i === 1 ? circ(40, 24) : rrect(-PW, -PD, PW, PD, PR, 3)) out.push([q.u, q.v, b[i]], [q.u, q.v, b[i] + T[i] + F[i]]);
+      for (const [x, y] of FAN) out.push([x, y, b[4] + T[4] / 2]);
+      return out;
+    };
+    const poses = [];
+    for (let g = GLO; g <= GHI + 1e-6; g += (GHI - GLO) / 4) for (let a = -1; a < 4; a++) poses.push(pts(bases([g, g, g, g], [0, 1, 2, 3, 4].map((i) => up(i, a, g)))));
+    let L = 0, R = 0, U = 0, D = 0;
+    for (let az = AZ0 - AZR; az <= AZ0 + AZR + 1e-6; az += AZR / 3) for (let k = K0 - KR; k <= K0 + KR + 1e-6; k += KR) {
+      const P = proj(Cam(az, k, S));
+      for (const ps of poses) for (const p of ps) { const q = P(p[0], p[1], p[2]); L = Math.min(L, q[0]); R = Math.max(R, q[0]); U = Math.min(U, q[1]); D = Math.max(D, q[1]); }
     }
+    return { L, R, U, D };
+  }
+  const S = 2;
+
+  function mount({ stage, svg, read, still, toFrame, box }) {
+    const bag = disposer();
+    let C, P, front;
+    function aim(az, k) { C = Cam(az, k, S); P = proj(C); front = facing(C); }
+    aim(AZ0, K0);
 
     const root = mk("g", {}, svg);
     const layers = [];
-    /* A layer: its group, the dashed drops painted before it, and its parts, each drawn from the layer's base z. */
+    /* A layer: the dashed drops painted before it, its group, and its parts, each drawn from the layer's base z. */
     function layer(i, guidePts, land) {
       const guide = i > 0 ? mk("path", { class: "nf dash" }, root) : null;
       const g = mk("g", {}, root);
@@ -891,109 +925,91 @@ var HL = (() => {
       return L;
     }
     const part = (L, p) => { L.parts.push(p); return p; };
-    const solidPart = (L, parent, [ring, inner], z0, z1, cls) => {
-      const el = solid(parent);
+    const solidPart = (L, [ring, inner], z0, z1, cls) => {
+      const el = solid(L.g);
       if (cls) el.sil.classList.add(...cls.split(" "));
       return part(L, { k: "s", ring, inner, z0, z1, el });
     };
-    const flatPart = (L, parent, pts, z, cls) => part(L, { k: "f", pts, z, el: mk("path", { class: cls }, parent) });
-    const segPart = (L, parent, pairs, z, cls) => part(L, { k: "g", pairs, z, el: mk("path", { class: cls }, parent) });
+    const flatPart = (L, pts, z, cls) => part(L, { k: "f", pts, z, el: mk("path", { class: cls }, L.g) });
+    const segPart = (L, pairs, z, cls) => part(L, { k: "g", pairs, z, el: mk("path", { class: cls }, L.g) });
 
-    /* 0 · nic: a long board, the edge connector's tab on its near side, a heatsink of fins, two port cages at its end */
+    /* 0 · nic: a board as long as the stack, the edge connector's tab on its near side, a heatsink of fins, two port cages at its end */
     const nic = layer(0, null, -1);
     {
-      const CARD = fillet([[-86, -30], [86, -30], [86, 30], [30, 30], [30, 37], [-40, 37], [-40, 30], [-86, 30]],
-        [5, 5, 5, 1, 1.5, 1.5, 1, 5]);
-      flatPart(nic, nic.g, CARD, 0, "lo");
-      nic.sil = flatPart(nic, nic.g, CARD, T[0], "sil").el;
+      const CARD = fillet([[-64, -32], [64, -32], [64, 32], [26, 32], [26, 38], [-34, 38], [-34, 32], [-64, 32]],
+        [6, 6, 6, 1, 1.5, 1.5, 1, 6]);
+      flatPart(nic, CARD, 0, "lo");
+      nic.sil = flatPart(nic, CARD, T[0], "sil").el;
       const fingers = [];
-      for (let x = -37; x <= 27; x += 3.2) if (Math.abs(x - -9) > 2) fingers.push([[x, 31.4], [x, 35.6]]);
-      segPart(nic, nic.g, fingers, T[0], "nf lo");
-      solidPart(nic, nic.g, rings(-80, -24, -36, 24, 2.5, 1), T[0], T[0] + 1.4);
+      for (let x = -31; x <= 23; x += 3) if (Math.abs(x - -7) > 2) fingers.push([[x, 33.2], [x, 36.8]]);
+      segPart(nic, fingers, T[0], "nf lo");
+      solidPart(nic, rings(-58, -24, -14, 24, 2.5, 1), T[0], T[0] + 1.4);
       for (let k = 0; k < 8; k++) {
         const y = -22.6 + k * 6.2;
-        solidPart(nic, nic.g, rings(-78, y, -38, y + 1.3, 0.65, 0.3), T[0] + 1.4, T[0] + F[0]);
+        solidPart(nic, rings(-56, y, -16, y + 1.3, 0.65, 0.3), T[0] + 1.4, T[0] + F[0]);
       }
-      for (const [y0, y1] of [[-25, -6], [6, 25]]) {
-        solidPart(nic, nic.g, rings(64, y0, 90, y1, 2, 0.9), T[0], T[0] + 8.6);
+      for (const [y0, y1] of [[-26, -7], [7, 26]]) {
+        solidPart(nic, rings(42, y0, 68, y1, 2, 0.9), T[0], T[0] + 8.6);
         const mouth = rrect(y0 + 2.4, T[0] + 1.6, y1 - 2.4, T[0] + 7, 1.4, 4).map((q) => [q.u, q.v]);
-        part(nic, { k: "x", x: 90, pts: mouth, el: mk("path", { class: "nf" }, nic.g) });
+        part(nic, { k: "x", x: 68, pts: mouth, el: mk("path", { class: "nf" }, nic.g) });
       }
     }
 
     /* 1 · ring: a disc ringed by sixteen slots, a run of six of them full */
     const ring = layer(1, [[-40 * SQ, 40 * SQ], [40 * SQ, -40 * SQ]], 0);
-    const tabs = [];
     {
-      ring.sil = solidPart(ring, ring.g, [circ(40, 72), circ(38.4, 72)], 0, T[1]).el.sil;
-      flatPart(ring, ring.g, circ(17, 48).map((q) => [q.u, q.v]), T[1], "nf lo");
-      const slot = rrect(-4.6, -2.5, 4.6, 2.5, 1.5);
-      const slotIn = rrect(-3.9, -1.8, 3.9, 1.8, 0.9);
-      const full = [], empty = [];
+      ring.sil = solidPart(ring, [circ(40, 72), circ(38.4, 72)], 0, T[1]).el.sil;
+      flatPart(ring, circ(17, 48).map((q) => [q.u, q.v]), T[1], "nf lo");
+      const slot = rrect(-4.6, -2.5, 4.6, 2.5, 1.5), slotIn = rrect(-3.9, -1.8, 3.9, 1.8, 0.9);
+      const full = [];
       for (let k = 0; k < 16; k++) {
-        const a = (k * 22.5 - 11.25) * Math.PI / 180;
-        const r = at(turn(slot, a), 30 * Math.cos(a), 30 * Math.sin(a));
-        const ri = at(turn(slotIn, a), 30 * Math.cos(a), 30 * Math.sin(a));
-        (k >= 1 && k <= 6 ? full : empty).push({ r, ri, d: Math.cos(a) + Math.sin(a) });
+        const a = (k * 22.5 - 11.25) * Math.PI / 180, x = 30 * Math.cos(a), y = 30 * Math.sin(a);
+        const r = at(turn(slot, a), x, y);
+        if (k >= 1 && k <= 6) full.push({ r, ri: at(turn(slotIn, a), x, y), d: x + y });
+        else flatPart(ring, r.map((q) => [q.u, q.v]), T[1], "nf");
       }
-      for (const e of empty) flatPart(ring, ring.g, e.r.map((q) => [q.u, q.v]), T[1], "nf");
-      full.sort((a, b) => a.d - b.d);
-      for (const f of full) solidPart(ring, ring.g, [f.r, f.ri], T[1], T[1] + F[1]);
+      full.sort((a, b) => a.d - b.d).forEach((f) => solidPart(ring, [f.r, f.ri], T[1], T[1] + F[1]));
     }
 
     /* 2 · gateway: four lanes between low rails, closed by a gate at their near end */
     const gw = layer(2, [LEFT, RIGHT], 0);
     {
-      gw.sil = solidPart(gw, gw.g, rings(-PW, -PD, PW, PD, PR, 1.6), 0, T[2]).el.sil;
-      for (const y of [-24, -12, 0, 12, 24]) solidPart(gw, gw.g, rings(-50, y - 0.7, 38, y + 0.7, 0.7, 0.3), T[2], T[2] + 1.6);
-      solidPart(gw, gw.g, rings(42, -27, 47, 27, 1.6, 0.8), T[2], T[2] + F[2]);
+      gw.sil = solidPart(gw, rings(-PW, -PD, PW, PD, PR, 1.6), 0, T[2]).el.sil;
+      for (const y of [-24, -12, 0, 12, 24]) solidPart(gw, rings(-50, y - 0.7, 38, y + 0.7, 0.7, 0.3), T[2], T[2] + 1.6);
+      solidPart(gw, rings(42, -27, 47, 27, 1.6, 0.8), T[2], T[2] + F[2]);
     }
 
     /* 3 · engine: a heavy plate holding the book, bids and asks facing each other across the spread */
     const eng = layer(3, [LEFT, RIGHT], 2);
     const book = [];
     {
-      eng.sil = solidPart(eng, eng.g, rings(-PW, -PD, PW, PD, PR, 1.8), 0, T[3]).el.sil;
+      eng.sil = solidPart(eng, rings(-PW, -PD, PW, PD, PR, 1.8), 0, T[3]).el.sil;
       const rows = [-22, -11, 0, 11, 22];
       const bid = [42, 30, 36, 24, 15], ask = [34, 44, 26, 31, 19];
       rows.forEach((y, r) => {
-        const b = solidPart(eng, eng.g, rings(-5 - bid[r], y - 3.3, -5, y + 3.3, 1.6, 0.7), T[3], T[3] + F[3], "bid");
-        const a = solidPart(eng, eng.g, rings(5, y - 3.3, 5 + ask[r], y + 3.3, 1.6, 0.7), T[3], T[3] + F[3], "ask");
-        book.push({ el: b.el.sil, top: r === 4 }, { el: a.el.sil, top: r === 4 });
+        book.push(solidPart(eng, rings(-5 - bid[r], y - 3.3, -5, y + 3.3, 1.6, 0.7), T[3], T[3] + F[3], "bid").el.sil);
+        book.push(solidPart(eng, rings(5, y - 3.3, 5 + ask[r], y + 3.3, 1.6, 0.7), T[3], T[3] + F[3], "ask").el.sil);
       });
     }
 
-    /* 4 · feed: a thin plate; a fan of guides leaves its far corner, painted before the plate */
+    /* 4 · feed: a thin open frame, so the engine shows through; a fan of guides leaves its far corner, painted before the frame */
     const feed = layer(4, [LEFT, RIGHT], 3);
-    const FAN = [[-28, 26], [-14, 34], [0, 42], [14, 33], [28, 24]].map(([d, len]) => {
-      const a = (-45 + d) * Math.PI / 180;
-      return [RIGHT[0] + len * Math.cos(a), RIGHT[1] + len * Math.sin(a)];
-    });
-    let fanLines, fanDots;
-    {
-      fanLines = mk("path", { class: "nf dash" }, feed.g);
-      fanDots = FAN.map((_, k) => flatDot(feed.g, C, 1.1, k === 2 ? "dot m" : "dot off"));
-      feed.sil = solidPart(feed, feed.g, rings(-PW, -PD, PW, PD, PR, 1.4), 0, T[4]).el.sil;
-      solidPart(feed, feed.g, rings(40, -25, 49, -16, 2.2, 0.9), T[4], T[4] + F[4]);
-    }
+    const fanLines = mk("path", { class: "nf dash" }, feed.g);
+    const fanDots = FAN.map((_, k) => flatDot(feed.g, Cam(AZ0, K0, S), 1.1, k === 2 ? "dot m" : "dot off"));
+    const OUT = rrect(-PW, -PD, PW, PD, PR, 4), OUTC = rrect(-PW + 1.4, -PD + 1.4, PW - 1.4, PD - 1.4, PR - 1.4, 4);
+    const HOLE = rrect(-49, -21, 49, 21, 4, 4);
+    const frameEl = mk("path", { class: "sil", "fill-rule": "evenodd" }, feed.g);
+    const wallEl = mk("path", { class: "fo" }, feed.g), wallEdge = mk("path", { class: "nf lo" }, feed.g), creaseEl = mk("path", { class: "nf lo" }, feed.g);
+    feed.sil = frameEl;
+    part(feed, { k: "frame" });
+    solidPart(feed, rings(51, -30, 57, -24, 1.8, 0.7), T[4], T[4] + F[4]);
 
     /* the packet: a small rounded block, moved through the paint order as it rises */
     const pk = solid(root);
     pk.sil.classList.add("hi");
-    pk.g.setAttribute("display", "none");
-    const pkR = rings(-2.2, -2.2, 2.2, 2.2, 1.6, 0.7);
-
-    /* ---- pose ---- */
-    const bases = (g, lift) => {
-      const b = []; let z = 0;
-      for (let i = 0; i < 5; i++) { b.push(z + lift[i]); z += T[i] + F[i] + (i < 4 ? g[i] : 0); }
-      const H = z - F[4];
-      return b.map((v) => v - H / 2);
-    };
-    const gs = REST.map(() => spring(0, { eps: 0.02 }));
-    const lw = NAMES.map(() => tween(0));
-    const az = spring(AZ0 + 34, { eps: 0.02 }), el = spring(K0 + 0.06, { eps: 0.0005 });
-    const up = (i, a) => (a >= 0 && i > a ? LIFT + SPREAD * (i - a - 1) : 0);
+    const trail = mk("path", { class: "nf hi" });
+    pk.g.prepend(trail);
+    const pkR = rings(-3.2, -3.2, 3.2, 3.2, 2.2, 0.9);
 
     function drawLayer(L, z) {
       for (const p of L.parts) {
@@ -1001,35 +1017,54 @@ var HL = (() => {
         else if (p.k === "f") p.el.setAttribute("d", poly(p.pts.map(([x, y]) => P(x, y, z + p.z))));
         else if (p.k === "g") p.el.setAttribute("d", p.pairs.map(([a, b]) => seg(P(a[0], a[1], z + p.z), P(b[0], b[1], z + p.z))).join(""));
         else if (p.k === "x") p.el.setAttribute("d", poly(p.pts.map(([y, zz]) => P(p.x, y, z + zz))));
+        else if (p.k === "frame") drawFrame(z);
       }
+    }
+    function drawFrame(z) {
+      const z1 = z + T[4];
+      frameEl.setAttribute("d", poly(hull(ringAt(P, OUT, z1).concat(ringAt(P, OUT, z)))) + poly(ringAt(P, HOLE, z1)));
+      creaseEl.setAttribute("d", open(ringAt(P, run(OUTC, front), z1)));
+      // through the hole, its far wall faces the eye: a sliver between the hole's top and bottom edges
+      const far = run(HOLE, (q) => !front(q)), top = ringAt(P, far, z1), bot = ringAt(P, far, z);
+      wallEl.setAttribute("d", poly(top.concat(bot.reverse())));
+      wallEdge.setAttribute("d", open(ringAt(P, far, z)));
+      const zf = z + T[4] / 2, s = P(RIGHT[0], RIGHT[1], zf);
+      fanLines.setAttribute("d", FAN.map(([x, y]) => seg(s, P(x, y, zf))).join(""));
+      fanDots.forEach((d, k) => {
+        d.setAttribute("rx", String(r2(1.1 * S))); d.setAttribute("ry", String(r2(1.1 * S * C.k)));
+        place(d, P(FAN[k][0], FAN[k][1], zf));
+      });
     }
     function drawGuide(L, b) {
       const zt = b[L.i], zl = b[L.land] + T[L.land];
       L.guide.setAttribute("d", L.guidePts.map(([x, y]) => seg(P(x, y, zt), P(x, y, zl))).join(""));
     }
-    function drawFan(z) {
-      const zf = z + T[4] / 2, s = P(RIGHT[0], RIGHT[1], zf);
-      fanLines.setAttribute("d", FAN.map(([x, y]) => seg(s, P(x, y, zf))).join(""));
-      fanDots.forEach((d, k) => {
-        d.setAttribute("rx", String(1.1 * S)); d.setAttribute("ry", String(1.1 * S * C.k));
-        place(d, P(FAN[k][0], FAN[k][1], zf));
-      });
-    }
 
-    /* ---- the packet's run: up the right-hand guides from the card to the feed, then out along the middle of the fan ---- */
-    const RUN = 1500, WAIT = 1100;
-    const ease = bezier(0.55, 0, 0.25, 1);
+    /* ---- the packet's run: up the right-hand guides from the card, a beat at the engine, then out along the middle of the fan ---- */
+    const ease = bezier(0.45, 0, 0.25, 1);
+    const KEYS = [[0, 0], [760, 1], [1120, 1], [1900, 2]];   // ms → leg: 0 the card, 1 the engine, 2 the end of the fan
+    const CYCLE = 3000;
     let pkT0 = -1, pkNext = 0, slot = null;
     const flash = [0, 0, 0, 0, 0];
     let bookUntil = 0, dotUntil = 0;
-    function packetAt(b, u) {
-      const z0 = b[0] + T[0], z1 = b[4] + T[4] / 2, l1 = z1 - z0, l2 = 42, d = u * (l1 + l2);
-      if (d <= l1) return [RIGHT[0], RIGHT[1], z0 + d];
+    function packetAt(b, leg) {
+      const z0 = b[0] + T[0], zE = b[3] + T[3] / 2, z1 = b[4] + T[4] / 2;
+      if (leg <= 1) return [RIGHT[0], RIGHT[1], lerp(z0, zE, leg)];
+      const l1 = z1 - zE, l2 = Math.hypot(FAN[2][0] - RIGHT[0], FAN[2][1] - RIGHT[1]), d = (leg - 1) * (l1 + l2);
+      if (d <= l1) return [RIGHT[0], RIGHT[1], zE + d];
       const f = (d - l1) / l2;
       return [lerp(RIGHT[0], FAN[2][0], f), lerp(RIGHT[1], FAN[2][1], f), z1];
     }
+    function legAt(ms) {
+      for (let j = 1; j < KEYS.length; j++) if (ms <= KEYS[j][0]) {
+        const [t0, a] = KEYS[j - 1], [t1, c] = KEYS[j];
+        return a + (c - a) * ease((ms - t0) / (t1 - t0));
+      }
+      return 2;
+    }
+    const PARK = 0.82;                                      // the still frame: rising through the gap under the engine
     function moveSlot(b, z) {
-      // below a layer's base: just before that layer (after its guides); within or above the top layer: last
+      // below a layer's base: just before that layer (after its guides); above the top layer's base: last
       let want = "top";
       for (let j = 1; j < 5; j++) if (z < b[j]) { want = j; break; }
       if (want === slot) return;
@@ -1038,30 +1073,29 @@ var HL = (() => {
     }
 
     /* ---- the choice ---- */
-    let act = -1, over = null, hand = false, intro = !reducedMotion(), introAt = 0;
+    let act = -1, hand = false, intro = !still && !reducedMotion(), introAt = 0;
     function lights(now) {
-      layers.forEach((L, i) => L.sil.classList.toggle("hi", act >= 0 ? i === act : act < 0 && now < flash[i]));
+      layers.forEach((L, i) => L.sil.classList.toggle("hi", act >= 0 ? i === act : now < flash[i]));
       const on = act === 3 || (act < 0 && now < bookUntil);
-      for (const t of book) {
-        t.el.classList.toggle("on", on);
-        t.el.classList.toggle("hi", act < 0 && t.top && !on);
-      }
+      for (const t of book) t.classList.toggle("on", on);
       fanDots[2].setAttribute("class", now < dotUntil ? "dot" : "dot m");
     }
+    const gs = REST.map((g) => spring(intro ? 0 : g, { eps: 0.02 }));
+    const lw = NAMES.map(() => tween(0));
+    const az = spring(intro ? AZ0 + 30 : AZ0, { eps: 0.02 }), el = spring(intro ? K0 + 0.05 : K0, { eps: 0.0005 });
+
     function choose(a) {
       if (a === act) return;
       const now = performance.now(), from = a >= 0 ? a : Math.max(act, 0);
       act = a;
-      lw.forEach((t, i) => tset(t, up(i, a), now, Math.abs(i - from) * STEP));
+      const g = gs[0].t;
+      lw.forEach((t, i) => tset(t, up(i, a, g), now, Math.abs(i - from) * STEP));
       read.textContent = a >= 0 ? NAMES[a] : "rest";
       B.wake();
     }
-
-    /* the bands: where each layer's near edge falls on screen, in the target pose without lifts. They move only with the targets. */
+    /* The bands: where each layer's near edge falls on screen in the target pose, without lifts. They move only with the targets. */
     function pick(p) {
-      const Ct = Cam(az.t, el.t, S), q0 = proj(Ct)(0, 0, 0);
-      Ct.ox = CX - q0[0]; Ct.oy = CY - q0[1];
-      const Pt = proj(Ct), b = bases(gs.map((s) => s.t), [0, 0, 0, 0, 0]);
+      const Pt = proj(Cam(az.t, el.t, S)), b = bases(gs.map((s) => s.t), [0, 0, 0, 0, 0]);
       const nearPt = [null, [40 * SQ, 40 * SQ], NEAR, NEAR, NEAR];
       const edge = (j) => Pt(nearPt[j][0], nearPt[j][1], b[j])[1];
       if (act >= 0) {
@@ -1074,16 +1108,15 @@ var HL = (() => {
     }
 
     const drawn = { az: NaN, k: NaN, b: [] };
+    let parked = true;
     const B = register(stage, (dt, now) => {
       let m = false;
       if (intro) {
-        if (!introAt) introAt = now + 260;
+        if (!introAt) introAt = now + 280;
         let pending = false;
-        for (let j = 3; j >= 0; j--) {
-          if (now >= introAt + (3 - j) * 110) gs[j].t = REST[j]; else pending = true;
-        }
-        if (now >= introAt) az.t = AZ0, el.t = K0;
-        if (!pending && now > introAt + 1400) { intro = false; pkNext = now + 300; }
+        for (let j = 3; j >= 0; j--) { if (now >= introAt + (3 - j) * 120) gs[j].t = REST[j]; else pending = true; }
+        if (now >= introAt) { az.t = AZ0; el.t = K0; }
+        if (!pending && now > introAt + 1500) { intro = false; pkNext = now + 200; }
         m = true;
       }
       for (const s of gs) if (stepS(s, dt)) m = true;
@@ -1097,36 +1130,48 @@ var HL = (() => {
       if (camMoved) { aim(az.x, el.x); drawn.az = az.x; drawn.k = el.x; }
       const moved = layers.map((L, i) => camMoved || b[i] !== drawn.b[i]);
       layers.forEach((L, i) => { if (moved[i]) drawLayer(L, b[i]); });
-      layers.forEach((L, i) => { if (L.guide && (moved[i] || moved[L.land])) drawGuide(L, b); });
-      if (moved[4]) drawFan(b[4]);
+      layers.forEach((L) => { if (L.guide && (moved[L.i] || moved[L.land])) drawGuide(L, b); });
       drawn.b = b;
 
-      // the packet: only when nothing is chosen, nothing is moving the stack, and motion is allowed
-      const idle = act < 0 && !hand && !intro && !reducedMotion();
-      if (pkT0 < 0 && idle && now >= pkNext) { pkT0 = now; pk.g.removeAttribute("display"); }
+      // the packet runs when nothing is chosen and motion is allowed; otherwise, at rest, it waits mid-flight
+      const live = act < 0 && !hand && !intro && !still && !reducedMotion();
+      if (pkT0 < 0 && live && now >= pkNext) { pkT0 = now; parked = false; }
+      let q = null, qLeg = PARK;
       if (pkT0 >= 0) {
-        const u = clamp((now - pkT0) / RUN, 0, 1), q = packetAt(b, ease(u));
-        moveSlot(b, q[2]);
-        put(pk, prism(P, front, at(pkR[0], q[0], q[1]), at(pkR[1], q[0], q[1]), q[2] - 1.2, q[2] + 1.4));
+        const ms = now - pkT0, leg = legAt(ms);
+        q = packetAt(b, leg); qLeg = leg;
         for (let i = 0; i < 5; i++) {
-          const top = i === 4 ? 1e9 : b[i] + T[i] + F[i] + 1.5;
-          if (q[2] >= b[i] - 2.5 && q[2] <= top && u < 1) flash[i] = now + 160;
+          const top = i === 4 ? 1e9 : b[i] + T[i] + F[i] + 2;
+          if (q[2] >= b[i] - 3 && q[2] <= top && leg < 2) flash[i] = now + 170;
         }
-        if (q[2] >= b[3] - 1 && q[2] <= b[3] + T[3] + F[3] + 2) bookUntil = now + 380;
-        if (u >= 1) { pkT0 = -1; pkNext = now + WAIT; pk.g.setAttribute("display", "none"); dotUntil = now + 420; }
+        if (leg >= 0.97 && leg <= 1.2) bookUntil = now + 420;
+        if (ms >= KEYS[KEYS.length - 1][0]) { pkT0 = -1; pkNext = now + CYCLE - KEYS[KEYS.length - 1][0]; dotUntil = now + 420; q = null; }
         m = true;
+      } else if (act < 0 && !hand && (parked || !live)) {
+        parked = true;
+        q = packetAt(b, PARK);
       }
+      if (q) {
+        pk.g.removeAttribute("display");
+        moveSlot(b, q[2]);
+        put(pk, prism(P, front, at(pkR[0], q[0], q[1]), at(pkR[1], q[0], q[1]), q[2] - 1.8, q[2] + 1.8));
+        // a short bright trail behind it, along the path it came by
+        const pts = [];
+        for (let k = 0; k <= 6; k++) { const w = packetAt(b, Math.max(0, qLeg - k * 0.018)); pts.push(P(w[0], w[1], w[2] - (k ? 0 : 1.8))); }
+        trail.setAttribute("d", open(pts));
+      } else pk.g.setAttribute("display", "none");
       lights(now);
-      if (idle || now < Math.max(bookUntil, dotUntil, ...flash) + 300) m = true;
+      if (live || now < Math.max(bookUntil, dotUntil, ...flash) + 300) m = true;
       return m;
     });
     bag.add(B.unregister);
 
     bag.add(pointer(stage, {
-      move: (p, e) => {
-        hand = true; over = p; intro = false;
-        if (pkT0 >= 0) { pkT0 = -1; pk.g.setAttribute("display", "none"); }
-        const xn = clamp((p[0] - 50) / 300, 0, 1), yn = clamp((p[1] - 30) / 260, 0, 1);
+      move: (p0) => {
+        const p = toFrame(p0);
+        hand = true; intro = false;
+        if (pkT0 >= 0) pkT0 = -1;
+        const xn = clamp((p[0] - box.L) / (box.R - box.L), 0, 1), yn = clamp((p[1] - box.U) / (box.D - box.U), 0, 1);
         az.t = AZ0 + AZR * (2 * xn - 1);
         el.t = K0 + KR * (1 - 2 * yn);
         gs.forEach((s) => { s.t = lerp(GLO, GHI, xn); });
@@ -1134,11 +1179,11 @@ var HL = (() => {
         B.wake();
       },
       leave: () => {
-        hand = false; over = null;
+        hand = false;
         az.t = AZ0; el.t = K0;
         gs.forEach((s, j) => { s.t = REST[j]; });
         choose(-1);
-        pkNext = performance.now() + 700;
+        pkNext = performance.now() + 900;
         B.wake();
       },
     }));
@@ -1147,17 +1192,36 @@ var HL = (() => {
     return { destroy: bag.dispose };
   }
 
-  /* ---- the stage: the kernel's styles, the svg, the read-out ---- */
+  /* ---- the stage: the kernel's styles, an svg whose viewBox follows the stage's shape, the read-out ---- */
   const stage = document.getElementById("stage"), out = document.getElementById("readout");
-  if (!stage || !window.matchMedia) return;
+  if (!stage || !window.matchMedia || !window.IntersectionObserver) return;
   inject(document);
   const svg = stage.querySelector("svg");
   svg.replaceChildren();
+  /* The viewBox is the box of every pose the pointer can ask for, at every camera it can ask for, plus a margin,
+     widened to the stage's own shape; the pointer's 400 × 320 stage units are mapped back into it. */
+  const box = frameFit(), M = 10;
+  let vb = [0, 0, 400, 320];
+  function shape() {
+    const w = stage.clientWidth || 400, h = stage.clientHeight || 320, ar = w / h;
+    let vw = box.R - box.L + 2 * M, vh = box.D - box.U + 2 * M;
+    if (vw / vh > ar) vh = vw / ar; else vw = vh * ar;
+    vb = [(box.L + box.R) / 2 - vw / 2, (box.U + box.D) / 2 - vh / 2, vw, vh];
+    svg.setAttribute("viewBox", vb.map(r2).join(" "));
+  }
+  shape();
+  if (window.ResizeObserver) new ResizeObserver(shape).observe(stage);
+  const toFrame = (p) => [vb[0] + (p[0] / 400) * vb[2], vb[1] + (p[1] / 320) * vb[3]];
   let text = "rest";
   const read = { get textContent() { return text; }, set textContent(v) { text = String(v); if (out) out.textContent = text; } };
-  mount({ stage, svg, read });
+  const still = /[?&]still\b/.test(location.search);
+  mount({ stage, svg, read, still, toFrame, box });
   // with no hover at all, an unseen hand walks the figure: the engine, the card, the feed, then away
-  if (matchMedia("(hover: none)").matches) tour(stage, [[300, 150], [120, 250], [330, 70], null]);
+  if (matchMedia("(hover: none)").matches) {
+    const fromFrame = ([x, y]) => [((x - vb[0]) / vb[2]) * 400, ((y - vb[1]) / vb[3]) * 320];
+    const W = box.R - box.L, H = box.D - box.U;
+    tour(stage, [[0.78, 0.42], [0.3, 0.8], [0.8, 0.2], null].map((s) => s && fromFrame([box.L + s[0] * W, box.U + s[1] * H])));
+  }
 })();
 </script>
 </body>
