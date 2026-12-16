@@ -163,13 +163,13 @@ h1 {
     /* ---------- world: a slim rail of price levels, a stack of orders on each ---------- */
     const TW = 1.0, TD = 0.84, TH = 0.1, PITCH = 0.17, QMAX = 6;   // an order: a thin plate of dark glass
     const P = 1.55, PADW = 1.24, PADD = 1.08;                      // level pitch and the pad each stack stands on
-    const W = 3.0, SPREAD = 3.0, NX = 1.15, END = 1.2;
+    const W = 3.0, SPREAD = 3.7, NX = 1.5, END = 1.2;
     const RT = 1.05, RB = 0.89, PADY = RT - 0.02, LIFT = 0.24, TRAYY = 0.05;
     const ZL = W / 2 - 0.5, ZS = W / 2 - 1.06 - PADD / 2, ZR = (-W / 2 + ZS - PADD / 2 - 0.06) / 2, NZ = ZS - PADD / 2 - 0.02;
     const ky = (k) => PADY + k * PITCH;
-    const AZ = 38 * Math.PI / 180, EL = 30 * Math.PI / 180;
-    const VIEW = new T.Vector3(-Math.sin(AZ) * Math.cos(EL), -Math.sin(EL), -Math.cos(AZ) * Math.cos(EL));
-    const TOWARD = [Math.sin(AZ), Math.cos(AZ)];
+    // the 2:1 view (elevation 30°); the azimuth turns steeper on a phone so the rail runs down the screen
+    const EL = 30 * Math.PI / 180, VIEW = new T.Vector3(), TOWARD = [0, 1];
+    let AZ = -1;
     const TARGET = new T.Vector3(0, RT, ZS);
     const DIST = 64, FOGN = DIST - 1, FOGF = DIST + 21;
 
@@ -183,10 +183,16 @@ h1 {
     const scene = new T.Scene();
     scene.fog = new T.Fog(COL.bg, FOGN, FOGF);
     const cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 160);
-    cam.position.copy(TARGET).addScaledVector(VIEW, -DIST);
-    cam.up.set(0, 1, 0);
-    cam.lookAt(TARGET);
-    cam.updateMatrixWorld();
+    function aim(deg) {
+      AZ = deg;
+      const a = deg * Math.PI / 180;
+      VIEW.set(-Math.sin(a) * Math.cos(EL), -Math.sin(EL), -Math.cos(a) * Math.cos(EL));
+      TOWARD[0] = Math.sin(a); TOWARD[1] = Math.cos(a);
+      cam.position.copy(TARGET).addScaledVector(VIEW, -DIST);
+      cam.up.set(0, 1, 0);
+      cam.lookAt(TARGET);
+      cam.updateMatrixWorld();
+    }
     const machine = new T.Group();
     scene.add(machine);
     const lineMats = new Set();
@@ -288,7 +294,7 @@ h1 {
             sh.fragmentShader = sh.fragmentShader
               .replace('void main() {', 'uniform vec4 uRip; varying float vRx;\nvoid main() {')
               .replace('gl_FragColor = vec4( diffuseColor.rgb, alpha );',
-                'float rd = abs(abs(vRx) - uRip.y); gl_FragColor = vec4(mix(diffuseColor.rgb, vec3(0.93, 0.93, 0.91), clamp(uRip.z * exp(-rd * rd / uRip.w), 0.0, 1.0)), alpha);');
+                'float rd = abs(abs(vRx) - uRip.y); gl_FragColor = vec4(mix(diffuseColor.rgb, vec3(0.95, 0.95, 0.93), clamp(uRip.z * exp(-rd * rd / 0.07), 0.0, 1.0)), alpha);');
           };
           m.customProgramCacheKey = () => 'ripple';
         }
@@ -323,10 +329,10 @@ h1 {
     const FOGC = `col = mix(col, uBg, smoothstep(${FOGN.toFixed(1)}, ${FOGF.toFixed(1)}, vD));`;
     // dark glass: near black body, a fresnel rim on the rounded edges, a soft reflection across the top
     const glassFS = `
-      uniform vec3 uBase; uniform vec3 uRim; uniform vec3 uHi; uniform float uA; uniform float uGlow; uniform vec3 uBg;
+      uniform vec3 uBase; uniform vec3 uRim; uniform vec3 uHi; uniform float uA; uniform float uGlow; uniform vec3 uBg; uniform float uMirror;
       varying vec3 vN; varying vec3 vWN; varying vec3 vW; varying vec3 vL; varying float vD;
       void main() {
-        vec3 n = normalize(vWN);
+        vec3 n = normalize(vWN) * vec3(1.0, 1.0 - 2.0 * uMirror, 1.0);
         float up = clamp(n.y, 0.0, 1.0);
         float bevel = smoothstep(0.04, 0.26, 1.0 - max(abs(n.y), length(n.xz)));
         float f = 1.0 - clamp(abs(normalize(vN).z), 0.0, 1.0);
@@ -336,15 +342,16 @@ h1 {
         col += uRim * up * (0.035 + 0.17 * pow(back, 2.2) * (0.55 + 0.45 * across));
         col += uRim * bevel * (0.75 + 0.9 * f);
         col += uRim * (1.0 - up) * (1.0 - bevel) * 0.32;
-        col += uHi * uGlow * (0.22 + 0.9 * bevel + 0.25 * up);
+        col += uHi * uGlow * (0.1 + 1.1 * bevel + 0.12 * up + 0.2 * (1.0 - up));
+        col *= 1.0 - 0.2 * uMirror;
         ${FOGC}
         gl_FragColor = vec4(col, uA);
       }`;
     const solidFS = `
-      uniform vec3 uBase; uniform vec3 uTop; uniform vec3 uBg; uniform vec4 uRip;
+      uniform vec3 uBase; uniform vec3 uTop; uniform vec3 uBg; uniform vec4 uRip; uniform float uMirror;
       varying vec3 vN; varying vec3 vWN; varying vec3 vW; varying vec3 vL; varying float vD;
       void main() {
-        vec3 n = normalize(vWN);
+        vec3 n = normalize(vWN) * vec3(1.0, 1.0 - 2.0 * uMirror, 1.0);
         float up = clamp(n.y, 0.0, 1.0);
         float key = clamp(dot(n, normalize(vec3(-0.45, 0.75, 0.5))), 0.0, 1.0);
         float bevel = smoothstep(0.04, 0.26, 1.0 - max(abs(n.y), length(n.xz)));
@@ -353,21 +360,22 @@ h1 {
         float sheen = smoothstep(0.0, 1.0, 1.0 - abs(vW.z - ${(ZS - 0.6).toFixed(2)}) / 2.2) * up;
         col += vec3(0.012) * sheen;
         float d = abs(abs(vW.x) - uRip.y);
-        col += vec3(0.85) * uRip.z * 0.22 * exp(-d * d / uRip.w) * (0.35 + 0.65 * up);
+        col += vec3(0.85) * uRip.z * (0.16 * exp(-d * d / uRip.w) + 0.1 * exp(-d * d / 0.05)) * (0.35 + 0.65 * up);
+        col *= 1.0 - 0.5 * uMirror;
         ${FOGC}
         gl_FragColor = vec4(col, 1.0);
       }`;
-    const BG = { value: COL.bg };
+    const BG = { value: COL.bg }, MIRROR = { value: 0 };
     const solidMat = (base, top) => new T.ShaderMaterial({
       vertexShader: VS, fragmentShader: solidFS,
-      uniforms: { uBase: { value: base }, uTop: { value: top }, uBg: BG, uRip: RIP },
+      uniforms: { uBase: { value: base }, uTop: { value: top }, uBg: BG, uRip: RIP, uMirror: MIRROR },
       polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
     });
     const glassMat = (side) => new T.ShaderMaterial({
       vertexShader: VS, fragmentShader: glassFS, transparent: true,
       uniforms: {
         uBase: { value: COL.side[side].glass }, uRim: { value: COL.side[side].rim }, uHi: { value: COL.side[side].hi },
-        uA: { value: 1 }, uGlow: { value: 0 }, uBg: BG,
+        uA: { value: 1 }, uGlow: { value: 0 }, uBg: BG, uMirror: MIRROR,
       },
       polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
     });
@@ -397,7 +405,7 @@ h1 {
         void main() {
           vec2 q = abs(vec2(vW.x, vW.z)) - uHalf + 0.6;
           float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.6;
-          float a = mix(0.5, 1.0, smoothstep(-0.5, 5.5, d));
+          float a = mix(0.5, 1.0, smoothstep(-0.5, 5.0, d));
           vec3 col = uBg * (1.0 - 0.35 * smoothstep(1.4, -0.6, d));
           float r = length(vec2(vW.x, vW.z - uRing.x));
           col += vec3(0.8) * uRing.z * exp(-pow(r - uRing.y, 2.0) * 2.2);
@@ -413,17 +421,23 @@ h1 {
     const tb = 0.03;
     const tileShape = rr(new T.Shape(), -TW / 2 + tb, -TD / 2 + tb, TW / 2 - tb, TD / 2 - tb, 0.12);
     const tileGeo = extrude(tileShape, 0, TH, tb, 3);
-    const tileSil = lineGeo(silhouette(tileGeo)), tileCr = lineGeo(crease(rr(new T.Shape(), -TW / 2 + tb + 0.03, -TD / 2 + tb + 0.03, TW / 2 - tb - 0.03, TD / 2 - tb - 0.03, 0.1), TH + 0.002));
+    let tileSil = null, tileCr = null;
 
     /* ---------- build the machine for N levels a side ---------- */
     let built = null;
     const tiles = [];
-    function build(n) {
+    const noMirror = [];
+    function build(n, az) {
       if (built) {
         machine.remove(built.group);
         built.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
       }
       tiles.slice().forEach(removeTile);
+      if (tileSil) { tileSil.dispose(); tileCr.dispose(); }
+      aim(az);
+      tileSil = lineGeo(silhouette(tileGeo));
+      tileCr = lineGeo(crease(rr(new T.Shape(), -TW / 2 + tb + 0.03, -TD / 2 + tb + 0.03, TW / 2 - tb - 0.03, TD / 2 - tb - 0.03, 0.1), TH + 0.002));
+      noMirror.length = 0;
       N = n; L = 2 * (SPREAD / 2 + N * P + END);
       const g = new T.Group();
 
@@ -438,7 +452,9 @@ h1 {
         railShape.holes.push(rr(new T.Path(), cx - ox, ZS - oz, cx + ox, ZS + oz, 0.18 + rb));
         rims.push(...crease(rr(new T.Shape(), cx - ox, ZS - oz, cx + ox, ZS + oz, 0.18 + rb), RT + 0.002, true));
       }
-      g.add(new T.Mesh(extrude(railShape, RB, RT, rb, 3), MAT.rail));
+      const railMesh = new T.Mesh(extrude(railShape, RB, RT, rb, 3), MAT.rail);
+      g.add(railMesh);
+      noMirror.push(railMesh);
       const rsil = extrude(railSilShape, RB, RT, rb, 3);
       g.add(lines(lineGeo(silhouette(rsil)), LM.rail));
       rsil.dispose();
@@ -456,13 +472,13 @@ h1 {
       }
 
       // the trades tray, on the floor under the notch
-      const tx = NX + 0.35, tz0 = NZ - 0.2, tz1 = W / 2 + 0.85, tw2 = 0.14;
+      const tx = NX + 0.15, tz0 = NZ - 0.15, tz1 = W / 2 + 0.45, tw2 = 0.12;
       const trayShape = rr(new T.Shape(), -tx + 0.03, tz0 + 0.03, tx - 0.03, tz1 - 0.03, 0.42);
       const traySil = rr(new T.Shape(), -tx + 0.03, tz0 + 0.03, tx - 0.03, tz1 - 0.03, 0.42);
       trayShape.holes.push(rr(new T.Path(), -tx + tw2 - 0.03, tz0 + tw2 - 0.03, tx - tw2 + 0.03, tz1 - tw2 + 0.03, 0.3));
       g.add(new T.Mesh(extrude(trayShape, 0, 0.17, 0.03, 2), MAT.tray));
       const tsg = extrude(traySil, 0, 0.17, 0.03, 2);
-      const trayLine = lines(lineGeo(silhouette(tsg)), LM.sil);
+      const trayLine = lines(lineGeo(silhouette(tsg)), LM.pad);
       g.add(trayLine);
       tsg.dispose();
       g.add(lines(lineGeo(crease(rr(new T.Shape(), -tx + tw2 - 0.03, tz0 + tw2 - 0.03, tx - tw2 + 0.03, tz1 - tw2 + 0.03, 0.3), 0.172, true)), LM.crease));
@@ -476,7 +492,9 @@ h1 {
       for (const side of [-1, 1]) for (let i = 0; i < N; i++) {
         const pg = new T.Group();
         const sl = lines(padSil, LM.pad);
-        pg.add(new T.Mesh(padGeo, MAT.pad), sl);
+        const pm = new T.Mesh(padGeo, MAT.pad);
+        pg.add(pm, sl);
+        noMirror.push(pm);
         pg.position.set(lx(side, i), RB + 0.02, ZS);
         g.add(pg);
         levels[side].push({ side, i, x: lx(side, i), queue: [], group: pg, sil: sl, lift: tw(0), bob: 0, g: side < 0 ? N - 1 - i : N + i });
@@ -607,9 +625,9 @@ h1 {
       move(front, tOut + OUT, T2, { x: xR, y: RT + 0.005, z: ZS }, { trap: DR });
       for (const [t, s] of [[a, side], [front, opp]]) {
         const xm = s * (TW / 2 + 0.006);
-        move(t, tm, 0.12, { x: xm, y: RT + 0.005, z: ZS }, { glow: [0, 1] });
-        move(t, tm + 0.4, 0.5, { x: xm, y: TRAYY, z: ZS }, { ease: FALL });
-        move(t, tm + 0.9, 1.7, { x: xm, y: TRAYY, z: ZS }, { glow: [1, 0], fade: [1, 0], done: () => removeTile(t) });
+        move(t, tm, 0.16, { x: xm, y: RT + 0.1, z: ZS }, { glow: [0, 1] });
+        move(t, tm + 0.42, 0.52, { x: xm, y: TRAYY, z: ZS }, { ease: FALL });
+        move(t, tm + 0.94, 1.7, { x: xm, y: TRAYY, z: ZS }, { glow: [1, 0], fade: [1, 0], done: () => removeTile(t) });
       }
       at(tm + 0.1, (time) => { sim.rip = time; stage.dataset.phase = 'meet'; });
       at(tm + 0.95, () => { sim.laneBusy = false; stage.dataset.phase = ''; });
@@ -694,6 +712,7 @@ h1 {
         t.shown = t.glow;
         const c = COL.side[t.side];
         t.sm.color.copy(c.edge).lerp(c.hi, t.glow);
+        t.sm.linewidth = LW.tile + 0.9 * t.glow;
         t.cm.color.copy(c.edge).lerp(COL.bg, 0.5 * (1 - t.glow));
         t.mat.uniforms.uGlow.value = t.glow;
       }
@@ -704,13 +723,15 @@ h1 {
     function pose(now) {
       // the ripple: each level dips a little as it passes, outward from the spread
       const rt = now - sim.rip;
+      const RS = 6.5, RD = 2.0, rs = rt >= 0 && rt < RD ? Math.pow(1 - rt / RD, 1.5) : 0;
       for (const side of [-1, 1]) for (const lv of built.levels[side]) {
-        const u = (rt - 0.04 - lv.i * 0.055) / 0.4;
-        lv.bob = u > 0 && u < 1 ? -0.035 * Math.sin(Math.PI * u) * (1 - lv.i / (N + 2)) : 0;
+        const u = (rt - Math.abs(lv.x) / RS + 0.12) / 0.5;
+        lv.bob = u > 0 && u < 1 ? -0.075 * Math.sin(Math.PI * u) * rs : 0;
         lv.group.position.y = RB + 0.02 + liftOf(lv);
       }
-      const rp = rt / 1.5;
-      RIP.value.set(0, rt * 9.5, rp >= 0 && rp < 1 ? (1 - rp) * (1 - rp) : 0, 0.55);
+      // the fill: a short swell of light, then it lets go
+      if (bloom) bloom.strength = BLOOM + (rt >= 0 && rt < 0.9 ? 0.5 * Math.sin(Math.PI * Math.min(1, rt / 0.9)) ** 2 : 0);
+      RIP.value.set(0, rt * RS, rs, 0.4);
       const fr = rt / 1.9;
       floorMat.uniforms.uRing.value.y = rt * 4.2;
       floorMat.uniforms.uRing.value.z = fr >= 0 && fr < 1 ? 0.03 * (1 - fr) * (1 - fr) : 0;
@@ -719,6 +740,8 @@ h1 {
 
     /* ---------- framing: the machine keeps clear of the words ---------- */
     let vw = 0, vh = 0;
+    const BLOOM = 0.55;
+    let bloom = null;
     const composer = makeComposer();
     const vtmp = new T.Vector3();
     function textBox() {
@@ -734,8 +757,8 @@ h1 {
     function frame() {
       vw = innerWidth; vh = innerHeight;
       const phone = vw < 720;
-      const n = phone ? 3 : 6;
-      if (n !== N) build(n);
+      const n = phone ? 3 : 6, az = phone ? 56 : 38;
+      if (n !== N || az !== AZ) build(n, az);
       const dpr = Math.min(devicePixelRatio || 1, 2);
       renderer.setPixelRatio(dpr);
       renderer.setSize(vw, vh, false);
@@ -748,15 +771,17 @@ h1 {
       const box = textBox(), m = phone ? 20 : 36;
       let s, ax, ay;
       if (phone) {
-        const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+        const core = [], X = SPREAD / 2 + N * P;
+        for (const x of [-X, X]) for (const z of [-W / 2, W / 2]) core.push(view(x, RT, z));
+        const xs = core.map((p) => p[0]), ys = pts.map((p) => p[1]);
         const wv = Math.max(...xs) - Math.min(...xs), hv = Math.max(...ys) - Math.min(...ys);
         const readTop = readEl.parentNode.getBoundingClientRect().top;
         const band0 = box.b + m, band1 = readTop - 12;
-        s = Math.min(vw * 1.12 / wv, (band1 - band0) / hv, 44);
+        s = Math.min(vw * 0.98 / wv, (band1 - band0) / hv, 52);
         ax = vw / 2 - (Math.max(...xs) + Math.min(...xs)) / 2 * s;
         ay = (band0 + band1) / 2 - (Math.max(...ys) + Math.min(...ys)) / 2 * s;
       } else {
-        s = Math.min(60, Math.max(30, Math.min(vw / 25, vh / 15.5)));
+        s = Math.min(62, Math.max(30, Math.min(vw / 22, vh / 14)));
         ax = vw * 0.6; ay = vh * 0.64;
         const dir = view(1, RT, ZS), dl = Math.hypot(dir[0] - view(0, RT, ZS)[0], dir[1] - view(0, RT, ZS)[1]);
         const ux = (dir[0] - view(0, RT, ZS)[0]) / dl, uy = (dir[1] - view(0, RT, ZS)[1]) / dl;
@@ -775,10 +800,12 @@ h1 {
     function drawTo(target) {
       renderer.setRenderTarget(target);
       renderer.clear(true, true, true);
-      machine.scale.y = -1; floor.visible = false;
+      machine.scale.y = -1; floor.visible = false; MIRROR.value = 1;
+      for (const o of noMirror) o.visible = false;
       renderer.render(scene, cam);
       renderer.clearDepth();
-      machine.scale.y = 1; floor.visible = true;
+      machine.scale.y = 1; floor.visible = true; MIRROR.value = 0;
+      for (const o of noMirror) o.visible = true;
       renderer.render(scene, cam);
     }
     function makeComposer() {
@@ -791,7 +818,8 @@ h1 {
         pass.needsSwap = false;
         pass.render = (r, write, read) => drawTo(pass.renderToScreen ? null : read);
         c.addPass(pass);
-        c.addPass(new T.UnrealBloomPass(new T.Vector2(256, 256), 0.55, 0.42, 0.46));
+        bloom = new T.UnrealBloomPass(new T.Vector2(256, 256), BLOOM, 0.42, 0.46);
+        c.addPass(bloom);
         return c;
       } catch (e) { console.warn(e); return null; }
     }
@@ -821,7 +849,7 @@ h1 {
         tset(lv.lift, !a ? 0 : d === 0 ? 1 : d === 1 ? 0.14 : 0, realNow, a ? d * 0.045 : 0);
         lv.sil.material = lv === a ? LM.padHi : LM.pad;
       }
-      built.trayLine.material = part === 'spread' ? LM.hi : LM.sil;
+      built.trayLine.material = part === 'spread' ? LM.padHi : LM.pad;
       readEl.textContent = !part || part === 'rest' ? 'rest' : part === 'spread' ? 'spread'
         : (part.side < 0 ? 'bid' : 'ask') + ' level ' + (part.i + 1);
       wake();
@@ -863,7 +891,7 @@ h1 {
     }
     function wake() { if (!raf && !document.hidden) { last = performance.now() / 1000; raf = requestAnimationFrame(tick); } }
     document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
-    addEventListener('resize', () => { const n = N; frame(); if (n !== N) settle(); wake(); });
+    addEventListener('resize', () => { const n = N, a = AZ; frame(); if (n !== N || a !== AZ) settle(); wake(); });
     if (RM.addEventListener) RM.addEventListener('change', () => { still = RM.matches; settle(); wake(); });
 
     // the first frame, and the still one under reduced motion: an incoming order on its way to the spread
