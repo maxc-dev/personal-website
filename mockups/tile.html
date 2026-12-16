@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Max Carter | Rust Trading Systems Engineer</title>
+<meta name="description" content="Max Carter - Rust Trading Systems Engineer. BSc Computer Science, First Class Honours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#09090b;--ink:#f2f1ed;--mute:#8e9098;--line:#1f2024;--tile:#121316;--half:#1b1c20;--tl:#2a2b31;--tmute:#8d8f96;--up:#22c55e;--dn:#ef4444;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+.wrap{width:100%;max-width:1240px;margin:0 auto;padding-inline:clamp(16px,4vw,40px)}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:22px;font:500 13px/1 var(--mono)}
+.mark{text-decoration:none}
+.clocks{display:flex;gap:18px;color:var(--mute)}
+.clocks b{color:var(--ink);font-weight:500}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,540px);align-items:center;gap:clamp(28px,6vw,96px);padding-block:clamp(12px,4vh,40px)}
+h1{margin:0;font-size:clamp(3.4rem,8.6vw,7.8rem);line-height:.88;font-weight:600;letter-spacing:-.055em}
+.role{margin:24px 0 0;font-size:clamp(20px,2.3vw,27px);font-weight:500;letter-spacing:-.015em}
+.deg{margin:6px 0 0;color:var(--mute)}
+.hint{margin:30px 0 0;font:13px/1.6 var(--mono);color:var(--mute)}
+.hint b{font-weight:500}
+.hint .s{color:#f87171}.hint .b{color:#4ade80}
+
+/* the tile */
+.tile{position:relative;background:var(--tile);color:#f4f4f5;border:1px solid #23242a;border-radius:22px;padding:14px;box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 40px 80px -30px rgba(0,0,0,.8)}
+.tile::before{content:"";position:absolute;inset:-25% 0;z-index:-1;background:radial-gradient(closest-side,rgba(34,197,94,.08),transparent 70%),radial-gradient(closest-side at 30% 60%,rgba(239,68,68,.06),transparent 70%);pointer-events:none}
+.th{display:flex;align-items:center;gap:10px;padding:4px 6px 14px;font:500 13px/1 var(--mono)}
+.th b{font:600 17px/1 "Inter Tight",sans-serif;letter-spacing:-.01em}
+.th .vd{color:var(--tmute);white-space:nowrap}
+.live{white-space:nowrap}
+.live{margin-left:auto;display:inline-flex;align-items:center;gap:7px;color:var(--tmute)}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--up);box-shadow:0 0 0 3px rgba(34,197,94,.18);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.sides{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.side{position:relative;display:flex;flex-direction:column;gap:10px;padding:14px 16px 14px;border-radius:14px;background:var(--half);text-decoration:none;container-type:inline-size;transition:background .16s,transform .16s;outline:none;overflow:hidden}
+.side:hover,.side:focus-visible{transform:translateY(-1px)}
+.side.s:hover,.side.s:focus-visible{background:#b91c1c}
+.side.b:hover,.side.b:focus-visible{background:#15803d}
+.side:focus-visible{box-shadow:0 0 0 2px #fff}
+.lab{display:flex;justify-content:space-between;align-items:center;font:500 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.s .lab{color:#f87171}.b .lab{color:#4ade80}
+.side:hover .lab,.side:focus-visible .lab{color:#fff}
+.ar{font-size:11px;opacity:0;transition:opacity .5s}
+.ar.on{opacity:1;transition:none}
+.ar.u{color:var(--up)}.ar.d{color:var(--dn)}
+.side:hover .ar{color:#fff}
+.px{display:flex;align-items:flex-start;font-weight:500;font-feature-settings:"tnum";line-height:1;white-space:nowrap;letter-spacing:-.02em}
+.b .px{justify-content:flex-end}
+.bf{font-size:13cqi;margin-top:.55em;color:#d4d4d8}
+.pp{font-size:38cqi;letter-spacing:-.04em;transition:color .5s}
+.pt{font-size:15cqi;margin-top:.05em;color:#d4d4d8}
+.px.u .pp{color:#4ade80;transition:none}.px.d .pp{color:#f87171;transition:none}
+.side:hover .px .pp{color:#fff}
+.go{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:500;color:#e4e4e7}
+.b .go{flex-direction:row-reverse}
+.go small{font:12px/1 var(--mono);color:var(--tmute)}
+.side:hover .go small,.side:focus-visible .go small{color:rgba(255,255,255,.8)}
+.side.hit::after{content:"";position:absolute;inset:0;background:#fff;animation:hit .5s ease-out forwards;pointer-events:none}
+@keyframes hit{from{opacity:.55}to{opacity:0}}
+/* odometer */
+.od{display:inline-block;height:1em;overflow:hidden;vertical-align:top}
+.st{display:block;transition:transform .42s cubic-bezier(.2,.8,.2,1)}
+.st i{display:block;height:1em;font-style:normal;text-align:center}
+.spr{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;min-width:44px;padding:6px 8px;border-radius:999px;background:var(--tile);border:1px solid var(--tl);font:500 12px/1 var(--mono);color:#e4e4e7;text-align:center;pointer-events:none}
+.tf{display:grid;grid-template-columns:1fr auto;align-items:end;gap:14px;padding:14px 6px 4px}
+.spark{position:relative;height:56px}
+.spark canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hl{display:grid;gap:5px;font:12px/1 var(--mono);color:var(--tmute);text-align:right}
+.hl b{color:#e4e4e7;font-weight:500}
+.qty{display:flex;align-items:center;gap:6px;padding:12px 6px 4px;border-top:1px solid var(--tl);margin-top:12px;font:12px/1 var(--mono);color:var(--tmute)}
+.qty span{margin-right:auto}
+.qty button{min-height:32px;min-width:44px;padding:0 10px;border-radius:8px;border:1px solid var(--tl);background:transparent;color:#d4d4d8;font:500 12px/1 var(--mono);cursor:pointer}
+.qty button[aria-pressed=true]{background:#f4f4f5;color:#111214;border-color:#f4f4f5}
+.qty button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.blot{list-style:none;margin:10px 0 0;padding:0 6px 4px;font:12px/1.5 var(--mono);color:#d4d4d8;min-height:3em}
+.blot li{display:flex;gap:10px;padding:3px 0;border-top:1px dashed var(--tl);animation:in .35s ease-out}
+.blot li:first-child{border-top:0}
+.blot time{color:var(--tmute)}
+.blot .x{margin-left:auto;color:var(--tmute)}
+.blot .empty{color:var(--tmute);animation:none}
+@keyframes in{from{opacity:0;transform:translateY(-4px)}}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;padding-block:16px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media (max-width:860px){
+  main{grid-template-columns:minmax(0,1fr);align-items:start;gap:28px}
+  .tile{max-width:540px;width:100%}
+  .clocks span:not(:first-child){display:none}
+  .hint{display:none}
+}
+@media (max-width:420px){
+  .tile{border-radius:18px;padding:10px}
+  .side{padding:12px;gap:8px}
+  .go{font-size:13px}
+  .go small{display:none}
+  .blot .x{display:none}
+  .lv{display:none}
+}
+.rm .st,.rm .side,.rm .pp,.rm .ar{transition:none}
+.rm .live i,.rm .blot li{animation:none}
+.rm .side.hit::after{display:none}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <a class="mark" href="/">maxc.dev</a>
+  <div class="clocks" aria-hidden="true">
+    <span>LDN <b id="c0">--:--</b></span><span>NYC <b id="c1">--:--</b></span><span>TYO <b id="c2">--:--</b></span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section>
+    <h1>Max<br>Carter</h1>
+    <p class="role">Rust Trading Systems Engineer</p>
+    <p class="deg">BSc Computer Science, First Class Honours</p>
+    <p class="hint">Two-way price, always streaming.<br><b class="s">Sell</b> for LinkedIn, <b class="b">buy</b> for GitHub.</p>
+  </section>
+
+  <section class="tile" aria-label="EUR/USD spot price tile with simulated prices">
+    <div class="th"><b>EUR/USD</b><span class="vd" id="vd">SPT</span><span class="live"><i></i><span class="lv">Streaming · </span>simulated</span></div>
+    <div class="sides">
+      <a class="side s" id="sell" href="https://www.linkedin.com/in/mxcr/" target="_blank" rel="noopener noreferrer" aria-label="Sell: open Max Carter on LinkedIn">
+        <span class="lab">Sell EUR <span class="ar" id="arS"></span></span>
+        <span class="px" id="pxS" aria-hidden="true"><span class="bf"></span><span class="pp"></span><span class="pt"></span></span>
+        <span class="go">LinkedIn ↗<small>hit bid</small></span>
+      </a>
+      <span class="spr" id="spr" aria-hidden="true">0.4</span>
+      <a class="side b" id="buy" href="https://github.com/maxc-dev/" target="_blank" rel="noopener noreferrer" aria-label="Buy: open Max Carter on GitHub">
+        <span class="lab"><span class="ar" id="arB"></span> Buy EUR</span>
+        <span class="px" id="pxB" aria-hidden="true"><span class="bf"></span><span class="pp"></span><span class="pt"></span></span>
+        <span class="go">GitHub ↗<small>lift offer</small></span>
+      </a>
+    </div>
+    <div class="tf">
+      <div class="spark"><canvas id="sp" aria-hidden="true"></canvas></div>
+      <div class="hl"><span>H <b id="hi">-</b></span><span>L <b id="lo">-</b></span></div>
+    </div>
+    <div class="qty" role="group" aria-label="Notional">
+      <span>Notional EUR</span>
+      <button type="button" aria-pressed="true" data-q="1M">1M</button><button type="button" aria-pressed="false" data-q="5M">5M</button><button type="button" aria-pressed="false" data-q="10M">10M</button>
+    </div>
+    <ol class="blot" id="blot" aria-label="Your trades" aria-live="polite"><li class="empty">No trades yet. Pick a side.</li></ol>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>&copy; <span id="yr">2026</span> Max Carter</span>
+  <span>Prices are simulated, not a quote.</span>
+</footer>
+
+<script>
+{
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) document.documentElement.classList.add('rm');
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  // header clocks
+  const zones = ['Europe/London', 'America/New_York', 'Asia/Tokyo'].map(tz => new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit' }));
+  const clk = () => zones.forEach((f, i) => document.getElementById('c' + i).textContent = f.format(new Date()));
+  clk(); setInterval(clk, 10000);
+
+  // spot value date: two business days out
+  const vd = new Date(); for (let n = 0; n < 2;) { vd.setDate(vd.getDate() + 1); const d = vd.getDay(); if (d && d < 6) n++; }
+  document.getElementById('vd').textContent = 'SPT ' + vd.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }).toUpperCase();
+
+  // odometer digits: one column of 0-9 per digit, rolled with translateY
+  function odo(el, len) {
+    const cols = [];
+    for (let i = 0; i < len; i++) {
+      const o = document.createElement('span'); o.className = 'od';
+      const s = document.createElement('span'); s.className = 'st';
+      s.innerHTML = '<i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i>';
+      o.append(s); cols.push(s);
+      el.append(o);
+    }
+    return str => { for (let i = 0; i < len; i++) cols[i].style.transform = `translateY(${-str[i]}em)`; };
+  }
+  function priceView(root) {
+    const bf = root.querySelector('.bf'), dot = '.';
+    // big figure "1.08" = digit, dot, digit, digit
+    const a = odo(bf, 1); bf.append(dot); const b = odo(bf, 2);
+    const pp = odo(root.querySelector('.pp'), 2), pt = odo(root.querySelector('.pt'), 1);
+    return s => { a(s[0]); b(s.slice(2, 4)); pp(s.slice(4, 6)); pt(s.slice(6, 7)); };
+  }
+  const pxS = document.getElementById('pxS'), pxB = document.getElementById('pxB');
+  const setS = priceView(pxS), setB = priceView(pxB);
+  const arS = document.getElementById('arS'), arB = document.getElementById('arB');
+  const sprEl = document.getElementById('spr'), hiEl = document.getElementById('hi'), loEl = document.getElementById('lo');
+
+  // market model, in integer pipettes (1e-5)
+  const ANCHOR = 108412;
+  let mid = ANCHOR + (Math.random() - .5) * 40, sp = 4, bid = 0, ask = 0;
+  const hist = [], HN = 140;
+  function step(big) {
+    mid += (Math.random() - .5) * 3.6 + (big ? (Math.random() - .5) * 26 : 0);
+    mid += (ANCHOR - mid) * .004;
+    sp = Math.max(2, Math.min(8, sp + Math.round((Math.random() - .5) * 2.2)));
+    if (big) sp = Math.min(9, sp + 2);
+    bid = Math.round(mid - sp / 2); ask = bid + sp;
+    hist.push(mid); if (hist.length > HN) hist.shift();
+  }
+  for (let i = 0; i < HN; i++) step(Math.random() < .03);
+
+  const f5 = v => (v / 1e5).toFixed(5);
+  const timers = new Map();
+  function flash(px, ar, dir) {
+    if (!dir) return;
+    px.classList.remove('u', 'd'); px.classList.add(dir > 0 ? 'u' : 'd');
+    ar.textContent = dir > 0 ? '▲' : '▼'; ar.className = 'ar on ' + (dir > 0 ? 'u' : 'd');
+    clearTimeout(timers.get(px));
+    timers.set(px, setTimeout(() => { px.classList.remove('u', 'd'); ar.classList.remove('on'); }, 650));
+  }
+
+  // sparkline
+  const cv = document.getElementById('sp'), ctx = cv.getContext('2d');
+  let W = 0, H = 0, dpr = 1;
+  new ResizeObserver(() => {
+    dpr = Math.min(2, devicePixelRatio || 1);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    spark();
+  }).observe(cv);
+  function spark() {
+    if (!W) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    let lo = Infinity, hi = -Infinity;
+    for (const v of hist) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    const pad = Math.max(2, (hi - lo) * .12);
+    const y = v => 4 + (H - 8) * (1 - (v - lo + pad) / (hi - lo + 2 * pad));
+    const x = i => (W - 6) * i / (HN - 1);
+    const last = hist[hist.length - 1], up = last >= hist[0];
+    const col = up ? '34,197,94' : '239,68,68';
+    ctx.beginPath();
+    hist.forEach((v, i) => i ? ctx.lineTo(x(i), y(v)) : ctx.moveTo(x(i), y(v)));
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, `rgba(${col},.22)`); g.addColorStop(1, `rgba(${col},0)`);
+    ctx.lineTo(x(hist.length - 1), H); ctx.lineTo(0, H); ctx.closePath();
+    ctx.fillStyle = g; ctx.fill();
+    ctx.beginPath();
+    hist.forEach((v, i) => i ? ctx.lineTo(x(i), y(v)) : ctx.moveTo(x(i), y(v)));
+    ctx.strokeStyle = `rgb(${col})`; ctx.lineWidth = 1.5; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x(hist.length - 1), y(last), 2.8, 0, 7); ctx.fillStyle = '#fff'; ctx.fill();
+    hiEl.textContent = f5(Math.round(hi)); loEl.textContent = f5(Math.round(lo));
+  }
+
+  let pb = bid, pa = ask;
+  function render() {
+    setS(f5(bid)); setB(f5(ask));
+    sprEl.textContent = (sp / 10).toFixed(1);
+    flash(pxS, arS, Math.sign(bid - pb)); flash(pxB, arB, Math.sign(ask - pa));
+    pb = bid; pa = ask;
+    spark();
+  }
+  render();
+
+  let burst = 0;
+  function tick() {
+    if (!document.hidden) {
+      const big = !burst && Math.random() < .025;
+      if (big) burst = 6 + (Math.random() * 6 | 0);
+      step(big); render();
+    }
+    let wait = reduce ? 2600 : 220 + Math.random() * 760;
+    if (burst > 0 && !reduce) { burst--; wait = 70 + Math.random() * 90; }
+    setTimeout(tick, wait);
+  }
+  setTimeout(tick, 600);
+
+  // notional chips
+  let qty = '1M';
+  document.querySelectorAll('.qty button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.qty button').forEach(o => o.setAttribute('aria-pressed', o === b));
+    qty = b.dataset.q;
+  }));
+
+  // fills go to the little blotter, then the link opens as normal
+  const blot = document.getElementById('blot');
+  function fill(side, el) {
+    const buy = side === 'b';
+    const li = document.createElement('li');
+    const t = new Date().toLocaleTimeString('en-GB');
+    li.innerHTML = `<time>${t}</time><span>${buy ? 'Bought' : 'Sold'} ${qty} @ ${f5(buy ? ask : bid)}</span><span class="x">${buy ? 'GitHub' : 'LinkedIn'}</span>`;
+    blot.querySelector('.empty')?.remove();
+    blot.prepend(li);
+    while (blot.children.length > 3) blot.lastElementChild.remove();
+    el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
+  }
+  document.getElementById('sell').addEventListener('click', e => fill('s', e.currentTarget));
+  document.getElementById('buy').addEventListener('click', e => fill('b', e.currentTarget));
+}
+</script>
+</body>
+</html>

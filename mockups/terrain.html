@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Max Carter | Rust Systems Engineer</title>
-<meta name="description" content="Max Carter - Rust Systems Engineer working on FX Trading Systems. BSc Computer Science, First Class Honours.">
+<title>Max Carter | Rust Trading Systems Engineer</title>
+<meta name="description" content="Max Carter - Rust Trading Systems Engineer. BSc Computer Science, First Class Honours.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-:root{--bg:#ffffff;--ink:#0d0d0f;--mute:#6b6e76;--line:#e7e7ea;--bid:#2346ff;--ask:#ff5a1f;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;--pad:clamp(16px,4vw,40px)}
+:root{--bg:#09090b;--ink:#f2f1ed;--mute:#8e9098;--line:#1f2024;--bid:#5b78ff;--ask:#ff6a2b;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;--pad:clamp(16px,4vw,40px)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
@@ -18,21 +18,14 @@ header,footer{display:flex;justify-content:space-between;align-items:center;flex
 .mark{font:500 14px/1 var(--mono);text-decoration:none}
 header nav{display:flex;gap:4px}
 header nav a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;text-decoration:none;font-weight:500;font-size:15px;transition:background .15s}
-header nav a:hover,header nav a:focus-visible{background:#f0f0f3;outline:none}
+header nav a:hover,header nav a:focus-visible{background:rgba(255,255,255,.08);outline:none}
 header nav a:focus-visible{box-shadow:0 0 0 2px var(--bid)}
 svg.ar{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
 main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"id viz" "xp viz";align-items:start}
-.id{grid-area:id;padding:clamp(16px,4vh,56px) 0 0 var(--pad)}
-h1{margin:0;font-size:clamp(3.2rem,7.6vw,7.2rem);line-height:.88;font-weight:600;letter-spacing:-.055em}
-.role{margin:20px 0 0;font-size:clamp(18px,1.8vw,22px);font-weight:500;letter-spacing:-.01em}
-.xp{grid-area:xp;align-self:end;padding:24px 0 clamp(16px,3vh,32px) var(--pad)}
-.xp h2{margin:0 0 10px;font:500 13px/1 var(--mono);color:var(--mute)}
-.xp ol{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
-.xp li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:2px 16px;padding:10px 0;border-bottom:1px solid var(--line)}
-.xp .when{font:12px/1.9 var(--mono);color:var(--mute)}
-.xp b{display:block;font-weight:600;font-size:16px;line-height:1.35}
-.xp span.at{color:var(--mute);font-size:15px}
-.xp li.edu b{font-weight:500;font-size:15px}
+.id{grid-area:id;padding:clamp(24px,8vh,96px) 0 0 var(--pad)}
+h1{margin:0;font-size:clamp(3.2rem,8.6vw,8.2rem);line-height:.88;font-weight:600;letter-spacing:-.055em}
+.role{margin:22px 0 0;font-size:clamp(20px,2.2vw,28px);font-weight:500;letter-spacing:-.015em}
+.xp{grid-area:xp;align-self:end;margin:0;padding:24px 0 clamp(20px,4vh,40px) var(--pad);font-size:15px;color:var(--mute)}
 .viz{grid-area:viz;position:relative;height:calc(100vh - 150px);height:calc(100dvh - 150px);min-height:420px}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .cap{position:absolute;right:var(--pad);bottom:12px;margin:0;font:12px/1.4 var(--mono);color:var(--mute);text-align:right}
@@ -58,18 +51,10 @@ footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
 <main>
   <section class="id">
     <h1>Max<br>Carter</h1>
-    <p class="role">Building FX trading systems in Rust.</p>
+    <p class="role">Rust Trading Systems Engineer</p>
   </section>
 
-  <section class="xp" aria-labelledby="xp-h">
-    <h2 id="xp-h">Experience</h2>
-    <ol>
-      <li><span class="when">Now</span><div><b>Rust Systems Engineer</b><span class="at">Arkon · FX Trading Systems</span></div></li>
-      <li><span class="when">Previously</span><div><b>Equity Derivatives Trading Systems</b><span class="at">Citibank</span></div></li>
-      <li><span class="when">Placement</span><div><b>Technology Intern, Risk Management</b><span class="at">Nomura</span></div></li>
-      <li class="edu"><span class="when">Degree</span><div><b>BSc Computer Science, First Class Honours</b><span class="at">University of Surrey</span></div></li>
-    </ol>
-  </section>
+  <p class="xp">BSc Computer Science, First Class Honours</p>
 
   <div class="viz">
     <canvas id="c" aria-label="3D order book: bid and ask depth over the last few seconds, simulated" role="img"></canvas>
@@ -91,20 +76,20 @@ footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
   try { renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true}); } catch (e) { cv.parentNode.hidden = true; }
 
   if (renderer) {
-    renderer.setClearColor(0xffffff, 1);
+    renderer.setClearColor(0x09090b, 1);
     const scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0xffffff, 1, 2);
+    scene.fog = new THREE.Fog(0x09090b, 1, 2);
     const cam = new THREE.PerspectiveCamera(30, 1, .1, 200);
     const target = new THREE.Vector3(0, HMAX * .3, -(M * SZ) / 2 + .2);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xc9d0e6, .85));
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x20232e, 1.0));
     const sun = new THREE.DirectionalLight(0xffffff, .55); sun.position.set(-4, 10, 6); scene.add(sun);
 
     const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({color: 0xffffff}), C * M);
     scene.add(mesh);
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(C * SX + 1.2, M * SZ + 1), new THREE.MeshBasicMaterial({color: 0xf3f4f7}));
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(C * SX + 1.2, M * SZ + 1), new THREE.MeshBasicMaterial({color: 0x101114}));
     floor.rotation.x = -Math.PI / 2; floor.position.set(0, -.005, -(M * SZ) / 2 + .3); scene.add(floor);
 
-    const BID = new THREE.Color(0x2346ff), ASK = new THREE.Color(0xff5a1f);
+    const BID = new THREE.Color(0x5b78ff), ASK = new THREE.Color(0xff6a2b);
     const dummy = new THREE.Object3D();
 
     // per-level resting size, evolving; one row = cumulative depth either side of the mid

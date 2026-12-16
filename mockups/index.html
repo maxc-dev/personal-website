@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>maxc.dev mockups</title>
-<meta name="claude:search" content="A viewer for six animated homepage mockups for a personal site, each a static page with a fintech theme. Tabs switch between a 3D order-book terrain, 3D candlesticks, a rotating FX volatility surface, order-book ridgelines, a light depth chart page and a candlestick chart page, with desktop and phone previews. Like a design review or portfolio comparison page.">
+<meta name="claude:search" content="A viewer for nine dark, animated homepage mockups for a personal site, each a static page with a fintech theme. Tabs switch between a name spelled out in live candlesticks, an FX price tile, a tradable price ladder, a liquidity heatmap, order-book ridgelines, a depth chart, a candlestick chart, a 3D order-book terrain and 3D candlesticks, with desktop and phone previews. Like a design review or portfolio comparison page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
@@ -47,12 +47,15 @@ iframe{display:block;width:100%;height:100%;min-height:520px;border:1px solid va
 <script>
 {
   const mocks = [
-    {id: 'terrain', name: 'Terrain', tag: '3D', note: 'Depth, in 3D. The EUR/USD order book over the last few seconds as a field of bars: bids blue, asks orange, the spread wandering through the middle. Move the pointer to tilt it.'},
-    {id: 'runway', name: 'Runway', tag: '3D', note: 'Candles, in 3D. Lit candlesticks for the made-up MAXC ticker recede into the dark, with a live price tag on the newest one. Move the pointer to shift the camera.'},
-    {id: 'surface', name: 'Surface', tag: '3D', note: 'A slowly rotating EUR/USD implied-vol surface (delta by tenor) on cobalt, drawn like a blueprint. ATM term structure in amber, live ATM, risk reversal and butterfly readout in the footer.'},
-    {id: 'ridgeline', name: 'Ridgeline', tag: '2.5D', note: 'Order-book snapshots stacked as receding ridgelines, newest at the front. Plain canvas, no 3D library, so it is the lightest of the new ones.'},
-    {id: 'depth', name: 'Depth', tag: 'v2', note: 'Round-one favourite, updated: capitalised titles, experience up front, degree moved down. Live 2D depth chart, hover to inspect a level.'},
-    {id: 'candles', name: 'Candles', tag: 'v2', note: 'Round-one favourite, updated the same way. On phones the chart now sits in the top half so the newest candles are not hidden behind the text.'}
+    {id: 'wall', name: 'Wall', tag: 'new', note: 'Your name made of candles. Every row is a simulated FX pair ticking one candle a second; the candles inside MAX CARTER light up in full red and green, the rest stay dim. Hover a row to read it.'},
+    {id: 'tile', name: 'Tile', tag: 'new', note: 'The homepage is an FX price tile. Live two-way EUR/USD with rolling digits: sell for LinkedIn, buy for GitHub, and your trade lands in a little blotter.'},
+    {id: 'ladder', name: 'Ladder', tag: 'new', note: 'A toy price ladder you can trade on. Click left of the prices to buy, right to sell, or press B or S. Fills, resting orders, position and P&L are all simulated.'},
+    {id: 'heatmap', name: 'Heatmap', tag: 'new', note: 'Full-screen liquidity heatmap: resting size over time with the price line and trade bubbles running through it, plus a live bid/ask profile on the right.'},
+    {id: 'ridgeline', name: 'Ridgeline', tag: 'v2', note: 'More spice: glowing book walls, the price threading through the ridges, shocks that thin the book. Move the pointer up and down to change the angle; hover a ridge to read it.'},
+    {id: 'depth', name: 'Depth', tag: 'dark', note: 'The favourite, now dark with green bids and red asks. Hover to inspect a level.'},
+    {id: 'candles', name: 'Candles', tag: 'v3', note: 'The other favourite, now in traditional green and red.'},
+    {id: 'terrain', name: 'Terrain', tag: '3D', note: 'The order book over the last few seconds as a field of 3D bars, now on dark. Move the pointer to tilt it.'},
+    {id: 'runway', name: 'Runway', tag: '3D', note: '3D candlesticks receding into the dark, now green and red, with a live price tag on the newest one.'}
   ];
   const tabs = document.getElementById('tabs'), frame = document.getElementById('frame');
   const about = document.getElementById('about'), open = document.getElementById('open'), stage = document.getElementById('stage');

@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Max Carter | Rust Systems Engineer</title>
-<meta name="description" content="Max Carter - Rust Systems Engineer working on FX Trading Systems. BSc Computer Science, First Class Honours.">
+<title>Max Carter | Rust Trading Systems Engineer</title>
+<meta name="description" content="Max Carter - Rust Trading Systems Engineer. BSc Computer Science, First Class Honours.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-:root{--bg:#0a0a0b;--ink:#f1f0ec;--mute:#8d9098;--up:#ecebe6;--dn:#ff4d2e;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+:root{--bg:#0a0a0b;--ink:#f1f0ec;--mute:#8d9098;--up:#22c55e;--dn:#ef4444;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{position:relative;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.55 "Space Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
@@ -24,13 +24,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 @media (max-width:640px){.scrim{background:linear-gradient(to top,rgba(10,10,11,.98) 45%,rgba(10,10,11,.75) 62%,rgba(10,10,11,0) 80%)}}
 main{position:fixed;left:0;bottom:0;padding:0 clamp(16px,3vw,28px) clamp(20px,5vh,48px);max-width:760px;pointer-events:none}
 h1{margin:0;font-size:clamp(3rem,9vw,7rem);line-height:.92;font-weight:600;letter-spacing:-.045em}
-.lede{margin:14px 0 0;font-size:clamp(17px,1.9vw,20px);color:#d6d5d0}
-dl{margin:22px 0 0;display:grid;gap:8px}
-dl div{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:12px;align-items:baseline}
-dt{font:12px/1.4 var(--mono);color:var(--mute)}
-dd{margin:0;font-size:15px;color:#c9c8c3}
-dd b{color:var(--ink);font-weight:500}
-@media (max-width:640px){dl div{grid-template-columns:6.5em minmax(0,1fr)}}
+.lede{margin:16px 0 0;font-size:clamp(19px,2.2vw,24px);font-weight:500;color:var(--ink);letter-spacing:-.01em}
+.deg{margin:6px 0 0;font-size:15px;color:var(--mute)}
+
 nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px;pointer-events:auto}
 nav a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid #2b2c30;border-radius:6px;background:rgba(18,18,20,.8);text-decoration:none;font-weight:500;transition:border-color .15s,color .15s}
 nav a:hover,nav a:focus-visible{border-color:var(--ink);outline:none}
@@ -47,13 +43,8 @@ small{display:block;margin-top:22px;font:12px var(--mono);color:var(--mute)}
 <div class="scrim"></div>
 <main>
   <h1>Max Carter</h1>
-  <p class="lede">Building FX trading systems in Rust.</p>
-  <dl>
-    <div><dt>Now</dt><dd><b>Rust Systems Engineer</b> · Arkon, FX Trading Systems</dd></div>
-    <div><dt>Previously</dt><dd><b>Equity Derivatives Trading Systems</b> · Citibank</dd></div>
-    <div><dt>Placement</dt><dd><b>Technology Intern, Risk Management</b> · Nomura</dd></div>
-    <div><dt>Degree</dt><dd>BSc Computer Science, First Class Honours · University of Surrey</dd></div>
-  </dl>
+  <p class="lede">Rust Trading Systems Engineer</p>
+  <p class="deg">BSc Computer Science, First Class Honours</p>
   <nav aria-label="Profiles">
     <a href="https://github.com/maxc-dev/" target="_blank" rel="noopener noreferrer">GitHub <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a>
     <a href="https://www.linkedin.com/in/mxcr/" target="_blank" rel="noopener noreferrer">LinkedIn <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a>
@@ -66,7 +57,7 @@ small{display:block;margin-top:22px;font:12px var(--mono);color:var(--mute)}
   document.getElementById('yr').textContent = new Date().getFullYear();
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cv = document.getElementById('c'), ctx = cv.getContext('2d'), ohlcEl = document.getElementById('ohlc');
-  const UP = '#ecebe6', DN = '#ff4d2e', GRID = '#17181b', AX = 72, BX = 26, PERIOD = 1000;
+  const UP = '#22c55e', DN = '#ef4444', GRID = '#17181b', AX = 72, BX = 26, PERIOD = 1000;
 
   // random walk with a little volatility clustering
   let price = 100, vol = .06;

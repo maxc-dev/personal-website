@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Max Carter | Rust Trading Systems Engineer</title>
+<meta name="description" content="Max Carter - Rust Trading Systems Engineer. BSc Computer Science, First Class Honours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#09090b;--ink:#f2f1ed;--mute:#8e9098;--card:#111215;--line:#222328;--up:#22c55e;--upb:#4ade80;--dn:#ef4444;--dnb:#f87171;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;--pad:clamp(16px,4vw,44px)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+header,footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:14px var(--pad)}
+.mark{font:500 14px/1 var(--mono);text-decoration:none}
+header nav{display:flex;gap:4px}
+header nav a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;text-decoration:none;font-weight:500;font-size:15px;transition:background .15s}
+header nav a:hover,header nav a:focus-visible{background:rgba(255,255,255,.08);outline:none}
+header nav a:focus-visible,.mark:focus-visible{box-shadow:0 0 0 2px var(--ink);outline:none}
+svg.ar{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px clamp(24px,5vw,72px);align-items:center;width:100%;max-width:1320px;margin:0 auto;padding:0 var(--pad)}
+h1{margin:0;font-size:clamp(3.4rem,9.4vw,9rem);line-height:.86;font-weight:600;letter-spacing:-.055em}
+.role{margin:22px 0 0;font-size:clamp(19px,2vw,24px);font-weight:500;letter-spacing:-.01em}
+.edu{margin:6px 0 0;font-size:15px;color:var(--mute)}
+.stage{position:relative;display:grid;justify-items:center;gap:12px;padding:12px 0 20px;cursor:crosshair;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.card{position:relative;width:min(460px,100%);background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 40px 80px -40px rgba(0,0,0,.9)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line);font:13px/1.3 var(--mono)}
+.top b{font-weight:600}
+.top span{color:var(--mute)}
+#last{font-weight:500;color:var(--ink)}
+#last.u{color:var(--up)}#last.d{color:var(--dn)}
+#lad{display:block;width:100%;height:528px}
+.foot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);gap:8px;align-items:center;padding:10px;border-top:1px solid var(--line)}
+.foot button{min-height:46px;border:0;border-radius:9px;color:#fff;font:600 14px/1.15 "Inter Tight",system-ui,sans-serif;cursor:pointer;transition:transform .08s,filter .15s}
+.foot button small{display:block;font:500 11px/1.2 var(--mono);opacity:.9}
+.foot button:active{transform:scale(.97)}
+.foot button:hover{filter:brightness(1.07)}
+.foot button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#sell{background:#b91c1c}#buy{background:#15803d}
+#pos{text-align:center;font:12px/1.35 var(--mono);color:var(--mute)}
+#pos b{display:block;font-weight:500;color:var(--ink)}
+#pos .u{color:var(--up)}#pos .d{color:var(--dn)}
+.toasts{position:absolute;left:0;right:0;top:52px;display:grid;justify-items:center;gap:6px;pointer-events:none;z-index:2}
+.toast{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:var(--ink);color:#111214;font:500 12px/1.2 var(--mono);box-shadow:0 10px 24px -12px rgba(0,0,0,.6);animation:toast 2.4s ease forwards}
+.toast i{width:8px;height:8px;border-radius:50%;background:#9ca3af}
+.toast.buy i{background:var(--upb)}.toast.sell i{background:var(--dnb)}
+@keyframes toast{0%{opacity:0;transform:translateY(-6px)}8%,78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4px)}}
+.hint{margin:0;font-size:14px;color:var(--mute);text-align:center}
+.hint kbd{display:inline-block;min-width:20px;padding:0 5px;border:1px solid #33343a;border-bottom-width:2px;border-radius:4px;font:500 11px/16px var(--mono);color:var(--ink);background:#18191d}
+.tag{position:fixed;left:0;top:0;padding:4px 8px;border-radius:6px;font:500 12px/1.2 var(--mono);color:#fff;pointer-events:none;z-index:6;white-space:nowrap;transform:translate(14px,14px)}
+.tag.buy{background:#15803d}.tag.sell{background:#b91c1c}
+footer{font-size:13px;color:var(--mute)}
+@media (max-width:900px){
+  main{grid-template-columns:minmax(0,1fr);padding-top:8px}
+  .stage{padding-top:4px}
+}
+@media (prefers-reduced-motion:reduce){.toast{animation-duration:3s}.foot button{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<header>
+  <a class="mark" href="/">maxc.dev</a>
+  <nav aria-label="Profiles">
+    <a href="https://github.com/maxc-dev/" target="_blank" rel="noopener noreferrer">GitHub <svg class="ar" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a>
+    <a href="https://www.linkedin.com/in/mxcr/" target="_blank" rel="noopener noreferrer">LinkedIn <svg class="ar" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a>
+  </nav>
+</header>
+
+<main>
+  <section class="id">
+    <h1>Max<br>Carter</h1>
+    <p class="role">Rust Trading Systems Engineer</p>
+    <p class="edu">BSc Computer Science, First Class Honours</p>
+  </section>
+
+  <section class="stage" id="stage" aria-label="A toy EUR/USD price ladder you can trade on. Prices are simulated.">
+    <div class="card">
+      <div class="top"><b>EUR/USD</b><span>Last <span id="last">1.08422</span></span></div>
+      <canvas id="lad" role="img" aria-label="Price ladder: bids in green on the left, offers in red on the right, prices down the middle"></canvas>
+      <div class="foot">
+        <button type="button" id="sell">Sell 1M<small id="sellPx">1.08421</small></button>
+        <div id="pos" aria-live="polite"><b>Flat</b>P&amp;L $0</div>
+        <button type="button" id="buy">Buy 1M<small id="buyPx">1.08423</small></button>
+      </div>
+      <div class="toasts" id="toasts" aria-live="polite"></div>
+    </div>
+    <p class="hint" id="hint">Click left to buy, right to sell, or press <kbd>B</kbd> / <kbd>S</kbd>. Nothing here is real.</p>
+  </section>
+</main>
+
+<footer><span>&copy; <span id="yr">2026</span> Max Carter</span><span>Prices and orders are simulated</span></footer>
+<div class="tag" id="tag" hidden></div>
+
+<script>
+{
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  if (coarse) document.getElementById('hint').textContent = 'Tap left of the prices to buy, right to sell. Nothing here is real.';
+
+  const $ = id => document.getElementById(id);
+  const fx = $('fx'), fctx = fx.getContext('2d'), lad = $('lad'), lctx = lad.getContext('2d'), stage = $('stage');
+  const lastEl = $('last'), posEl = $('pos'), toasts = $('toasts'), tag = $('tag'), buyPx = $('buyPx'), sellPx = $('sellPx');
+  const ROWS = 22, TICK = 1e-5;
+  const UP = '#22c55e', UPB = '#4ade80', DN = '#ef4444', DNB = '#f87171', INK = '#f2f1ed', MONO = '"IBM Plex Mono", monospace';
+  const fmt = t => (t * TICK).toFixed(5);
+  const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+
+  // ---------- the book: tick -> {o: others' size, m: your size}, sizes in millions
+  const bids = new Map(), asks = new Map();
+  for (let i = 0; i < 36; i++) {
+    bids.set(108421 - i, {o: ri(1, 4) + Math.floor(i / 5), m: 0});
+    asks.set(108423 + i, {o: ri(1, 4) + Math.floor(i / 5), m: 0});
+  }
+  const tot = l => (l ? l.o + l.m : 0);
+  function best(side) {
+    let b = null;
+    for (const [t, l] of side) if (tot(l) > 0 && (b === null || (side === bids ? t > b : t < b))) b = t;
+    return b;
+  }
+  const BB = () => best(bids), BA = () => best(asks);
+  let last = 108422, lastUp = true, lastAt = -1e9, center = 108422;
+  let pos = 0, cash = 0;
+  const flashes = new Map(); // tick -> {t, col}
+
+  function tidy() {
+    for (const [side, dir] of [[bids, -1], [asks, 1]]) {
+      let ref = best(side);
+      if (ref === null) { // a side got swept clean: someone steps back in one tick away
+        const other = best(side === bids ? asks : bids);
+        ref = (other === null ? 108422 : other) + dir;
+        side.set(ref, {o: ri(1, 4), m: 0});
+      }
+      for (const [t, l] of side) if (tot(l) <= 0 || Math.abs(t - ref) > 60) side.delete(t);
+      // keep some depth behind the touch
+      let far = ref;
+      for (const t of side.keys()) far = dir < 0 ? Math.min(far, t) : Math.max(far, t);
+      while (side.size < 30) { far += dir; side.set(far, {o: ri(2, 7), m: 0}); }
+    }
+  }
+
+  // ---------- money
+  function fill(isBuy, t, q) {
+    pos += isBuy ? q : -q;
+    cash += (isBuy ? -q : q) * t * TICK;
+  }
+  function showPos() {
+    const pnl = (cash + pos * last * TICK) * 1e6;
+    const p = Math.round(pnl), sign = p > 0 ? '+' : p < 0 ? '−' : '';
+    const cls = p > 0 ? 'u' : p < 0 ? 'd' : '';
+    posEl.innerHTML = `<b>${pos === 0 ? 'Flat' : (pos > 0 ? 'Long ' : 'Short ') + Math.abs(pos) + 'M'}</b>P&amp;L <span class="${cls}">${sign}$${Math.abs(p)}</span>`;
+  }
+  function toast(text, kind) {
+    const el = document.createElement('div');
+    el.className = 'toast ' + kind;
+    el.innerHTML = '<i></i>';
+    el.appendChild(document.createTextNode(text));
+    toasts.prepend(el);
+    while (toasts.children.length > 3) toasts.lastChild.remove();
+    setTimeout(() => el.remove(), reduce ? 3000 : 2400);
+  }
+
+  // ---------- trades
+  function trade(t, buyAggressor, q) {
+    lastUp = t >= last; last = t; lastAt = performance.now();
+    flashes.set(t, {t: lastAt, col: buyAggressor ? UPB : DNB});
+    burst(t, buyAggressor ? UPB : DNB, 8 + q * 2, false);
+  }
+  // take q from the far side, up to limit price; returns filled amount
+  function take(isBuy, q, limit, mine) {
+    const side = isBuy ? asks : bids;
+    let done = 0;
+    while (q > 0) {
+      const t = isBuy ? BA() : BB();
+      if (t === null || (isBuy ? t > limit : t < limit)) break;
+      const l = side.get(t), n = Math.min(q, tot(l));
+      const fromO = Math.min(l.o, n), fromM = n - fromO;
+      l.o -= fromO; l.m -= fromM;
+      if (fromM > 0) { // flow just filled one of your resting orders
+        fill(!isBuy, t, fromM);
+        toast(`Your ${isBuy ? 'offer' : 'bid'} filled: ${isBuy ? 'sold' : 'bought'} ${fromM}M @ ${fmt(t)}`, isBuy ? 'sell' : 'buy');
+        burst(t, isBuy ? DNB : UPB, 26, true);
+      }
+      if (mine) fill(isBuy, t, n);
+      trade(t, isBuy, n);
+      q -= n; done += n;
+    }
+    tidy(); showPos();
+    return done;
+  }
+
+  // ---------- geometry
+  let RH = 22, LW = 0, LH = 0, ldpr = 1, PW = 96, rect = lad.getBoundingClientRect();
+  const topF = () => center + (ROWS - 1) / 2;
+  const rowY = t => (topF() - t) * RH + RH / 2; // local, row centre
+  const tickAt = y => Math.round(topF() - (y - RH / 2) / RH);
+  function sizeLadder() {
+    const narrow = innerWidth < 900;
+    RH = narrow ? 21 : Math.max(18, Math.min(25, Math.floor((innerHeight - 330) / ROWS)));
+    lad.style.height = RH * ROWS + 'px';
+    ldpr = Math.min(devicePixelRatio || 1, 2);
+    LW = lad.clientWidth; LH = RH * ROWS;
+    lad.width = LW * ldpr; lad.height = LH * ldpr;
+    PW = LW < 380 ? 86 : 100;
+  }
+  function sizeFx() {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    fx.width = innerWidth * d; fx.height = innerHeight * d;
+    fctx.setTransform(d, 0, 0, d, 0, 0);
+  }
+  const ro = new ResizeObserver(() => { sizeLadder(); sizeFx(); });
+  ro.observe(lad);
+  addEventListener('resize', sizeFx);
+
+  // client-space point for a tick: where a bar meets the price column, or the price cell itself
+  function anchor(t, where) {
+    const y = rect.top + Math.max(6, Math.min(LH - 6, rowY(t)));
+    const cx = rect.left + LW / 2;
+    if (where === 'bid') return [cx - PW / 2 - 18, y];
+    if (where === 'ask') return [cx + PW / 2 + 18, y];
+    return [cx, y];
+  }
+
+  // ---------- particles
+  const flyers = [], sparks = [];
+  function launch(o) {
+    if (reduce) { o.land(); return; }
+    const [tx, ty] = anchor(o.aim ?? o.t, o.where);
+    const [sx, sy] = o.from;
+    const mx = (sx + tx) / 2, my = (sy + ty) / 2, len = Math.hypot(tx - sx, ty - sy) || 1;
+    const bend = (Math.random() - .5) * Math.min(220, len * .5);
+    o.c = [mx - (ty - sy) / len * bend, my + (tx - sx) / len * bend];
+    o.t0 = performance.now(); o.trail = [];
+    flyers.push(o);
+  }
+  function burst(t, col, n, big) {
+    if (reduce) return;
+    const [x, y] = anchor(t, 'price'), now = performance.now();
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, v = (big ? 1.6 : 1) * (.6 + Math.random() * 1.6);
+      sparks.push({x, y, vx: Math.cos(a) * v * 1.7, vy: Math.sin(a) * v, t0: now, life: 420 + Math.random() * (big ? 600 : 300), col, r: big ? 2.6 : 1.8});
+    }
+    if (big) sparks.push({ring: 1, x, y, t0: now, life: 650, col});
+  }
+  const edge = isLeft => [isLeft ? -12 : innerWidth + 12, innerHeight * (.15 + Math.random() * .7)];
+
+  // ---------- background flow
+  function flow() {
+    const bb = BB(), ba = BA(), r = Math.random();
+    if (r < .55) {
+      const isBid = Math.random() < .5;
+      let d = Math.floor(Math.random() ** 2.2 * 12);
+      if (ba - bb > 1 && Math.random() < .55) d = -1; // someone improves the touch
+      const t = isBid ? bb - d : ba + d, q = ri(1, 3);
+      if (isBid ? t >= ba : t <= bb) return;
+      launch({t, where: isBid ? 'bid' : 'ask', from: edge(isBid), dur: 1000 + Math.random() * 600, col: isBid ? UPB : DNB, r: 2.4,
+        land() { const side = isBid ? bids : asks; const l = side.get(t) || {o: 0, m: 0}; l.o += q; side.set(t, l); }});
+    } else if (r < .8) {
+      const isBid = Math.random() < .5, side = isBid ? bids : asks, ref = isBid ? bb : ba;
+      const keys = [...side.keys()].filter(k => side.get(k).o > 0 && Math.abs(k - ref) < 16);
+      if (!keys.length) return;
+      const k = keys[Math.floor(Math.random() * keys.length)], l = side.get(k);
+      l.o = Math.max(0, l.o - ri(1, 2)); tidy();
+    } else {
+      const isBuy = Math.random() < .5, q = ri(1, 4);
+      launch({t: isBuy ? ba : bb, where: 'price', from: edge(isBuy), dur: 900 + Math.random() * 400, col: isBuy ? UPB : DNB, r: 3.2,
+        land() { take(isBuy, q, isBuy ? Infinity : -Infinity, false); }});
+    }
+  }
+  (function loop() { flow(); setTimeout(loop, (reduce ? 900 : 260) + Math.random() * 420); })();
+
+  // ---------- your orders
+  function order(isBuy, t, from) {
+    const ba0 = BA(), bb0 = BB(), crossing = isBuy ? t >= ba0 : t <= bb0;
+    launch({t, aim: crossing ? (isBuy ? ba0 : bb0) : t, where: 'price', from, dur: 380, col: isBuy ? UP : DN, r: 5, mine: true,
+      land() {
+        const bb = BB(), ba = BA();
+        if (isBuy ? t >= ba : t <= bb) {
+          const at = isBuy ? ba : bb;
+          take(isBuy, 1, t, true);
+          toast(`${isBuy ? 'Bought' : 'Sold'} 1M @ ${fmt(at)}`, isBuy ? 'buy' : 'sell');
+          burst(at, isBuy ? UPB : DNB, 30, true);
+        } else {
+          const side = isBuy ? bids : asks, l = side.get(t) || {o: 0, m: 0};
+          l.m += 1; side.set(t, l);
+          toast(`${isBuy ? 'Bid' : 'Offer'} 1M @ ${fmt(t)} working`, 'info');
+        }
+      }});
+  }
+  const sideOf = x => x < rect.left + LW / 2;
+  function clickTick(y) {
+    const local = Math.max(RH / 2, Math.min(LH - RH / 2, y - rect.top));
+    return tickAt(local);
+  }
+  stage.addEventListener('click', e => {
+    if (e.target.closest('a,button')) return;
+    rect = lad.getBoundingClientRect();
+    const isBuy = sideOf(e.clientX);
+    order(isBuy, clickTick(e.clientY), [e.clientX, e.clientY]);
+  });
+  const market = (isBuy, from) => order(isBuy, isBuy ? BA() + 3 : BB() - 3, from);
+  $('buy').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); market(true, [r.left + r.width / 2, r.top]); });
+  $('sell').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); market(false, [r.left + r.width / 2, r.top]); });
+  addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || /input|textarea|select/i.test(e.target.tagName)) return;
+    const k = e.key.toLowerCase();
+    if (k !== 'b' && k !== 's') return;
+    rect = lad.getBoundingClientRect();
+    market(k === 'b', [k === 'b' ? rect.left - 30 : rect.right + 30, rect.top + LH / 2]);
+  });
+
+  // hover: tag beside the pointer, band on the ladder
+  let hover = null;
+  stage.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || e.target.closest('a,button')) { hover = null; tag.hidden = true; return; }
+    rect = lad.getBoundingClientRect();
+    const isBuy = sideOf(e.clientX), t = clickTick(e.clientY);
+    hover = {isBuy, t};
+    tag.hidden = false;
+    tag.className = 'tag ' + (isBuy ? 'buy' : 'sell');
+    const crosses = isBuy ? t >= BA() : t <= BB();
+    tag.textContent = `${isBuy ? 'Buy' : 'Sell'} ${fmt(t)}${crosses ? ' · fills' : ''}`;
+    tag.style.left = e.clientX + 'px'; tag.style.top = e.clientY + 'px';
+  });
+  stage.addEventListener('pointerleave', () => { hover = null; tag.hidden = true; });
+
+  // ---------- drawing
+  function priceText(t, x, y, strong, col) {
+    const s = fmt(t), a = s.slice(0, -2), b = s.slice(-2);
+    lctx.font = `400 11px ${MONO}`; const wa = lctx.measureText(a).width;
+    lctx.font = `${strong ? 600 : 500} ${strong ? 15 : 14}px ${MONO}`; const wb = lctx.measureText(b).width;
+    const x0 = x - (wa + wb) / 2;
+    lctx.textBaseline = 'middle'; lctx.textAlign = 'left';
+    lctx.font = `400 11px ${MONO}`; lctx.fillStyle = strong ? col : '#6b6e76'; lctx.fillText(a, x0, y + .5);
+    lctx.font = `${strong ? 600 : 500} ${strong ? 15 : 14}px ${MONO}`; lctx.fillStyle = col; lctx.fillText(b, x0 + wa, y);
+  }
+  function drawLadder(now) {
+    if (!LW) return;
+    const c = lctx;
+    c.setTransform(ldpr, 0, 0, ldpr, 0, 0);
+    c.clearRect(0, 0, LW, LH);
+    const bb = BB(), ba = BA(), cx = LW / 2, pl = cx - PW / 2, pr = cx + PW / 2;
+    const room = pl - 10, unit = room / 12;
+    c.fillStyle = '#17181c'; c.fillRect(pl, 0, PW, LH);
+    const lo = Math.floor(center - ROWS / 2 - 1), hi = Math.ceil(center + ROWS / 2 + 1);
+    for (let t = lo; t <= hi; t++) {
+      const y = rowY(t), top = y - RH / 2;
+      if (top > LH || top + RH < 0) continue;
+      const isBid = t <= bb, isAsk = t >= ba;
+      if (t === bb) { c.fillStyle = 'rgba(34,197,94,.10)'; c.fillRect(0, top, LW, RH); }
+      if (t === ba) { c.fillStyle = 'rgba(239,68,68,.09)'; c.fillRect(0, top, LW, RH); }
+      if (hover && hover.t === t) { c.fillStyle = hover.isBuy ? 'rgba(34,197,94,.08)' : 'rgba(239,68,68,.08)'; hover.isBuy ? c.fillRect(0, top, cx, RH) : c.fillRect(cx, top, cx, RH); }
+      const f = flashes.get(t);
+      if (f) {
+        const a = 1 - (now - f.t) / 700;
+        if (a <= 0) flashes.delete(t);
+        else { c.globalAlpha = a * .35; c.fillStyle = f.col; c.fillRect(0, top, LW, RH); c.globalAlpha = 1; }
+      }
+      c.fillStyle = '#1d1e23'; c.fillRect(0, Math.round(top + RH) - .5, LW, 1);
+      const l = isBid ? bids.get(t) : isAsk ? asks.get(t) : null, n = tot(l);
+      if (n > 0) {
+        const w = Math.min(room, n * unit), wm = Math.min(w, l.m * unit), h = RH - 7;
+        const strong = t === bb || t === ba;
+        if (isBid) {
+          c.fillStyle = strong ? 'rgba(34,197,94,.5)' : 'rgba(34,197,94,.3)'; c.fillRect(pl - 4 - w, top + 3.5, w, h);
+          if (wm) { c.fillStyle = UP; c.fillRect(pl - 4 - w, top + 3.5, wm, h); }
+        } else {
+          c.fillStyle = strong ? 'rgba(239,68,68,.45)' : 'rgba(239,68,68,.26)'; c.fillRect(pr + 4, top + 3.5, w, h);
+          if (wm) { c.fillStyle = DN; c.fillRect(pr + 4 + w - wm, top + 3.5, wm, h); }
+        }
+        c.font = `500 12px ${MONO}`; c.textBaseline = 'middle';
+        c.fillStyle = 'rgba(242,241,237,.78)';
+        const label = l.m ? `${l.o}+${l.m}` : String(n);
+        if (isBid) { c.textAlign = 'right'; c.fillText(label, pl - 10, y); }
+        else { c.textAlign = 'left'; c.fillText(label, pr + 10, y); }
+        if (l.m) { // a small "yours" marker at the outer end of the bar
+          c.fillStyle = isBid ? UP : DN;
+          c.font = `600 10px ${MONO}`; c.textAlign = isBid ? 'right' : 'left';
+          c.fillText('you', isBid ? pl - 4 - w - 5 : pr + 4 + w + 5, y);
+        }
+      }
+      priceText(t, cx, y, t === bb || t === ba, isBid ? UP : isAsk ? DN : '#5d6068');
+      if (t === last) {
+        const a = Math.max(.35, 1 - (now - lastAt) / 1600);
+        c.globalAlpha = a; c.strokeStyle = lastUp ? UP : DN; c.lineWidth = 1.5;
+        c.beginPath(); c.roundRect ? c.roundRect(pl + 3, top + 2.5, PW - 6, RH - 5, 5) : c.rect(pl + 3, top + 2.5, PW - 6, RH - 5); c.stroke();
+        c.globalAlpha = 1;
+      }
+    }
+    // soft fade at the top and bottom edges
+    for (const [y0, y1] of [[0, 26], [LH, LH - 26]]) {
+      const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, 'rgba(17,18,21,1)'); g.addColorStop(1, 'rgba(17,18,21,0)');
+      c.fillStyle = g; c.fillRect(0, Math.min(y0, y1), LW, 26);
+    }
+  }
+  function drawFx(now) {
+    fctx.clearRect(0, 0, innerWidth, innerHeight);
+    for (let i = flyers.length - 1; i >= 0; i--) {
+      const o = flyers[i], p = Math.min(1, (now - o.t0) / o.dur), e = p < .5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;
+      const [tx, ty] = anchor(o.aim ?? o.t, o.where), [sx, sy] = o.from, [qx, qy] = o.c;
+      const x = (1 - e) ** 2 * sx + 2 * (1 - e) * e * qx + e * e * tx, y = (1 - e) ** 2 * sy + 2 * (1 - e) * e * qy + e * e * ty;
+      o.trail.push([x, y]); if (o.trail.length > (o.mine ? 10 : 7)) o.trail.shift();
+      fctx.globalAlpha = o.mine ? .55 : .3; fctx.strokeStyle = o.col; fctx.lineWidth = o.mine ? 3 : 1.5; fctx.lineCap = 'round';
+      fctx.beginPath(); o.trail.forEach(([a, b], j) => j ? fctx.lineTo(a, b) : fctx.moveTo(a, b)); fctx.stroke();
+      fctx.globalAlpha = o.mine ? 1 : .7; fctx.fillStyle = o.col;
+      fctx.beginPath(); fctx.arc(x, y, o.r, 0, 7); fctx.fill();
+      if (o.mine) { fctx.globalAlpha = .35; fctx.beginPath(); fctx.arc(x, y, o.r + 4, 0, 7); fctx.strokeStyle = o.col; fctx.lineWidth = 1.5; fctx.stroke(); }
+      fctx.globalAlpha = 1;
+      if (p >= 1) { flyers.splice(i, 1); o.land(); }
+    }
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i], p = (now - s.t0) / s.life;
+      if (p >= 1) { sparks.splice(i, 1); continue; }
+      fctx.globalAlpha = 1 - p;
+      if (s.ring) {
+        fctx.strokeStyle = s.col; fctx.lineWidth = 2;
+        fctx.beginPath(); fctx.ellipse(s.x, s.y, 10 + p * 70, 6 + p * 26, 0, 0, 7); fctx.stroke();
+      } else {
+        s.x += s.vx; s.y += s.vy; s.vx *= .94; s.vy *= .94;
+        fctx.fillStyle = s.col; fctx.beginPath(); fctx.arc(s.x, s.y, s.r * (1 - p * .5), 0, 7); fctx.fill();
+      }
+      fctx.globalAlpha = 1;
+    }
+  }
+
+  let prev = performance.now(), shownLast = null, shownBB = null, shownBA = null;
+  function frame(now) {
+    const dt = Math.min(100, now - prev); prev = now;
+    rect = lad.getBoundingClientRect();
+    const target = (BB() + BA()) / 2;
+    center = reduce ? target : center + (target - center) * (1 - Math.exp(-dt / 260));
+    drawLadder(now);
+    drawFx(now);
+    if (last !== shownLast) { shownLast = last; lastEl.textContent = fmt(last); lastEl.className = lastUp ? 'u' : 'd'; showPos(); }
+    const bb = BB(), ba = BA();
+    if (bb !== shownBB) { shownBB = bb; sellPx.textContent = fmt(bb); }
+    if (ba !== shownBA) { shownBA = ba; buyPx.textContent = fmt(ba); }
+    requestAnimationFrame(frame);
+  }
+  sizeLadder(); sizeFx();
+  center = (BB() + BA()) / 2;
+  requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
