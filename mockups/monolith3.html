@@ -45,6 +45,11 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;poi
 header{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--g);align-items:center;padding-block:26px}
 header .mark{grid-column:1/4;justify-self:start;display:inline-flex;align-items:center;min-height:44px}
 .mark:focus-visible{outline:none;box-shadow:0 0 0 2px var(--ink)}
+.typer{grid-column:7/13;justify-self:end;display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-right:-4px;padding:0 4px;background:none;border:0;color:var(--mute);cursor:pointer;transition:color .15s ease-out,transform .16s cubic-bezier(.23,1,.32,1)}
+.typer b{font-weight:500;color:var(--ink)}
+.typer:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.typer:hover{color:var(--ink)}}
+.typer:focus-visible{outline:none;box-shadow:0 0 0 2px var(--ink)}
 
 main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--g);padding-bottom:32px}
 .copy{grid-column:1/6}
@@ -66,6 +71,7 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
   :root{--g:12px}
   .title{top:118px}
   header .mark{grid-column:1/6}
+  .typer{grid-column:6/13}
   .cta{gap:20px}
   main{padding-bottom:24px}
 }
@@ -88,6 +94,7 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
 <div class="ui">
   <header>
     <a class="mark label" href="/">maxc.dev</a>
+    <button class="typer label" id="edger" type="button" aria-label="Change candle outlines">Outlines <b id="ename">Live only</b> <span id="enum">2/3</span></button>
   </header>
 
   <main>
@@ -142,6 +149,21 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
 
   const $ = id => document.getElementById(id);
 
+  // outlines to compare: on every candle, only on the live candle, the hovered one and the orders (the default), or none
+  // keys 1 to 3, or #all and #none in the address
+  const EDGES = [['all', 'All'], ['live', 'Live only'], ['none', 'None']];
+  let ei = EDGES.findIndex(m => '#' + m[0] === location.hash); if (ei < 0) ei = 1;
+  let edges = EDGES[ei][0], redraw = () => {};
+  function setEdges(i) {
+    ei = (i + EDGES.length) % EDGES.length; edges = EDGES[ei][0];
+    $('ename').textContent = EDGES[ei][1]; $('enum').textContent = `${ei + 1}/${EDGES.length}`;
+    try { history.replaceState(null, '', edges === 'live' ? location.pathname : '#' + edges); } catch (e) {}
+    redraw();
+  }
+  $('edger').addEventListener('click', () => setEdges(ei + 1));
+  addEventListener('keydown', e => { const n = +e.key; if (!e.metaKey && !e.ctrlKey && !e.altKey && n >= 1 && n <= EDGES.length) setEdges(n - 1); });
+  setEdges(ei);
+
   let ok = false;
   try { if (window.THREE) { init(); ok = true; } } catch (e) { console.warn(e); }
   if (!ok) document.body.classList.add('nogl');
@@ -192,7 +214,8 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
       const mm = [mat(0), mat(0), mat(1), mat(1)];
       const em = new THREE.LineBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
       const emr = new THREE.LineBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
-      const cd = { o, c: o, h: o, l: o, sc: o, sh: o, sl: o, lift: 0, lv: 0, x: 0, live: true, die: 0, rise: reduce ? 1 : 0, mm, em, emr,
+      const cd = { o, c: o, h: o, l: o, sc: o, sh: o, sl: o, lift: 0, lv: 0, x: 0, vx: 0, ap: 1, ef: 1, fresh: true,
+        tBase: new THREE.Color(), tWick: new THREE.Color(), tRim: new THREE.Color(), tEdge: new THREE.Color(), live: true, die: 0, rise: reduce ? 1 : 0, mm, em, emr,
         body: new THREE.Mesh(box, mm[0]), wick: new THREE.Mesh(box, mm[1]), edge: new THREE.LineSegments(edgeGeo, em),
         rbody: new THREE.Mesh(box, mm[2]), rwick: new THREE.Mesh(box, mm[3]), redge: new THREE.LineSegments(edgeGeo, emr) };
       cd.body.userData.cd = cd;
@@ -201,15 +224,18 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
       style(cd);
       return cd;
     }
+    // style sets where a candle's colours are heading; tint() moves them there, at once for a new candle, else over a moment
     function style(cd) {
       const up = cd.c >= cd.o, s = cd.live ? (up ? S.liveU : S.liveD) : up ? S.up : S.dn;
-      for (const [i, m] of cd.mm.entries()) {
-        const wick = i % 2;
-        m.uniforms.uBase.value.setRGB(...(wick ? s.rim.map(v => v * .5) : s.base)); m.uniforms.uRim.value.setRGB(...s.rim);
-      }
-      cd.em.color.setHex(s.edge); cd.emr.color.setHex(s.edge);
+      cd.tBase.setRGB(...s.base); cd.tWick.setRGB(...s.rim.map(v => v * .5)); cd.tRim.setRGB(...s.rim);
+      cd.tEdge.setHex(cd === hot ? 0xffffff : s.edge);
       cd.kind = cd.live ? (up ? 'liveU' : 'liveD') : up ? 'up' : 'dn';
-      if (cd === hot) cd.em.color.setHex(0xffffff);
+      // a flip between green and red is instant: fading across would pass through orange
+      if (cd.fresh || up !== cd.up) { tint(cd, 1); cd.fresh = false; cd.up = up; }
+    }
+    function tint(cd, f) {
+      for (const [i, m] of cd.mm.entries()) { m.uniforms.uBase.value.lerp(i % 2 ? cd.tWick : cd.tBase, f); m.uniforms.uRim.value.lerp(cd.tRim, f); }
+      cd.em.color.lerp(cd.tEdge, f); cd.emr.color.lerp(cd.tEdge, f);
     }
     function walk(cd, dt) {
       drift = drift * Math.exp(-dt * .8) + gauss() * Math.sqrt(dt) * .25;
@@ -218,7 +244,7 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
     }
     function close(cd) {
       cd.live = false; cd.sc = cd.c; cd.sh = cd.h; cd.sl = cd.l; style(cd);
-      const n = make(cd.c); n.x = cd.x + G; n.rise = 1;
+      const n = make(cd.c); n.x = cd.x + G; n.vx = cd.vx; n.rise = 1; n.ap = reduce ? 1 : 0;
       candles.push(n);
       const alive = candles.filter(k => !k.die);
       if (alive.length > N) alive[0].die = 1e-6;
@@ -251,7 +277,7 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
       scene.add(ch.body, ch.edge); mirror.add(ch.rbody, ch.redge);
       chips.push(ch);
     }
-    let nextChip = 1.9, flash = 0;
+    let nextChip = 1.9, flash = 0, chipEf = 1;
     function spawn(live) {
       const ch = chips.find(c => !c.on);
       if (!ch) return;
@@ -259,7 +285,7 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
       ch.side = Math.random() < pBuy ? 1 : -1;
       ch.size = Math.random() ** 1.6;
       ch.on = true; ch.t = 0; ch.dur = .8 + Math.random() * .5;
-      ch.x = (Math.random() - .5) * .2; ch.z0 = ch.side * (2.2 + Math.random() * .9);
+      ch.x = (Math.random() - .5) * .2; ch.px = live.x + ch.x; ch.z0 = ch.side * (2.2 + Math.random() * .9);
       ch.dy = -ch.side * (.02 + Math.random() * .06);
       const s = ch.side > 0 ? S.up : S.dn;
       for (const m of ch.mm) { m.uniforms.uBase.value.setRGB(...s.base); m.uniforms.uRim.value.setRGB(...s.rim); }
@@ -429,7 +455,7 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
       for (const cd of candles) if (!cd.die) { l = Math.min(l, cd.sl); h = Math.max(h, cd.sh); }
       const pad = (h - l) * .08 + .4;
       if (first) { lo = l - pad; hi = h + pad; first = false; }
-      const e = 1 - Math.exp(-(dt || 1) * 2.5);
+      const e = 1 - Math.exp(-(dt || 1) * 1.8);
       lo += (l - pad - lo) * e; hi += (h + pad - hi) * e;
       const sc = H / (hi - lo), Y = v => (v - lo) * sc;
 
@@ -442,14 +468,20 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
         if (reduce) { cd.lift = goal; cd.lv = 0; continue; }
         for (let st = 0, sd = dt / 3; st < 3; st++) { cd.lv += (100 * (goal - cd.lift) - 18 * cd.lv) * sd; cd.lift += cd.lv * sd; }
       }
+      const fade = reduce ? 1 : 1 - Math.exp(-dt * 6), efe = reduce ? 1 : 1 - Math.exp(-dt * 8);
       for (let i = candles.length - 1, k = 0; i >= 0; i--, k++) {
         const cd = candles[i];
+        tint(cd, fade);
+        cd.ef += ((edges === 'all' || (edges === 'live' && (cd.live || cd === hot)) ? 1 : 0) - cd.ef) * efe;
+        if (cd.ap < 1) cd.ap = Math.min(1, cd.ap + dt * 2.2);
         if (cd.live) { cd.sc += (cd.c - cd.sc) * snap; cd.sh += (cd.h - cd.sh) * snap; cd.sl += (cd.l - cd.sl) * snap; }
         else { cd.sc = cd.c; cd.sh = cd.h; cd.sl = cd.l; }
         // intro: the blocks rise out of the floor, newest first
         if (cd.rise < 1) { const d = age - .15 - k * .05; cd.rise = d <= 0 ? 0 : Math.min(1, d / .9); }
         const r = 1 - (1 - cd.rise) ** 3;
-        cd.x += (-k * G - cd.x) * ease;
+        // slide along on a critically damped spring: no jolt when a candle closes and the row moves up
+        if (reduce) cd.x = -k * G;
+        else for (let st = 0, sd = dt / 3; st < 3; st++) { cd.vx += (16 * (-k * G - cd.x) - 8 * cd.vx) * sd; cd.x += cd.vx * sd; }
         const yo = Y(cd.o), yc = Y(cd.sc), bh = Math.max(.06, Math.abs(yc - yo)) * (.05 + .95 * r), by = FLOOR + ((yo + yc) / 2 - FLOOR) * r + cd.lift;
         cd.body.position.set(cd.x, by, 0); cd.body.scale.set(BW, bh, BW);
         cd.edge.position.copy(cd.body.position); cd.edge.scale.copy(cd.body.scale);
@@ -459,7 +491,7 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
         cd.redge.position.copy(cd.body.position); cd.redge.scale.copy(cd.body.scale);
         cd.rwick.position.copy(cd.wick.position); cd.rwick.scale.copy(cd.wick.scale);
         const vis = cd.rise > 0 ? 1 : 0;
-        let a = vis * Math.min(1, cd.rise * 3);
+        let a = vis * Math.min(1, cd.rise * 3) * cd.ap * cd.ap * (3 - 2 * cd.ap);
         if (cd.die) {
           cd.die += dt / 1.6;
           a *= Math.max(0, 1 - cd.die);
@@ -470,7 +502,8 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
             -.4 - Math.random() * 1.6, (Math.random() - .3) * .6, (Math.random() - .5) * .6, 1.8 + Math.random() * 2.6, ...S[cd.kind].dust.map(v => v * .8), 1 + Math.random() * 2.4);
         }
         for (const m of cd.mm) m.uniforms.uA.value = a;
-        cd.em.opacity = (cd === hot ? 1 : S[cd.kind].eo) * a; cd.emr.opacity = cd.em.opacity * .28;
+        cd.em.opacity = (cd === hot ? 1 : S[cd.kind].eo) * a * cd.ef; cd.emr.opacity = cd.em.opacity * .28;
+        cd.edge.visible = cd.redge.visible = cd.em.opacity > .003;
         if (cd.die >= 1) {
           scene.remove(cd.body, cd.wick, cd.edge); mirror.remove(cd.rbody, cd.rwick, cd.redge);
           cd.mm.forEach(m => m.dispose()); cd.em.dispose(); cd.emr.dispose();
@@ -503,14 +536,15 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
         const k = Math.min(1, ch.t / ch.dur), e2 = k * k, gap = BW / 2 + .02;
         const z = ch.z0 + (ch.side * gap - ch.z0) * e2, y = ly0 + ch.dy * (1 - e2);
         const sz = .16 + .2 * ch.size;
-        ch.body.position.set(live.x + ch.x * (1 - e2), y, z + ch.side * sz / 2);
+        ch.px += (live.x + ch.x * (1 - e2) - ch.px) * (1 - Math.exp(-dt * 8));
+        ch.body.position.set(ch.px, y, z + ch.side * sz / 2);
         ch.body.scale.set(BW * (.42 + .25 * ch.size), .06 + .04 * ch.size, sz);
         ch.edge.position.copy(ch.body.position); ch.edge.scale.copy(ch.body.scale);
         ch.rbody.position.copy(ch.body.position); ch.rbody.scale.copy(ch.body.scale);
         ch.redge.position.copy(ch.body.position); ch.redge.scale.copy(ch.body.scale);
         const a = Math.min(1, k * 4);
         for (const m of ch.mm) m.uniforms.uA.value = a;
-        ch.em.opacity = a; ch.emr.opacity = a * .28;
+        ch.em.opacity = a * chipEf; ch.emr.opacity = a * chipEf * .28;
         if (Math.random() < dt * 30) {
           const d = (ch.side > 0 ? S.up : S.dn).dust;
           emit(ch.body.position.x + (Math.random() - .5) * .3, y, z + ch.side * sz, 0, .05, ch.side * .3, .35 + Math.random() * .3, ...d.map(v => v * .7), .8 + Math.random());
@@ -518,6 +552,7 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
         if (k >= 1) fill(ch, live, y);
       }
       flash = Math.max(0, flash - dt * 3);
+      chipEf += ((edges === 'none' ? 0 : 1) - chipEf) * efe;
 
       // move the dust: drift left, lift a little, curl
       for (let i = 0; i < PN; i++) {
@@ -562,6 +597,7 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
 
       if (!reduce) requestAnimationFrame(frame);
     }
+    redraw = () => { for (const cd of candles) style(cd); if (reduce) frame(performance.now()); };
     resize();
     if (!reduce) requestAnimationFrame(frame); else frame(performance.now());
   }
