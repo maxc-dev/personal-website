@@ -41,20 +41,17 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;poi
 .ui{position:relative;z-index:3;min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;padding:0 var(--m)}
 header{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--g);align-items:center;padding-block:26px}
 header .mark{grid-column:1/4}
-header nav{grid-column:5/13;display:flex;justify-content:flex-end;align-items:center;gap:32px}
-header nav a{display:inline-flex;align-items:center;min-height:40px;transition:color .15s}
-header nav a:hover,header nav a:focus-visible{color:#fff;outline:none}
 .box{padding:0 16px;border:1px solid var(--hair)}
 .box:hover,.box:focus-visible{border-color:var(--ink)}
 
 main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--g);padding-bottom:32px}
 .copy{grid-column:1/6}
 .cta{display:flex;align-items:center;gap:32px;margin-top:28px}
-.btn{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 22px 0 18px;background:var(--acc);color:#050505;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);transition:filter .15s}
-.btn:hover,.btn:focus-visible{filter:brightness(1.12);outline:none}
-.ghost{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--ink)}
-.ghost:hover,.ghost:focus-visible{color:#fff;outline:none}
-.ghost:focus-visible,.btn:focus-visible{box-shadow:0 0 0 2px var(--ink)}
+.ghost{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);transition:color .15s ease-out,transform .16s cubic-bezier(.23,1,.32,1)}
+.ghost span{display:inline-block;transition:transform .2s cubic-bezier(.23,1,.32,1)}
+.ghost:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.ghost:hover{color:#fff}.ghost:hover span{transform:translateX(3px)}}
+.ghost:focus-visible{color:#fff;outline:none;box-shadow:0 0 0 2px var(--ink)}
 
 
 
@@ -70,9 +67,7 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
   .lines{grid-template-columns:repeat(4,1fr)}
   .lines i:nth-child(n+5){display:none}
   .title{top:118px}
-  header nav{gap:16px}
   header .mark{grid-column:1/6}
-  header nav{grid-column:6/13}
   .cta{gap:20px}
   main{padding-bottom:24px}
 }
@@ -88,19 +83,15 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
 <div class="ui">
   <header>
     <a class="mark label" href="/">maxc.dev</a>
-    <nav aria-label="Profiles">
-      <a class="label" href="https://github.com/maxc-dev/" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a class="label box" href="https://www.linkedin.com/in/mxcr/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-    </nav>
   </header>
 
   <main>
     <section class="copy">
       <p class="sub">Rust Trading<br>Systems Engineer</p>
-      <div class="cta">
-        <a class="btn label" href="https://github.com/maxc-dev/" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+      <nav class="cta" aria-label="Profiles">
+        <a class="ghost label" href="https://github.com/maxc-dev/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">▶</span> GitHub</a>
         <a class="ghost label" href="https://www.linkedin.com/in/mxcr/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">▶</span> LinkedIn</a>
-      </div>
+      </nav>
     </section>
   </main>
 </div>
