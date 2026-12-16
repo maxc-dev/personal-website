@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Max Carter | Rust Systems Engineer</title>
+<meta name="description" content="Max Carter - Rust Systems Engineer working on FX Trading Systems. BSc Computer Science, First Class Honours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#0b0b0d;--ink:#f2f1ed;--mute:#8e9098;--rule:#232328;--bid:#6c86ff;--ask:#ff7a45;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;--pad:clamp(16px,4vw,44px)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto minmax(300px,1fr) auto auto;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+header,footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:14px var(--pad)}
+.mark{font:500 14px/1 var(--mono);text-decoration:none}
+header nav{display:flex;gap:4px}
+header nav a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;text-decoration:none;font-weight:500;font-size:15px;transition:background .15s}
+header nav a:hover,header nav a:focus-visible{background:#1b1b20;outline:none}
+header nav a:focus-visible{box-shadow:0 0 0 2px var(--ink)}
+svg.ar{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
+.band{position:relative}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cap{position:absolute;left:var(--pad);bottom:6px;margin:0;font:12px/1.4 var(--mono);color:var(--mute)}
+.cap b{font-weight:400;color:var(--bid)}.cap i{font-style:normal;color:var(--ask)}
+main{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px 48px;align-items:end;padding:28px var(--pad) 12px}
+h1{margin:0;font-size:clamp(3.2rem,10.5vw,9.5rem);line-height:.86;font-weight:600;letter-spacing:-.055em}
+.lede{margin:16px 0 0;font-size:clamp(17px,1.8vw,20px);color:#cfcec9}
+dl{margin:0}
+dl div{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:4px 14px;padding:11px 0;border-top:1px solid var(--rule)}
+dt{font:12px/1.8 var(--mono);color:var(--mute)}
+dd{margin:0;font-size:15px}
+dd b{font-weight:600}
+dd span{color:var(--mute)}
+footer{font-size:13px;color:var(--mute)}
+@media (max-width:820px){main{grid-template-columns:minmax(0,1fr)}body{grid-template-rows:auto minmax(280px,44vh) auto auto}}
+</style>
+</head>
+<body>
+<header>
+  <a class="mark" href="/">maxc.dev</a>
+  <nav aria-label="Profiles">
+    <a href="https://github.com/maxc-dev/" target="_blank" rel="noopener noreferrer">GitHub <svg class="ar" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a>
+    <a href="https://www.linkedin.com/in/mxcr/" target="_blank" rel="noopener noreferrer">LinkedIn <svg class="ar" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a>
+  </nav>
+</header>
+
+<div class="band">
+  <canvas id="c" role="img" aria-label="EUR/USD order book sizes over time, drawn as receding ridgelines, simulated"></canvas>
+  <p class="cap">EUR/USD resting size per level, newest at the front · <b>bids</b> / <i>asks</i> · simulated</p>
+</div>
+
+<main>
+  <section>
+    <h1>Max Carter</h1>
+    <p class="lede">Building FX trading systems in Rust.</p>
+  </section>
+  <dl aria-label="Experience">
+    <div><dt>Now</dt><dd><b>Rust Systems Engineer</b> <span>· FX Trading Systems</span></dd></div>
+    <div><dt>Placement</dt><dd><b>Technology Intern</b> <span>· Nomura</span></dd></div>
+    <div><dt>Degree</dt><dd>BSc Computer Science, First Class Honours <span>· University of Surrey</span></dd></div>
+  </dl>
+</main>
+
+<footer><span>&copy; <span id="yr">2026</span> Max Carter</span><span>Move your pointer to shift the view</span></footer>
+
+<script>
+{
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const R = 34, C = 110, STEP = 210, BG = '#0b0b0d', BID = [108, 134, 255], ASK = [255, 122, 69];
+
+  // resting size per level, thin at the touch, with the odd wall further out
+  const lvl = k => (1 - Math.exp(-(k + 1) / 5)) * (.5 + Math.random() * .9) * (Math.random() < .045 ? 1.9 + Math.random() * .9 : 1);
+  const book = {b: Array.from({length: C}, (_, k) => lvl(k)), a: Array.from({length: C}, (_, k) => lvl(k))};
+  let mid = C / 2;
+  function snapshot() {
+    for (const side of [book.b, book.a]) for (let j = 0; j < 7; j++) { const k = Math.floor(Math.random() * C); side[k] += (lvl(k) - side[k]) * .7; }
+    if (Math.random() < .2) mid = Math.max(C * .38, Math.min(C * .62, mid + (Math.random() < .5 ? -1 : 1)));
+    const v = new Float32Array(C), m = Math.floor(mid);
+    for (let c = 0; c < C; c++) v[c] = c < m ? book.b[m - 1 - c] : book.a[c - m];
+    // light smoothing so the ridges read as lines, not noise
+    const s = new Float32Array(C);
+    for (let c = 0; c < C; c++) s[c] = (v[Math.max(0, c - 1)] + 2 * v[c] + v[Math.min(C - 1, c + 1)]) / 4;
+    return {v: s, m};
+  }
+  const rows = []; for (let r = 0; r < R; r++) rows.push(snapshot());
+
+  let W = 0, H = 0, dpr = 1, vx = 0, tvx = 0;
+  const ro = new ResizeObserver(() => {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    draw(0, 1);
+  });
+  ro.observe(cv);
+  addEventListener('pointermove', e => { tvx = e.clientX / innerWidth - .5; });
+
+  const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  function draw(frac, grow) {
+    if (!W) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+    const horizon = H * .06, base = H - 30, cx = W / 2 + vx * W * .22, amp = Math.min(H * .24, 170), x0 = W * .03, x1 = W * .97;
+    for (let r = R - 1; r >= 0; r--) {
+      const z = r + frac, p = 1 / (1 + z * .055), row = rows[r];
+      const yb = horizon + (base - horizon) * p, k = r === 0 ? frac : 1;
+      const X = c => cx + (x0 + (x1 - x0) * c / (C - 1) - cx) * p;
+      const Yv = c => yb - row.v[c] * amp * p * k * grow;
+      // occlude whatever is behind this ridge
+      ctx.beginPath(); ctx.moveTo(X(0), yb);
+      for (let c = 0; c < C; c++) ctx.lineTo(X(c), Yv(c));
+      ctx.lineTo(X(C - 1), yb); ctx.closePath();
+      ctx.fillStyle = BG; ctx.fill();
+      const a = Math.min(1, .05 + 1.1 * p ** 2.4), lw = r === 0 ? 1.8 : 1.1;
+      ctx.lineWidth = lw; ctx.lineJoin = 'round';
+      for (const [from, to, col] of [[0, row.m, BID], [row.m - 1, C, ASK]]) {
+        ctx.beginPath();
+        for (let c = Math.max(0, from); c < to; c++) c === Math.max(0, from) ? ctx.moveTo(X(c), Yv(c)) : ctx.lineTo(X(c), Yv(c));
+        ctx.strokeStyle = rgba(col, a); ctx.stroke();
+      }
+    }
+  }
+
+  let last = performance.now(), acc = 0, t0 = last;
+  function frame(now) {
+    const dt = Math.min(100, now - last); last = now; acc += dt;
+    while (acc >= STEP) { acc -= STEP; rows.pop(); rows.unshift(snapshot()); }
+    vx += (tvx - vx) * .05;
+    const g = Math.min(1, (now - t0) / 1400);
+    draw(acc / STEP, 1 - (1 - g) ** 3);
+    requestAnimationFrame(frame);
+  }
+  if (!reduce) requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

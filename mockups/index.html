@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>maxc.dev mockups</title>
-<meta name="claude:search" content="A viewer for four animated homepage mockups for a personal site, each a static page with a fintech theme. Tabs switch between a terminal with FX ticker tapes, a light page over a live order book depth chart, a full-screen candlestick chart and a split-flap rates board, with desktop and phone previews. Like a design review or portfolio comparison page.">
+<meta name="claude:search" content="A viewer for six animated homepage mockups for a personal site, each a static page with a fintech theme. Tabs switch between a 3D order-book terrain, 3D candlesticks, a rotating FX volatility surface, order-book ridgelines, a light depth chart page and a candlestick chart page, with desktop and phone previews. Like a design review or portfolio comparison page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
@@ -20,6 +20,7 @@ h1 span{color:var(--mute);font-weight:400}
 .seg{display:flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
 .seg button{min-height:38px;padding:0 14px;border:0;border-radius:7px;background:none;color:var(--mute);font:500 14px/1 inherit;cursor:pointer}
 .seg button[aria-pressed=true]{background:#2d2d33;color:var(--ink)}
+.seg i{font-style:normal;font-size:11px;color:var(--mute);margin-left:3px}
 .seg button:focus-visible,.open:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
 .open{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;color:var(--mute);font-size:14px;text-decoration:none}
 .open:hover{color:var(--ink)}
@@ -38,22 +39,24 @@ iframe{display:block;width:100%;height:100%;min-height:520px;border:1px solid va
     <button type="button" id="dDesk" aria-pressed="true">Desktop</button>
     <button type="button" id="dPhone" aria-pressed="false">Phone</button>
   </div>
-  <a class="open" id="open" href="tape.html" target="_blank" rel="noopener">Open full page ↗</a>
+  <a class="open" id="open" href="terrain.html" target="_blank" rel="noopener">Open full page ↗</a>
 </header>
 <p class="about" id="about"></p>
-<div class="stage" id="stage"><iframe id="frame" title="Mockup preview" src="tape.html"></iframe></div>
+<div class="stage" id="stage"><iframe id="frame" title="Mockup preview" src="terrain.html"></iframe></div>
 
 <script>
 {
   const mocks = [
-    {id: 'tape', name: 'Tape', note: 'Terminal-ish and closest to the current site. FX ticker tapes run top and bottom, the page types out whoami and a profile.toml. Press G or L to open the profiles.'},
-    {id: 'depth', name: 'Depth', note: 'Light and editorial. A big name over a live EUR/USD order-book depth chart that breathes. Hover the chart to inspect a level.'},
-    {id: 'candles', name: 'Candles', note: 'The most trading-screen one. A full-bleed candlestick chart for a made-up MAXC ticker, with crosshair, axis tags and an OHLC readout.'},
-    {id: 'board', name: 'Board', note: 'Split-flap board. Everything flips into place on load, then the clock and rates keep flipping. Follows light and dark mode.'}
+    {id: 'terrain', name: 'Terrain', tag: '3D', note: 'Depth, in 3D. The EUR/USD order book over the last few seconds as a field of bars: bids blue, asks orange, the spread wandering through the middle. Move the pointer to tilt it.'},
+    {id: 'runway', name: 'Runway', tag: '3D', note: 'Candles, in 3D. Lit candlesticks for the made-up MAXC ticker recede into the dark, with a live price tag on the newest one. Move the pointer to shift the camera.'},
+    {id: 'surface', name: 'Surface', tag: '3D', note: 'A slowly rotating EUR/USD implied-vol surface (delta by tenor) on cobalt, drawn like a blueprint. ATM term structure in amber, live ATM, risk reversal and butterfly readout in the footer.'},
+    {id: 'ridgeline', name: 'Ridgeline', tag: '2.5D', note: 'Order-book snapshots stacked as receding ridgelines, newest at the front. Plain canvas, no 3D library, so it is the lightest of the new ones.'},
+    {id: 'depth', name: 'Depth', tag: 'v2', note: 'Round-one favourite, updated: capitalised titles, experience up front, degree moved down. Live 2D depth chart, hover to inspect a level.'},
+    {id: 'candles', name: 'Candles', tag: 'v2', note: 'Round-one favourite, updated the same way. On phones the chart now sits in the top half so the newest candles are not hidden behind the text.'}
   ];
   const tabs = document.getElementById('tabs'), frame = document.getElementById('frame');
   const about = document.getElementById('about'), open = document.getElementById('open'), stage = document.getElementById('stage');
-  tabs.innerHTML = mocks.map((m, i) => `<button type="button" data-id="${m.id}">${i + 1} · ${m.name}</button>`).join('');
+  tabs.innerHTML = mocks.map(m => `<button type="button" data-id="${m.id}">${m.name} <i>${m.tag}</i></button>`).join('');
 
   function pick(id) {
     const m = mocks.find(x => x.id === id) || mocks[0];

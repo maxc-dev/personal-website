@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Max Carter | Rust Systems Engineer</title>
-<meta name="description" content="Max Carter - Rust systems engineer working in FX trading systems. BSc Computer Science, First Class Honours.">
+<meta name="description" content="Max Carter - Rust Systems Engineer working on FX Trading Systems. BSc Computer Science, First Class Honours.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -22,13 +22,20 @@ header nav a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padd
 header nav a:hover,header nav a:focus-visible{background:#f0f0f3;outline:none}
 header nav a:focus-visible{box-shadow:0 0 0 2px var(--bid)}
 header nav svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
-.hero{padding-block:clamp(24px,6vh,72px) 8px}
-h1{margin:0;font-size:clamp(3.2rem,12.5vw,10rem);line-height:.88;font-weight:600;letter-spacing:-.055em}
+.hero{padding-block:clamp(16px,4vh,56px) 8px}
+h1{margin:0;font-size:clamp(3.2rem,11vw,8.6rem);line-height:.88;font-weight:600;letter-spacing:-.055em}
 h1 span{display:inline-block;animation:rise .9s cubic-bezier(.2,.7,.1,1) both}
 h1 span+span{animation-delay:.08s}
 @keyframes rise{from{transform:translateY(.35em);opacity:0}}
-.sub{display:flex;flex-wrap:wrap;gap:4px 28px;margin:22px 0 0;font-size:clamp(16px,2vw,19px);color:var(--ink)}
-.sub span:last-child{color:var(--mute)}
+.sub{margin:20px 0 0;font-size:clamp(17px,2vw,20px)}
+.xp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;margin:28px 0 0;padding:0;list-style:none}
+.xp li{padding-top:12px;border-top:1px solid var(--ink)}
+.xp li.edu{border-color:var(--line)}
+.xp small{display:block;font:12px/1.6 var(--mono);color:var(--mute)}
+.xp b{display:block;font-weight:600;font-size:16px;line-height:1.35}
+.xp span{color:var(--mute);font-size:15px}
+.xp li.edu b{font-weight:500}
+@media (max-width:720px){.xp{grid-template-columns:minmax(0,1fr);gap:14px}}
 .book{position:relative;min-height:300px;margin-top:clamp(16px,4vh,40px)}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
 .mid{position:absolute;left:50%;top:14px;transform:translateX(-50%);text-align:center;white-space:nowrap;font-family:var(--mono);pointer-events:none;background:#fff;padding:4px 10px;border-radius:6px}
@@ -54,7 +61,12 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;pa
 
 <section class="wrap hero">
   <h1><span>Max</span> <span>Carter</span></h1>
-  <p class="sub"><span>Rust systems engineer, FX trading systems.</span><span>BSc Computer Science, First Class Honours.</span></p>
+  <p class="sub">Building FX trading systems in Rust.</p>
+  <ol class="xp" aria-label="Experience">
+    <li><small>Now</small><b>Rust Systems Engineer</b><span>FX Trading Systems</span></li>
+    <li><small>Placement</small><b>Technology Intern</b><span>Nomura</span></li>
+    <li class="edu"><small>Degree</small><b>BSc Computer Science, First Class Honours</b><span>University of Surrey</span></li>
+  </ol>
 </section>
 
 <section class="book" aria-label="Animated EUR/USD order book depth chart, simulated">

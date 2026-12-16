@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Max Carter | Rust Systems Engineer</title>
+<meta name="description" content="Max Carter - Rust Systems Engineer working on FX Trading Systems. BSc Computer Science, First Class Honours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#ffffff;--ink:#0d0d0f;--mute:#6b6e76;--line:#e7e7ea;--bid:#2346ff;--ask:#ff5a1f;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;--pad:clamp(16px,4vw,40px)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+header,footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:14px var(--pad)}
+.mark{font:500 14px/1 var(--mono);text-decoration:none}
+header nav{display:flex;gap:4px}
+header nav a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;text-decoration:none;font-weight:500;font-size:15px;transition:background .15s}
+header nav a:hover,header nav a:focus-visible{background:#f0f0f3;outline:none}
+header nav a:focus-visible{box-shadow:0 0 0 2px var(--bid)}
+svg.ar{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"id viz" "xp viz";align-items:start}
+.id{grid-area:id;padding:clamp(20px,6vh,72px) 0 0 var(--pad)}
+h1{margin:0;font-size:clamp(3.2rem,8.4vw,8rem);line-height:.88;font-weight:600;letter-spacing:-.055em}
+.role{margin:20px 0 0;font-size:clamp(18px,1.8vw,22px);font-weight:500;letter-spacing:-.01em}
+.xp{grid-area:xp;align-self:end;padding:32px 0 clamp(16px,4vh,40px) var(--pad)}
+.xp h2{margin:0 0 10px;font:500 13px/1 var(--mono);color:var(--mute)}
+.xp ol{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.xp li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:2px 16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.xp .when{font:13px/1.9 var(--mono);color:var(--mute)}
+.xp b{display:block;font-weight:600;font-size:17px;line-height:1.35}
+.xp span.at{color:var(--mute)}
+.xp li.edu b{font-weight:500;font-size:15px}
+.viz{grid-area:viz;position:relative;height:calc(100vh - 150px);height:calc(100dvh - 150px);min-height:420px}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cap{position:absolute;right:var(--pad);bottom:12px;margin:0;font:12px/1.4 var(--mono);color:var(--mute);text-align:right}
+.cap i{font-style:normal;display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 5px 0 12px;vertical-align:-1px}
+footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+@media (max-width:860px){
+  main{grid-template-columns:minmax(0,1fr);grid-template-areas:"id" "viz" "xp"}
+  .id,.xp{padding-right:var(--pad)}
+  .viz{height:46vh;min-height:280px;margin-top:8px}
+  .cap{left:var(--pad);text-align:left}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="mark" href="/">maxc.dev</a>
+  <nav aria-label="Profiles">
+    <a href="https://github.com/maxc-dev/" target="_blank" rel="noopener noreferrer">GitHub <svg class="ar" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a>
+    <a href="https://www.linkedin.com/in/mxcr/" target="_blank" rel="noopener noreferrer">LinkedIn <svg class="ar" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a>
+  </nav>
+</header>
+
+<main>
+  <section class="id">
+    <h1>Max<br>Carter</h1>
+    <p class="role">Building FX trading systems in Rust.</p>
+  </section>
+
+  <section class="xp" aria-labelledby="xp-h">
+    <h2 id="xp-h">Experience</h2>
+    <ol>
+      <li><span class="when">Now</span><div><b>Rust Systems Engineer</b><span class="at">FX Trading Systems</span></div></li>
+      <li><span class="when">Placement</span><div><b>Technology Intern</b><span class="at">Nomura</span></div></li>
+      <li class="edu"><span class="when">Degree</span><div><b>BSc Computer Science, First Class Honours</b><span class="at">University of Surrey</span></div></li>
+    </ol>
+  </section>
+
+  <div class="viz">
+    <canvas id="c" aria-label="3D order book: bid and ask depth over the last few seconds, simulated" role="img"></canvas>
+    <p class="cap">EUR/USD book over time, simulated<i style="background:var(--bid)"></i>Bids<i style="background:var(--ask)"></i>Asks</p>
+  </div>
+</main>
+
+<footer><span>&copy; <span id="yr">2026</span> Max Carter</span><span>Drag your pointer across the book to tilt it</span></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cv = document.getElementById('c');
+
+  const C = 64, M = 46, SX = .26, SZ = .3, BW = .2, BD = .22, HMAX = 3.4, STEP = 150;
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true}); } catch (e) { cv.parentNode.hidden = true; }
+
+  if (renderer) {
+    renderer.setClearColor(0xffffff, 1);
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0xffffff, 1, 2);
+    const cam = new THREE.PerspectiveCamera(30, 1, .1, 200);
+    const target = new THREE.Vector3(0, HMAX * .3, -(M * SZ) / 2 + .2);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xc9d0e6, .85));
+    const sun = new THREE.DirectionalLight(0xffffff, .55); sun.position.set(-4, 10, 6); scene.add(sun);
+
+    const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({color: 0xffffff}), C * M);
+    scene.add(mesh);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(C * SX + 1.2, M * SZ + 1), new THREE.MeshBasicMaterial({color: 0xf3f4f7}));
+    floor.rotation.x = -Math.PI / 2; floor.position.set(0, -.005, -(M * SZ) / 2 + .3); scene.add(floor);
+
+    const BID = new THREE.Color(0x2346ff), ASK = new THREE.Color(0xff5a1f);
+    const dummy = new THREE.Object3D();
+
+    // per-level resting size, evolving; one row = cumulative depth either side of the mid
+    const L = C;
+    const lvl = i => (.5 + Math.random() * 1.5) * (1 + i * .05) * (Math.random() < .05 ? 2.6 : 1);
+    const book = {b: Array.from({length: L}, (_, i) => lvl(i)), a: Array.from({length: L}, (_, i) => lvl(i))};
+    let mid = C / 2;
+    function snapshot() {
+      for (const side of [book.b, book.a]) for (let j = 0; j < 5; j++) { const i = Math.floor(Math.random() ** 1.5 * L); side[i] += (lvl(i) - side[i]) * .8; }
+      if (Math.random() < .18) mid = Math.max(C * .35, Math.min(C * .65, mid + (Math.random() < .5 ? -1 : 1)));
+      const h = new Float32Array(C), side = new Uint8Array(C);
+      let cb = 0, ca = 0;
+      for (let k = 0; k < C; k++) { const c = Math.floor(mid) - 1 - k; if (c < 0) break; cb += book.b[k]; h[c] = cb; side[c] = 0; }
+      for (let k = 0; k < C; k++) { const c = Math.floor(mid) + k; if (c >= C) break; ca += book.a[k]; h[c] = ca; side[c] = 1; }
+      return {h, side};
+    }
+    const rows = []; for (let r = 0; r < M; r++) rows.push(snapshot());
+    let scale = 0;
+    const colorRows = () => rows.forEach((row, r) => { for (let c = 0; c < C; c++) mesh.setColorAt(r * C + c, row.side[c] ? ASK : BID); });
+    colorRows();
+
+    function place(frac, grow) {
+      let mx = 0; for (const row of rows) for (let c = 0; c < C; c++) mx = Math.max(mx, row.h[c]);
+      scale = scale ? scale + (mx - scale) * .05 : mx;
+      for (let r = 0; r < M; r++) {
+        const row = rows[r], z = -(r + frac) * SZ, k = r === 0 ? frac : 1;
+        for (let c = 0; c < C; c++) {
+          const hh = Math.max(.002, row.h[c] / scale * HMAX * k * grow);
+          dummy.position.set((c - (C - 1) / 2) * SX, hh / 2, z);
+          dummy.scale.set(BW, hh, BD);
+          dummy.updateMatrix();
+          mesh.setMatrixAt(r * C + c, dummy.matrix);
+        }
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+
+    let W = 0, H = 0, px = 0, py = 0, tx = 0, ty = 0;
+    // pull the camera back until every corner of the book sits inside the frame
+    const ANG = -.5, ELEV = .42;
+    let RAD = 20;
+    const corners = [];
+    for (const x of [-1, 1]) for (const y of [0, HMAX]) for (const z of [.4, -M * SZ]) corners.push(new THREE.Vector3(x * C * SX / 2, y, z));
+    function aim(ang, rad, lift) {
+      cam.position.set(target.x + Math.sin(ang) * rad * Math.cos(ELEV), target.y + rad * Math.sin(ELEV) + lift, target.z + Math.cos(ang) * rad * Math.cos(ELEV));
+      cam.lookAt(target);
+    }
+    function fit() {
+      const v = new THREE.Vector3();
+      for (RAD = 10; RAD < 80; RAD += .5) {
+        aim(ANG, RAD, 0); cam.updateMatrixWorld();
+        if (corners.every(c => { v.copy(c).project(cam); return Math.abs(v.x) < (W < 600 ? 1.1 : .95) && v.y < .8 && v.y > -.92; })) break;
+      }
+    }
+    function size() {
+      W = cv.clientWidth; H = cv.clientHeight;
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+      renderer.setSize(W, H, false);
+      cam.aspect = W / H; cam.updateProjectionMatrix();
+      fit();
+      scene.fog.near = RAD - 2; scene.fog.far = RAD + M * SZ * .75;
+    }
+    const ro = new ResizeObserver(() => { size(); if (reduce) frame(performance.now()); });
+    ro.observe(cv);
+    addEventListener('pointermove', e => { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; });
+
+    let last = performance.now(), acc = 0, t0 = last;
+    function frame(now) {
+      const dt = Math.min(100, now - last); last = now;
+      if (!reduce) {
+        acc += dt;
+        while (acc >= STEP) { acc -= STEP; rows.pop(); rows.unshift(snapshot()); colorRows(); mesh.instanceColor.needsUpdate = true; }
+      }
+      px += (tx - px) * .04; py += (ty - py) * .04;
+      const t = (now - t0) / 1000, grow = reduce ? 1 : 1 - Math.pow(1 - Math.min(1, t / 1.6), 3);
+      aim(ANG + (reduce ? 0 : Math.sin(t * .12) * .1) + px * .35, RAD, -py * 3);
+      place(reduce ? 0 : acc / STEP, grow);
+      renderer.render(scene, cam);
+      if (!reduce) requestAnimationFrame(frame);
+    }
+    size();
+    requestAnimationFrame(frame);
+  }
+}
+</script>
+</body>
+</html>

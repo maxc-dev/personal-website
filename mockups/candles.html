@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Max Carter | Rust Systems Engineer</title>
-<meta name="description" content="Max Carter - Rust systems engineer working in FX trading systems. BSc Computer Science, First Class Honours.">
+<meta name="description" content="Max Carter - Rust Systems Engineer working on FX Trading Systems. BSc Computer Science, First Class Honours.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -21,11 +21,16 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .ohlc i{font-style:normal;color:var(--ink)}
 .ohlc .u{color:var(--up)}.ohlc .d{color:var(--dn)}
 .scrim{position:fixed;inset:0;background:radial-gradient(130% 80% at 0% 100%,rgba(10,10,11,.97) 30%,rgba(10,10,11,.7) 50%,rgba(10,10,11,0) 72%);pointer-events:none}
-@media (max-width:640px){.scrim{background:linear-gradient(to top,rgba(10,10,11,.97) 32%,rgba(10,10,11,.7) 50%,rgba(10,10,11,0) 68%)}}
+@media (max-width:640px){.scrim{background:linear-gradient(to top,rgba(10,10,11,.98) 45%,rgba(10,10,11,.75) 62%,rgba(10,10,11,0) 80%)}}
 main{position:fixed;left:0;bottom:0;padding:0 clamp(16px,3vw,28px) clamp(20px,5vh,48px);max-width:760px;pointer-events:none}
-h1{margin:0;font-size:clamp(3rem,10vw,7.5rem);line-height:.92;font-weight:600;letter-spacing:-.045em}
-p{margin:18px 0 0;font-size:clamp(16px,1.9vw,19px);color:#c9c8c3}
-p span{color:var(--mute)}
+h1{margin:0;font-size:clamp(3rem,9vw,7rem);line-height:.92;font-weight:600;letter-spacing:-.045em}
+.lede{margin:14px 0 0;font-size:clamp(17px,1.9vw,20px);color:#d6d5d0}
+dl{margin:22px 0 0;display:grid;gap:8px}
+dl div{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:12px;align-items:baseline}
+dt{font:12px/1.4 var(--mono);color:var(--mute)}
+dd{margin:0;font-size:15px;color:#c9c8c3}
+dd b{color:var(--ink);font-weight:500}
+@media (max-width:640px){dl div{grid-template-columns:5.5em minmax(0,1fr)}}
 nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px;pointer-events:auto}
 nav a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid #2b2c30;border-radius:6px;background:rgba(18,18,20,.8);text-decoration:none;font-weight:500;transition:border-color .15s,color .15s}
 nav a:hover,nav a:focus-visible{border-color:var(--ink);outline:none}
@@ -42,7 +47,12 @@ small{display:block;margin-top:22px;font:12px var(--mono);color:var(--mute)}
 <div class="scrim"></div>
 <main>
   <h1>Max Carter</h1>
-  <p>Rust systems engineer, FX trading systems.<br><span>BSc Computer Science, First Class Honours.</span></p>
+  <p class="lede">Building FX trading systems in Rust.</p>
+  <dl>
+    <div><dt>Now</dt><dd><b>Rust Systems Engineer</b> · FX Trading Systems</dd></div>
+    <div><dt>Placement</dt><dd><b>Technology Intern</b> · Nomura</dd></div>
+    <div><dt>Degree</dt><dd>BSc Computer Science, First Class Honours · University of Surrey</dd></div>
+  </dl>
   <nav aria-label="Profiles">
     <a href="https://github.com/maxc-dev/" target="_blank" rel="noopener noreferrer">GitHub <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a>
     <a href="https://www.linkedin.com/in/mxcr/" target="_blank" rel="noopener noreferrer">LinkedIn <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a>
@@ -80,8 +90,10 @@ small{display:block;margin-top:22px;font:12px var(--mono);color:var(--mute)}
   });
   ro.observe(cv);
 
-  const Y = v => 56 + (hi - v) / (hi - lo) * (H - BX - 56 - 24);
-  const V = y => hi - (y - 56) / (H - BX - 56 - 24) * (hi - lo);
+  // on phones the text covers the lower half, so the chart lives in the top half
+  const AB = () => (W < 640 ? Math.round(H * .56) : H);
+  const Y = v => 56 + (hi - v) / (hi - lo) * (AB() - BX - 56 - 24);
+  const V = y => hi - (y - 56) / (AB() - BX - 56 - 24) * (hi - lo);
   const clock = n => { const d = new Date(Date.now() - n * PERIOD); return d.toTimeString().slice(0, 8); };
   const f2 = v => v.toFixed(2);
 
@@ -112,7 +124,7 @@ small{display:block;margin-top:22px;font:12px var(--mono);color:var(--mute)}
     ctx.strokeStyle = GRID; ctx.lineWidth = 1; ctx.fillStyle = '#6e717a'; ctx.textAlign = 'left';
     for (let v = Math.ceil(lo / stepV) * stepV; v < hi; v += stepV) {
       const y = Math.round(Y(v)) + .5;
-      if (y > H - BX - 10 || y < 40) continue;
+      if (y > AB() - BX - 10 || y < 40) continue;
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke();
       ctx.fillText(f2(v), W - AX + 10, y + 4);
     }
@@ -122,10 +134,10 @@ small{display:block;margin-top:22px;font:12px var(--mono);color:var(--mute)}
     for (let i = vis.length - 1; i >= 0; i -= every) {
       const x = xOf(i);
       if (x < 30) break;
-      ctx.fillText(clock(vis.length - 1 - i), x, H - 9);
+      ctx.fillText(clock(vis.length - 1 - i), x, AB() - 9);
     }
     ctx.strokeStyle = '#1f2024';
-    ctx.beginPath(); ctx.moveTo(plotW + .5, 0); ctx.lineTo(plotW + .5, H); ctx.moveTo(0, H - BX + .5); ctx.lineTo(W, H - BX + .5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(plotW + .5, 0); ctx.lineTo(plotW + .5, AB()); ctx.moveTo(0, AB() - BX + .5); ctx.lineTo(W, AB() - BX + .5); ctx.stroke();
 
     // candles
     const bw = Math.max(3, Math.round(g * .62));
@@ -147,16 +159,16 @@ small{display:block;margin-top:22px;font:12px var(--mono);color:var(--mute)}
 
     // crosshair
     let shown = last, shownIdx = vis.length - 1;
-    if (hover && hover.x < plotW && hover.y < H - BX) {
+    if (hover && hover.x < plotW && hover.y < AB() - BX) {
       ctx.strokeStyle = '#4a4c52'; ctx.setLineDash([4, 4]);
       ctx.beginPath(); ctx.moveTo(0, Math.round(hover.y) + .5); ctx.lineTo(plotW, Math.round(hover.y) + .5);
-      ctx.moveTo(Math.round(hover.x) + .5, 0); ctx.lineTo(Math.round(hover.x) + .5, H - BX); ctx.stroke(); ctx.setLineDash([]);
+      ctx.moveTo(Math.round(hover.x) + .5, 0); ctx.lineTo(Math.round(hover.x) + .5, AB() - BX); ctx.stroke(); ctx.setLineDash([]);
       tag(hover.y, f2(V(hover.y)), '#2a2b30', '#f1f0ec');
       shownIdx = Math.max(0, Math.min(vis.length - 1, Math.round(vis.length - 1 - (plotW - g * .6 - hover.x) / g)));
       shown = vis[shownIdx];
       const tx = Math.min(plotW - 36, Math.max(36, hover.x));
-      ctx.fillStyle = '#2a2b30'; ctx.fillRect(tx - 36, H - BX + 1, 72, BX - 1);
-      ctx.fillStyle = '#f1f0ec'; ctx.textAlign = 'center'; ctx.fillText(clock(vis.length - 1 - shownIdx), tx, H - 9);
+      ctx.fillStyle = '#2a2b30'; ctx.fillRect(tx - 36, AB() - BX + 1, 72, BX - 1);
+      ctx.fillStyle = '#f1f0ec'; ctx.textAlign = 'center'; ctx.fillText(clock(vis.length - 1 - shownIdx), tx, AB() - 9);
     }
     return shown;
   }

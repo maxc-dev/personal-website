@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Max Carter | Rust Systems Engineer</title>
+<meta name="description" content="Max Carter - Rust Systems Engineer working on FX Trading Systems. BSc Computer Science, First Class Honours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#0a0a0b;--ink:#f1f0ec;--mute:#8d9098;--up:#ecebe6;--dn:#ff4d2e;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;--pad:clamp(16px,3vw,32px)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{position:relative;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.55 "Space Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+a{color:inherit}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.bar{position:fixed;top:0;left:0;right:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;padding:16px var(--pad);font:13px/1.4 var(--mono);color:var(--mute);pointer-events:none}
+.bar b{color:var(--ink);font-weight:500}
+.ohlc span{margin-right:10px}
+.ohlc i{font-style:normal;color:var(--ink)}
+.u{color:var(--up)!important}.d{color:var(--dn)!important}
+.tag{position:fixed;left:0;top:0;padding:3px 7px;border-radius:3px;font:500 12px/1.2 var(--mono);color:#0a0a0b;background:var(--up);pointer-events:none;transform:translate(14px,-50%);white-space:nowrap}
+.tag.d{background:var(--dn);color:#0a0a0b!important}
+.scrim{position:fixed;inset:0;background:radial-gradient(120% 85% at 0% 100%,rgba(10,10,11,.97) 32%,rgba(10,10,11,.72) 52%,rgba(10,10,11,0) 74%);pointer-events:none}
+main{position:fixed;left:0;bottom:0;padding:0 var(--pad) clamp(16px,4vh,40px);max-width:720px;pointer-events:none}
+h1{margin:0;font-size:clamp(3rem,9vw,7rem);line-height:.92;font-weight:600;letter-spacing:-.045em}
+.lede{margin:14px 0 0;font-size:clamp(17px,1.9vw,20px);color:#d6d5d0}
+dl{margin:22px 0 0;display:grid;gap:8px}
+dl div{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:12px;align-items:baseline}
+dt{font:12px/1.4 var(--mono);color:var(--mute)}
+dd{margin:0;font-size:15px;color:#c9c8c3}
+dd b{color:var(--ink);font-weight:500}
+nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;pointer-events:auto}
+nav a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid #2b2c30;border-radius:6px;background:rgba(18,18,20,.8);text-decoration:none;font-weight:500;transition:border-color .15s}
+nav a:hover,nav a:focus-visible{border-color:var(--ink);outline:none}
+nav svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
+small{display:block;margin-top:16px;font:12px var(--mono);color:var(--mute)}
+@media (max-width:640px){.scrim{background:linear-gradient(to top,rgba(10,10,11,.98) 45%,rgba(10,10,11,.75) 62%,rgba(10,10,11,0) 80%)}dl div{grid-template-columns:5.5em minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<div class="bar"><span><b>MAXC</b> · 1s · simulated</span><span class="ohlc" id="ohlc"></span></div>
+<span class="tag" id="tag" hidden></span>
+<div class="scrim"></div>
+<main>
+  <h1>Max Carter</h1>
+  <p class="lede">Building FX trading systems in Rust.</p>
+  <dl>
+    <div><dt>Now</dt><dd><b>Rust Systems Engineer</b> · FX Trading Systems</dd></div>
+    <div><dt>Placement</dt><dd><b>Technology Intern</b> · Nomura</dd></div>
+    <div><dt>Degree</dt><dd>BSc Computer Science, First Class Honours · University of Surrey</dd></div>
+  </dl>
+  <nav aria-label="Profiles">
+    <a href="https://github.com/maxc-dev/" target="_blank" rel="noopener noreferrer">GitHub <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a>
+    <a href="https://www.linkedin.com/in/mxcr/" target="_blank" rel="noopener noreferrer">LinkedIn <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a>
+  </nav>
+  <small>&copy; <span id="yr">2026</span> Max Carter</small>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cv = document.getElementById('c'), ohlcEl = document.getElementById('ohlc'), tagEl = document.getElementById('tag');
+  const N = 120, SP = .42, BW = .2, WW = .045, PERIOD = 1000;
+
+  // random walk with a little volatility clustering
+  let price = 100, vol = .06;
+  const step = () => {
+    vol = Math.max(.02, Math.min(.18, vol + (Math.random() - .5) * .01));
+    price += (Math.random() - .5) * vol + (100 - price) * .0008;
+  };
+  const candles = [];
+  const open = () => { candles.push({o: price, h: price, l: price, c: price}); if (candles.length > N + 4) candles.shift(); };
+  const tickInto = k => { step(); k.c = price; k.h = Math.max(k.h, price); k.l = Math.min(k.l, price); };
+  for (let i = 0; i < N; i++) { open(); const k = candles[candles.length - 1]; for (let j = 0; j < 12; j++) tickInto(k); }
+  open();
+
+  const f2 = v => v.toFixed(2);
+  let lastHtml = '';
+  function readout(k) {
+    const ch = (k.c / k.o - 1) * 100, cls = ch >= 0 ? 'u' : 'd';
+    const html = `<span>O <i>${f2(k.o)}</i></span><span>H <i>${f2(k.h)}</i></span><span>L <i>${f2(k.l)}</i></span><span>C <i class="${cls}">${f2(k.c)}</i></span><span class="${cls}">${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%</span>`;
+    if (html !== lastHtml) { ohlcEl.innerHTML = html; lastHtml = html; }
+  }
+
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true}); } catch (e) { cv.hidden = true; }
+
+  if (renderer) {
+    renderer.setClearColor(0x0a0a0b, 1);
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0x0a0a0b, 8, 34);
+    const cam = new THREE.PerspectiveCamera(38, 1, .1, 120);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x222428, .75));
+    const key = new THREE.DirectionalLight(0xffffff, .8); key.position.set(4, 9, 6); scene.add(key);
+
+    const UP = new THREE.Color(0xecebe6), DN = new THREE.Color(0xff4d2e);
+    const box = new THREE.BoxGeometry(1, 1, 1), mat = new THREE.MeshLambertMaterial({color: 0xffffff});
+    const bodies = new THREE.InstancedMesh(box, mat, N + 2), wicks = new THREE.InstancedMesh(box, mat, N + 2);
+    scene.add(bodies, wicks);
+    const grid = new THREE.GridHelper(90, 180, 0x1f2024, 0x16171a); grid.position.set(-20, 0, 0); scene.add(grid);
+    const line = new THREE.Mesh(new THREE.BoxGeometry(80, .015, .015), new THREE.MeshBasicMaterial({color: 0xecebe6, transparent: true, opacity: .45}));
+    scene.add(line);
+
+    let lo = 0, hi = 0;
+    const Y = p => .5 + (p - lo) / (hi - lo) * 4.6;
+    const dummy = new THREE.Object3D();
+    const put = (mesh, i, x, a, b, w) => {
+      const y0 = Math.min(Y(a), Y(b)), y1 = Math.max(Y(a), Y(b)), h = Math.max(.025, y1 - y0);
+      dummy.position.set(x, y0 + h / 2, 0); dummy.scale.set(w, h, w); dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+    };
+
+    function place(frac) {
+      const vis = candles.slice(-N);
+      let mn = Infinity, mx = -Infinity;
+      for (const k of vis.slice(-60)) { mn = Math.min(mn, k.l); mx = Math.max(mx, k.h); }
+      const pad = (mx - mn) * .15 || 1;
+      if (!lo) { lo = mn - pad; hi = mx + pad; }
+      lo += (mn - pad - lo) * .05; hi += (mx + pad - hi) * .05;
+      vis.forEach((k, i) => {
+        const x = -(vis.length - 1 - i + frac) * SP, col = k.c >= k.o ? UP : DN;
+        put(bodies, i, x, k.o, k.c, BW); put(wicks, i, x, k.l, k.h, WW);
+        bodies.setColorAt(i, col); wicks.setColorAt(i, col);
+      });
+      bodies.count = wicks.count = vis.length;
+      for (const m of [bodies, wicks]) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
+      const last = vis[vis.length - 1], up = last.c >= last.o;
+      line.position.set(-40 + 1, Y(last.c), 0);
+      line.material.color.set(up ? 0xecebe6 : 0xff4d2e);
+      return {last, x: -frac * SP, y: Y(last.c), up};
+    }
+
+    let W = 0, H = 0, px = 0, py = 0, tx = 0, ty = 0;
+    const size = () => {
+      W = cv.clientWidth; H = cv.clientHeight;
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+      renderer.setSize(W, H, false);
+      cam.aspect = W / H; cam.fov = W / H < 1 ? 50 : 38; cam.updateProjectionMatrix();
+    };
+    const ro = new ResizeObserver(() => { size(); if (reduce) frame(performance.now()); });
+    ro.observe(cv);
+    addEventListener('pointermove', e => { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; });
+
+    const v = new THREE.Vector3(), AIM = new THREE.Vector3(-1.6, 2.8, 0);
+    let t0 = performance.now(), lastTick = 0;
+    function frame(now) {
+      if (!reduce) {
+        if (now - lastTick > 70) { lastTick = now; tickInto(candles[candles.length - 1]); }
+        if (now - t0 >= PERIOD) { t0 = now; open(); }
+      }
+      px += (tx - px) * .05; py += (ty - py) * .05;
+      const narrow = W / H < 1;
+      // look at the newest candles from the front-right, then slide that point to a fixed spot on screen
+      const [ax, dx, dy, dz, sx, sy] = narrow ? [-.9, 3, 2.4, 8.2, .56, .27] : [-1.6, 6.2, 2, 7.2, .72, .37];
+      AIM.x = ax;
+      cam.position.set(AIM.x + dx + px * 2, AIM.y + dy - py * 1.6, AIM.z + dz);
+      cam.lookAt(AIM);
+      cam.setViewOffset(W, H, (.5 - sx) * W, (.5 - sy) * H, W, H);
+      const s = place(reduce ? 0 : Math.min(1, (now - t0) / PERIOD));
+      renderer.render(scene, cam);
+      readout(s.last);
+      v.set(s.x + BW, s.y, 0).project(cam);
+      tagEl.hidden = false;
+      tagEl.textContent = f2(s.last.c);
+      tagEl.className = 'tag' + (s.up ? '' : ' d');
+      tagEl.style.left = ((v.x + 1) / 2 * W) + 'px';
+      tagEl.style.top = ((1 - v.y) / 2 * H) + 'px';
+      if (!reduce) requestAnimationFrame(frame);
+    }
+    size();
+    requestAnimationFrame(frame);
+  } else {
+    readout(candles[candles.length - 1]);
+  }
+}
+</script>
+</body>
+</html>
