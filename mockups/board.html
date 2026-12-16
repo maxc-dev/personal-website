@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Max Carter | Rust Systems Engineer</title>
+<meta name="description" content="Max Carter - Rust systems engineer working in FX trading systems. BSc Computer Science, First Class Honours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@500;600&family=Inter:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dcddd8,#0c0c0d);--ink:light-dark(#141414,#ecebe7);--mute:light-dark(#55575c,#8b8d93);--board:#121212;--flap:#232323;--flap2:#1c1c1c;--char:#f3f1ea;--up:#4fd18b;--dn:#ff6a4d;--fs:clamp(10px,calc((100vw - 76px) / 22.4),36px)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:1fr auto;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+main{display:grid;place-content:center;justify-items:center;gap:28px;padding:40px 16px 24px}
+.board{padding:calc(var(--fs) * .7);border-radius:14px;background:var(--board);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 40px 80px -30px rgba(0,0,0,.55),0 0 0 1px light-dark(transparent,#222);font:600 var(--fs)/1 "Roboto Mono",ui-monospace,Menlo,monospace}
+.grp+.grp{margin-top:calc(var(--fs) * .8)}
+.lbl{margin:0 0 calc(var(--fs) * .3) calc(var(--fs) * .06);font:500 max(11px,calc(var(--fs) * .42))/1.2 Inter,system-ui,sans-serif;color:#8b8d93}
+.row{display:flex;gap:calc(var(--fs) * .1)}
+.row+.row{margin-top:calc(var(--fs) * .12)}
+.f{position:relative;display:grid;place-items:center;width:calc(var(--fs) * .9);height:calc(var(--fs) * 1.32);border-radius:calc(var(--fs) * .1);background:linear-gradient(var(--flap) 0 50%,var(--flap2) 50%);color:var(--char);overflow:hidden}
+.f::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.75)}
+.f i{position:absolute;left:0;right:0;top:0;height:50%;background:var(--flap);transform-origin:50% 100%;opacity:0}
+.f.u{color:var(--up)}.f.d{color:var(--dn)}
+.dim .f{color:#a6a49d}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+nav a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:8px;background:var(--board);color:var(--char);text-decoration:none;font:500 15px/1 Inter,system-ui,sans-serif;transition:transform .15s,box-shadow .15s}
+nav a:hover,nav a:focus-visible{transform:translateY(-2px);box-shadow:0 10px 24px -10px rgba(0,0,0,.6);outline:none}
+nav a:focus-visible{box-shadow:0 0 0 3px light-dark(#141414,#ecebe7)}
+nav svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
+footer{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;padding:14px 16px 20px;font-size:13px;color:var(--mute)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+  <h1 class="sr">Max Carter, Rust systems engineer, FX trading systems. BSc Computer Science, First Class Honours.</h1>
+  <div class="board" aria-hidden="true">
+    <div class="grp dim"><div class="row" data-row="clock"></div></div>
+    <div class="grp">
+      <div class="row" data-row="0"></div>
+      <div class="row" data-row="1"></div>
+      <div class="row" data-row="2"></div>
+      <div class="row" data-row="3"></div>
+    </div>
+    <div class="grp">
+      <p class="lbl">Rates, simulated</p>
+      <div class="row" data-row="r0"></div>
+      <div class="row" data-row="r1"></div>
+      <div class="row" data-row="r2"></div>
+    </div>
+  </div>
+  <nav aria-label="Profiles">
+    <a href="https://github.com/maxc-dev/" target="_blank" rel="noopener noreferrer">GitHub <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a>
+    <a href="https://www.linkedin.com/in/mxcr/" target="_blank" rel="noopener noreferrer">LinkedIn <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a>
+  </nav>
+</main>
+<footer><span>&copy; <span id="yr">2026</span> Max Carter</span></footer>
+
+<script>
+{
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const COLS = 22;
+  const DRUM = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.:/-+%·▲▼';
+  const DIGITS = '0123456789';
+
+  // build the cells
+  const rows = {};
+  for (const el of document.querySelectorAll('[data-row]')) {
+    el.innerHTML = '<span class="f"><span class="c"> </span><i></i></span>'.repeat(COLS);
+    rows[el.dataset.row] = [...el.children].map(f => ({f, c: f.firstChild, lid: f.lastChild, cur: ' ', tgt: ' ', next: 0}));
+  }
+
+  const active = new Set();
+  function show(cell, ch) {
+    cell.cur = ch;
+    cell.c.textContent = ch;
+    cell.f.classList.toggle('u', ch === '▲');
+    cell.f.classList.toggle('d', ch === '▼');
+  }
+  function set(key, text, delay = 0, intro = false) {
+    const t = text.toUpperCase().padEnd(COLS).slice(0, COLS);
+    const now = performance.now();
+    rows[key].forEach((cell, i) => {
+      const ch = DRUM.includes(t[i]) ? t[i] : ' ';
+      if (ch === cell.tgt && (ch === cell.cur || active.has(cell))) return;
+      cell.tgt = ch;
+      if (reduce) { show(cell, ch); return; }
+      if (intro && cell.cur !== ch) cell.skip = 5 + Math.floor(Math.random() * 10);
+      if (cell.cur !== ch && !active.has(cell)) { cell.next = now + delay + i * 22 + Math.random() * 90; active.add(cell); }
+    });
+  }
+  function advance(cell) {
+    const drum = DIGITS.includes(cell.cur) && DIGITS.includes(cell.tgt) ? DIGITS : DRUM;
+    let i = drum.indexOf(cell.cur);
+    // on first load, start a short way before the target rather than flipping the whole drum
+    if (cell.skip) { i = (drum.indexOf(cell.tgt) - cell.skip + drum.length) % drum.length; cell.skip = 0; }
+    show(cell, drum[(i + 1) % drum.length]);
+    cell.lid.animate([{opacity: 1, transform: 'perspective(60px) rotateX(0deg)'}, {opacity: 1, transform: 'perspective(60px) rotateX(-90deg)'}], {duration: 55, easing: 'ease-in'});
+  }
+  function loop(now) {
+    for (const cell of active) {
+      if (now < cell.next) continue;
+      advance(cell);
+      if (cell.cur === cell.tgt) active.delete(cell);
+      else cell.next = now + 38 + Math.random() * 22;
+    }
+    requestAnimationFrame(loop);
+  }
+
+  // content
+  const lines = ['Max Carter', 'Rust systems engineer', 'FX trading systems', 'BSc CS · First class'];
+  const pad2 = n => String(n).padStart(2, '0');
+  const clock = () => { const d = new Date(); return 'maxc.dev'.padEnd(COLS - 8) + `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`; };
+
+  const pairs = [['EUR/USD', 1.08423, 5], ['GBP/USD', 1.27134, 5], ['USD/JPY', 151.324, 3]].map(([s, px, dp]) => ({s, open: px, px, dp}));
+  const rate = q => {
+    const ch = (q.px / q.open - 1) * 100;
+    return `${q.s} ${q.px.toFixed(q.dp)} ${ch >= 0 ? '▲' : '▼'}${Math.abs(ch).toFixed(2)}%`;
+  };
+
+  set('clock', clock(), 0, true);
+  lines.forEach((l, i) => set(String(i), l, 200 + i * 140, true));
+  pairs.forEach((q, i) => set('r' + i, rate(q), 800 + i * 140, true));
+  if (!reduce) requestAnimationFrame(loop);
+
+  setInterval(() => set('clock', clock()), 1000);
+  if (!reduce) setInterval(() => {
+    const i = Math.floor(Math.random() * pairs.length), q = pairs[i];
+    q.px *= 1 + (Math.random() - .5) * .0009;
+    set('r' + i, rate(q));
+  }, 2200);
+}
+</script>
+</body>
+</html>

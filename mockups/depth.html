@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Max Carter | Rust Systems Engineer</title>
+<meta name="description" content="Max Carter - Rust systems engineer working in FX trading systems. BSc Computer Science, First Class Honours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#ffffff;--ink:#0d0d0f;--mute:#6b6e76;--line:#e7e7ea;--bid:#2346ff;--ask:#ff5a1f;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto auto 1fr auto;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+.wrap{width:100%;max-width:1240px;margin:0 auto;padding-inline:clamp(16px,4vw,40px)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:18px}
+.mark{font:500 14px/1 var(--mono);text-decoration:none}
+header nav{display:flex;gap:6px}
+header nav a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;text-decoration:none;font-weight:500;font-size:15px;transition:background .15s}
+header nav a:hover,header nav a:focus-visible{background:#f0f0f3;outline:none}
+header nav a:focus-visible{box-shadow:0 0 0 2px var(--bid)}
+header nav svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
+.hero{padding-block:clamp(24px,6vh,72px) 8px}
+h1{margin:0;font-size:clamp(3.2rem,12.5vw,10rem);line-height:.88;font-weight:600;letter-spacing:-.055em}
+h1 span{display:inline-block;animation:rise .9s cubic-bezier(.2,.7,.1,1) both}
+h1 span+span{animation-delay:.08s}
+@keyframes rise{from{transform:translateY(.35em);opacity:0}}
+.sub{display:flex;flex-wrap:wrap;gap:4px 28px;margin:22px 0 0;font-size:clamp(16px,2vw,19px);color:var(--ink)}
+.sub span:last-child{color:var(--mute)}
+.book{position:relative;min-height:300px;margin-top:clamp(16px,4vh,40px)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.mid{position:absolute;left:50%;top:14px;transform:translateX(-50%);text-align:center;white-space:nowrap;font-family:var(--mono);pointer-events:none;background:#fff;padding:4px 10px;border-radius:6px}
+.mid b{display:block;font-size:clamp(18px,2.2vw,24px);font-weight:500;letter-spacing:-.02em}
+.mid small{font-size:13px;color:var(--mute)}
+.side{position:absolute;top:18px;font:500 13px/1 var(--mono);pointer-events:none}
+.side.b{left:clamp(16px,4vw,40px);color:var(--bid)}
+.side.a{right:clamp(16px,4vw,40px);color:var(--ask)}
+.tip{position:absolute;top:0;padding:6px 9px;border-radius:6px;background:var(--ink);color:#fff;font:12px/1.4 var(--mono);white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-50%,-120%);transition:opacity .12s}
+.tip.on{opacity:1}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;padding-block:14px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){h1 span{animation:none}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <a class="mark" href="/">maxc.dev</a>
+  <nav aria-label="Profiles">
+    <a href="https://github.com/maxc-dev/" target="_blank" rel="noopener noreferrer">GitHub <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a>
+    <a href="https://www.linkedin.com/in/mxcr/" target="_blank" rel="noopener noreferrer">LinkedIn <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a>
+  </nav>
+</header>
+
+<section class="wrap hero">
+  <h1><span>Max</span> <span>Carter</span></h1>
+  <p class="sub"><span>Rust systems engineer, FX trading systems.</span><span>BSc Computer Science, First Class Honours.</span></p>
+</section>
+
+<section class="book" aria-label="Animated EUR/USD order book depth chart, simulated">
+  <canvas id="c"></canvas>
+  <span class="side b">Bids</span>
+  <span class="side a">Asks</span>
+  <div class="mid"><b id="px">1.08423</b><small id="sp">EUR/USD · spread 0.2 pips</small></div>
+  <div class="tip" id="tip"></div>
+</section>
+
+<footer class="wrap">
+  <span>&copy; <span id="yr">2026</span> Max Carter</span>
+  <span>Order book is simulated. Hover to inspect a level.</span>
+</footer>
+
+<script>
+{
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const pxEl = document.getElementById('px'), spEl = document.getElementById('sp'), tip = document.getElementById('tip');
+  const BID = '#2346ff', ASK = '#ff5a1f';
+  const N = 48, STEP = 0.00002, PIP = 0.0001, TOP = 64;
+
+  let mid = 1.08423, spread = 0.00002;
+  const lvl = i => (0.5 + Math.random() * 1.6) * (1 + i * 0.05) * (Math.random() < 0.06 ? 3 : 1);
+  const mk = () => Array.from({length: N}, (_, i) => { const v = lvl(i); return {sz: v, t: v}; });
+  const bids = mk(), asks = mk();
+  let W = 0, H = 0, dpr = 1, maxY = 0, prog = reduce ? 1 : 0, hoverX = null;
+
+  const span = () => N * STEP + spread / 2;
+  const X = p => W / 2 + (p - mid) / span() * (W / 2);
+  const P = x => mid + (x - W / 2) / (W / 2) * span();
+  const cum = side => { let s = 0; return side.map(l => (s += l.sz)); };
+  const base = () => H - 28;
+  const Y = v => base() - (v / maxY) * (base() - TOP) * (1 - (1 - prog) ** 3);
+
+  // stepped cumulative depth for one side, running flat to the canvas edge
+  function trace(cv_, dir) {
+    const start = mid + dir * spread / 2;
+    ctx.beginPath();
+    ctx.moveTo(X(start), base());
+    let p = start, y = base();
+    for (let i = 0; i < N; i++) {
+      y = Y(cv_[i]);
+      ctx.lineTo(X(p), y);
+      p = start + dir * (i + 1) * STEP;
+      ctx.lineTo(X(p), y);
+    }
+    ctx.lineTo(dir < 0 ? 0 : W, y);
+  }
+
+  function draw() {
+    if (!W) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const cb = cum(bids), ca = cum(asks), b = base();
+    const target = Math.max(cb[N - 1], ca[N - 1]) * 1.08;
+    maxY = maxY ? maxY + (target - maxY) * 0.04 : target;
+
+    // price axis
+    ctx.strokeStyle = '#e7e7ea'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, b + .5); ctx.lineTo(W, b + .5); ctx.stroke();
+    ctx.fillStyle = '#7d8088'; ctx.font = '11px "IBM Plex Mono", monospace'; ctx.textAlign = 'center';
+    const ticks = W < 560 ? 3 : 5;
+    for (let i = 0; i < ticks; i++) {
+      const x = Math.round(W * (i + .5) / ticks);
+      ctx.fillRect(x, b, 1, 4);
+      ctx.fillText(P(x).toFixed(5), x, b + 18);
+    }
+    // mid line
+    ctx.setLineDash([3, 4]); ctx.strokeStyle = '#c9cad0';
+    ctx.beginPath(); ctx.moveTo(W / 2 + .5, 70); ctx.lineTo(W / 2 + .5, b); ctx.stroke(); ctx.setLineDash([]);
+
+    for (const [c, dir, col] of [[cb, -1, BID], [ca, 1, ASK]]) {
+      trace(c, dir);
+      ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
+      ctx.lineTo(dir < 0 ? 0 : W, b); ctx.lineTo(X(mid + dir * spread / 2), b); ctx.closePath();
+      ctx.globalAlpha = .1; ctx.fillStyle = col; ctx.fill(); ctx.globalAlpha = 1;
+    }
+
+    if (hoverX === null) return;
+    const p = P(hoverX), isBid = p < mid, dir = isBid ? -1 : 1;
+    const start = mid + dir * spread / 2, inside = isBid ? p <= start : p >= start;
+    const k = Math.min(N - 1, Math.floor(Math.abs(p - start) / STEP));
+    const v = inside ? (isBid ? cb : ca)[k] : 0, y = Y(v), col = isBid ? BID : ASK;
+    ctx.strokeStyle = col; ctx.globalAlpha = .45; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(Math.round(hoverX) + .5, TOP); ctx.lineTo(Math.round(hoverX) + .5, b); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.fillStyle = '#fff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(hoverX, y, 4.5, 0, 7); ctx.fill(); ctx.stroke();
+    tip.textContent = `${p.toFixed(5)} · ${v.toFixed(1)}M ${isBid ? 'bid' : 'offered'}`;
+    tip.style.left = Math.min(W - 100, Math.max(100, hoverX)) + 'px';
+    tip.style.top = (y - 8) + 'px';
+  }
+
+  const ro = new ResizeObserver(() => {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    draw();
+  });
+  ro.observe(cv);
+
+  cv.addEventListener('pointermove', e => {
+    hoverX = e.clientX - cv.getBoundingClientRect().left;
+    tip.classList.add('on');
+    if (reduce) draw();
+  });
+  cv.addEventListener('pointerleave', () => { hoverX = null; tip.classList.remove('on'); if (reduce) draw(); });
+
+  function label() {
+    pxEl.textContent = mid.toFixed(5);
+    spEl.textContent = `EUR/USD · spread ${(spread / PIP).toFixed(1)} pips`;
+  }
+
+  let last = performance.now(), acc = 0, lastMid = 0;
+  function frame(now) {
+    const dt = Math.min(100, now - last); last = now; acc += dt;
+    prog = Math.min(1, prog + dt / 1400);
+    while (acc > 90) {
+      acc -= 90;
+      for (let j = 0; j < 4; j++) {
+        const side = Math.random() < .5 ? bids : asks, i = Math.floor(Math.random() ** 1.6 * N);
+        side[i].t = lvl(i);
+      }
+    }
+    if (now - lastMid > 1100) {
+      lastMid = now;
+      const r = Math.random();
+      if (r < .35) mid += STEP / 2; else if (r < .7) mid -= STEP / 2;
+      spread = (1 + Math.floor(Math.random() * 3)) * 0.00001;
+      label();
+    }
+    for (const l of bids) l.sz += (l.t - l.sz) * .07;
+    for (const l of asks) l.sz += (l.t - l.sz) * .07;
+    draw();
+    requestAnimationFrame(frame);
+  }
+  label();
+  if (reduce) draw(); else requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

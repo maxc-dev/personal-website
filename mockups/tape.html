@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Max Carter | Rust Systems Engineer</title>
+<meta name="description" content="Max Carter - Rust systems engineer working in FX trading systems. BSc Computer Science, First Class Honours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#0b0c0e;--panel:#111317;--line:#1f2228;--ink:#e9e7e2;--mute:#7c818b;--up:#3fd69a;--dn:#ff6161;--accent:#e06c3f}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;grid-template-columns:minmax(0,1fr);background:var(--bg);color:var(--ink);font:15px/1.65 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+
+/* ticker tapes */
+.tape{overflow:hidden;white-space:nowrap;background:var(--panel);border-bottom:1px solid var(--line);font-size:13px}
+.tape.bottom{border-top:1px solid var(--line);border-bottom:0}
+.track{display:inline-flex;animation:run 90s linear infinite;will-change:transform}
+.bottom .track{animation-direction:reverse;animation-duration:110s}
+.tape:hover .track{animation-play-state:paused}
+@keyframes run{to{transform:translateX(-50%)}}
+.q{display:inline-flex;gap:.7em;padding:.6em 1.3em;border-right:1px solid var(--line)}
+.q b{font-weight:500}
+.q .p{color:var(--mute);transition:color .8s}
+.q .p.u{color:var(--up);transition:none}
+.q .p.d{color:var(--dn);transition:none}
+.q .c.u{color:var(--up)}.q .c.d{color:var(--dn)}
+
+/* terminal */
+main{display:grid;place-items:center;padding:clamp(28px,6vw,72px) 20px}
+.term{width:fit-content;max-width:100%}
+.ln{margin:0}
+.ln.wait{visibility:hidden}
+.ps{color:var(--accent);margin-right:.6em;user-select:none}
+.dim{color:var(--mute)}
+h1{margin:.08em 0 .35em;font-size:clamp(2.4rem,9vw,4.6rem);line-height:1.05;font-weight:700;letter-spacing:-.04em}
+.cur{display:none;width:.55em;height:1.05em;margin-left:.12em;vertical-align:-.15em;background:var(--accent);animation:blink 1.05s steps(1) infinite}
+.typing .cur,.last .cur{display:inline-block}
+h1 .cur{width:.5em;height:.82em;vertical-align:-.04em}
+@keyframes blink{50%{opacity:0}}
+pre{margin:.35em 0 1.6em;padding:0;font:inherit;white-space:pre-wrap}
+.k{color:var(--mute)}.s{color:var(--ink)}.h{color:var(--accent)}
+nav{display:flex;flex-wrap:wrap;gap:12px;margin:.5em 0 1.6em}
+nav a{display:inline-flex;align-items:center;gap:.7em;min-height:44px;padding:0 16px 0 8px;border:1px solid var(--line);border-radius:8px;text-decoration:none;transition:border-color .15s,background .15s}
+nav a:hover,nav a:focus-visible{border-color:var(--accent);background:#16181d;outline:none}
+kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border:1px solid #2c3039;border-bottom-width:2px;border-radius:5px;font:500 12px/1 inherit;color:var(--mute)}
+nav a:hover kbd,nav a:focus-visible kbd{color:var(--accent);border-color:var(--accent)}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 20px;color:var(--mute);font-size:12px}
+@media (prefers-reduced-motion:reduce){.track,.cur{animation:none}.q .p{transition:none}}
+</style>
+</head>
+<body>
+<div class="tape" aria-hidden="true"><div class="track" id="t1"></div></div>
+
+<main>
+  <div class="term">
+    <p class="ln"><span class="ps">~ $</span><span data-type>whoami</span><span class="cur"></span></p>
+    <h1 class="ln"><span data-type>max carter</span><span class="cur"></span></h1>
+    <p class="ln"><span class="ps">~ $</span><span data-type>cat profile.toml</span><span class="cur"></span></p>
+<pre class="ln"><span class="h">[profile]</span>
+<span class="k">role   </span> = <span class="s">"rust systems engineer"</span>
+<span class="k">desk   </span> = <span class="s">"fx trading systems"</span>
+<span class="k">degree </span> = <span class="s">"bsc computer science"</span>
+<span class="k">honours</span> = <span class="s">"first class"</span></pre>
+    <p class="ln"><span class="ps">~ $</span><span data-type>open --profiles</span><span class="cur"></span></p>
+    <nav class="ln" aria-label="Profiles">
+      <a href="https://github.com/maxc-dev/" target="_blank" rel="noopener noreferrer" id="gh"><kbd>g</kbd>github</a>
+      <a href="https://www.linkedin.com/in/mxcr/" target="_blank" rel="noopener noreferrer" id="li"><kbd>l</kbd>linkedin</a>
+    </nav>
+    <p class="ln last"><span class="ps">~ $</span><span class="cur"></span></p>
+  </div>
+</main>
+
+<div>
+  <div class="tape bottom" aria-hidden="true"><div class="track" id="t2"></div></div>
+  <footer><span>&copy; <span id="yr">2026</span> max carter</span><span>prices are simulated, not live</span></footer>
+</div>
+
+<script>
+{
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  // [symbol, price, decimals]
+  const top = [['EUR/USD',1.08423,5],['GBP/USD',1.27134,5],['USD/JPY',151.324,3],['USD/CHF',0.88412,5],['AUD/USD',0.65718,5],['USD/CAD',1.35902,5],['NZD/USD',0.60531,5],['USD/CNH',7.23410,4]];
+  const bot = [['EUR/GBP',0.85284,5],['EUR/JPY',164.071,3],['GBP/JPY',192.388,3],['EUR/CHF',0.95861,5],['AUD/JPY',99.452,3],['XAU/USD',2338.41,2],['USD/SEK',10.4821,4],['USD/MXN',17.0412,4]];
+  const all = [...top, ...bot].map(([s,px,dp]) => ({s, open:px, px, dp}));
+  const bySym = Object.fromEntries(all.map(q => [q.s, q]));
+
+  const pct = q => { const c = (q.px / q.open - 1) * 100; return Math.abs(c) < .005 ? 0 : c; };
+  const quote = q => {
+    const c = pct(q);
+    return `<span class="q" data-s="${q.s}"><b>${q.s}</b><span class="p">${q.px.toFixed(q.dp)}</span><span class="c ${c >= 0 ? 'u' : 'd'}">${c >= 0 ? '+' : ''}${c.toFixed(2)}%</span></span>`;
+  };
+  const fill = (el, list) => {
+    const html = list.map(([s]) => quote(bySym[s])).join('');
+    el.innerHTML = html + html; // doubled for a seamless loop
+  };
+  fill(document.getElementById('t1'), top);
+  fill(document.getElementById('t2'), bot);
+
+  const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+  function tick() {
+    const q = all[Math.floor(Math.random() * all.length)];
+    const prev = q.px;
+    q.px = prev * (1 + gauss() * 0.00035);
+    const up = q.px >= prev, c = pct(q);
+    for (const el of document.querySelectorAll(`.q[data-s="${q.s}"]`)) {
+      const p = el.querySelector('.p'), cc = el.querySelector('.c');
+      p.textContent = q.px.toFixed(q.dp);
+      cc.textContent = (c >= 0 ? '+' : '') + c.toFixed(2) + '%';
+      cc.className = 'c ' + (c >= 0 ? 'u' : 'd');
+      p.classList.remove('u', 'd');
+      void p.offsetWidth;
+      p.classList.add(up ? 'u' : 'd');
+      setTimeout(() => p.classList.remove('u', 'd'), 260);
+    }
+    setTimeout(tick, 120 + Math.random() * 380);
+  }
+  if (!reduce) tick();
+
+  // type the terminal out, line by line
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const lines = [...document.querySelectorAll('.ln')];
+  async function play() {
+    lines.forEach(l => l.classList.add('wait'));
+    await sleep(250);
+    for (const l of lines) {
+      const t = l.querySelector('[data-type]');
+      l.classList.remove('wait');
+      if (!t) { await sleep(60); continue; }
+      const full = t.textContent;
+      t.textContent = '';
+      l.classList.add('typing');
+      for (let i = 1; i <= full.length; i++) {
+        t.textContent = full.slice(0, i);
+        await sleep(18 + Math.random() * 34);
+      }
+      await sleep(140);
+      l.classList.remove('typing');
+    }
+  }
+  if (!reduce) play();
+
+  // g / l open the profiles
+  addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey || /input|textarea/i.test(e.target.tagName)) return;
+    const k = e.key.toLowerCase();
+    if (k === 'g') document.getElementById('gh').click();
+    if (k === 'l') document.getElementById('li').click();
+  });
+}
+</script>
+</body>
+</html>

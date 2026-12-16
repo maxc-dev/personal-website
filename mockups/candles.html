@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Max Carter | Rust Systems Engineer</title>
+<meta name="description" content="Max Carter - Rust systems engineer working in FX trading systems. BSc Computer Science, First Class Honours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#0a0a0b;--ink:#f1f0ec;--mute:#8d9098;--up:#ecebe6;--dn:#ff4d2e;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{position:relative;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.55 "Space Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+a{color:inherit}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.bar{position:fixed;top:0;left:0;right:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;padding:16px clamp(16px,3vw,28px);font:13px/1.4 var(--mono);color:var(--mute);pointer-events:none}
+.bar b{color:var(--ink);font-weight:500}
+.ohlc span{margin-right:10px}
+.ohlc i{font-style:normal;color:var(--ink)}
+.ohlc .u{color:var(--up)}.ohlc .d{color:var(--dn)}
+.scrim{position:fixed;inset:0;background:radial-gradient(130% 80% at 0% 100%,rgba(10,10,11,.97) 30%,rgba(10,10,11,.7) 50%,rgba(10,10,11,0) 72%);pointer-events:none}
+@media (max-width:640px){.scrim{background:linear-gradient(to top,rgba(10,10,11,.97) 32%,rgba(10,10,11,.7) 50%,rgba(10,10,11,0) 68%)}}
+main{position:fixed;left:0;bottom:0;padding:0 clamp(16px,3vw,28px) clamp(20px,5vh,48px);max-width:760px;pointer-events:none}
+h1{margin:0;font-size:clamp(3rem,10vw,7.5rem);line-height:.92;font-weight:600;letter-spacing:-.045em}
+p{margin:18px 0 0;font-size:clamp(16px,1.9vw,19px);color:#c9c8c3}
+p span{color:var(--mute)}
+nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px;pointer-events:auto}
+nav a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid #2b2c30;border-radius:6px;background:rgba(18,18,20,.8);text-decoration:none;font-weight:500;transition:border-color .15s,color .15s}
+nav a:hover,nav a:focus-visible{border-color:var(--ink);outline:none}
+nav svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
+small{display:block;margin-top:22px;font:12px var(--mono);color:var(--mute)}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<div class="bar">
+  <span><b>MAXC</b> · 1s · simulated</span>
+  <span class="ohlc" id="ohlc"></span>
+</div>
+<div class="scrim"></div>
+<main>
+  <h1>Max Carter</h1>
+  <p>Rust systems engineer, FX trading systems.<br><span>BSc Computer Science, First Class Honours.</span></p>
+  <nav aria-label="Profiles">
+    <a href="https://github.com/maxc-dev/" target="_blank" rel="noopener noreferrer">GitHub <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a>
+    <a href="https://www.linkedin.com/in/mxcr/" target="_blank" rel="noopener noreferrer">LinkedIn <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a>
+  </nav>
+  <small>&copy; <span id="yr">2026</span> Max Carter</small>
+</main>
+
+<script>
+{
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d'), ohlcEl = document.getElementById('ohlc');
+  const UP = '#ecebe6', DN = '#ff4d2e', GRID = '#17181b', AX = 72, BX = 26, PERIOD = 1000;
+
+  // random walk with a little volatility clustering
+  let price = 100, vol = .06;
+  const step = () => {
+    vol = Math.max(.02, Math.min(.18, vol + (Math.random() - .5) * .01));
+    price += (Math.random() - .5) * vol + (100 - price) * .0008;
+    return price;
+  };
+  const candles = [];
+  const newCandle = () => { const o = price; candles.push({o, h: o, l: o, c: o}); if (candles.length > 400) candles.shift(); };
+  for (let i = 0; i < 260; i++) { newCandle(); const k = candles[candles.length - 1]; for (let j = 0; j < 12; j++) { step(); k.h = Math.max(k.h, price); k.l = Math.min(k.l, price); } k.c = price; }
+  newCandle();
+
+  let W = 0, H = 0, dpr = 1, lo = 0, hi = 0, t0 = performance.now(), hover = null;
+  const gap = () => (W < 640 ? 8 : 11);
+
+  const ro = new ResizeObserver(() => {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    lo = 0; draw(performance.now());
+  });
+  ro.observe(cv);
+
+  const Y = v => 56 + (hi - v) / (hi - lo) * (H - BX - 56 - 24);
+  const V = y => hi - (y - 56) / (H - BX - 56 - 24) * (hi - lo);
+  const clock = n => { const d = new Date(Date.now() - n * PERIOD); return d.toTimeString().slice(0, 8); };
+  const f2 = v => v.toFixed(2);
+
+  function tag(y, text, bg, fg) {
+    ctx.fillStyle = bg; ctx.fillRect(W - AX, y - 10, AX, 20);
+    ctx.fillStyle = fg; ctx.textAlign = 'left'; ctx.fillText(text, W - AX + 10, y + 4);
+  }
+
+  function draw(now) {
+    if (!W) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const g = gap();
+    const plotW = W - AX, count = Math.ceil(plotW / g) + 1;
+    const vis = candles.slice(-count);
+    const xOf = i => plotW - (vis.length - 1 - i) * g - g * .6;
+
+    // scale, eased
+    let mn = Infinity, mx = -Infinity;
+    for (const k of vis) { mn = Math.min(mn, k.l); mx = Math.max(mx, k.h); }
+    const pad = (mx - mn) * .12 || 1;
+    if (!lo) { lo = mn - pad; hi = mx + pad; }
+    lo += (mn - pad - lo) * .06; hi += (mx + pad - hi) * .06;
+
+    // grid + price axis
+    ctx.font = '11px "IBM Plex Mono", monospace';
+    const rough = (hi - lo) / 6, mag = 10 ** Math.floor(Math.log10(rough)), stepV = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= rough);
+    ctx.strokeStyle = GRID; ctx.lineWidth = 1; ctx.fillStyle = '#6e717a'; ctx.textAlign = 'left';
+    for (let v = Math.ceil(lo / stepV) * stepV; v < hi; v += stepV) {
+      const y = Math.round(Y(v)) + .5;
+      if (y > H - BX - 10 || y < 40) continue;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke();
+      ctx.fillText(f2(v), W - AX + 10, y + 4);
+    }
+    // time axis
+    ctx.textAlign = 'center';
+    const every = Math.round(90 / g);
+    for (let i = vis.length - 1; i >= 0; i -= every) {
+      const x = xOf(i);
+      if (x < 30) break;
+      ctx.fillText(clock(vis.length - 1 - i), x, H - 9);
+    }
+    ctx.strokeStyle = '#1f2024';
+    ctx.beginPath(); ctx.moveTo(plotW + .5, 0); ctx.lineTo(plotW + .5, H); ctx.moveTo(0, H - BX + .5); ctx.lineTo(W, H - BX + .5); ctx.stroke();
+
+    // candles
+    const bw = Math.max(3, Math.round(g * .62));
+    vis.forEach((k, i) => {
+      const x = Math.round(xOf(i)), up = k.c >= k.o, col = up ? UP : DN;
+      ctx.fillStyle = col;
+      const yh = Y(k.h), yl = Y(k.l), yo = Y(k.o), yc = Y(k.c);
+      ctx.fillRect(x, yh, 1, Math.max(1, yl - yh));
+      const top = Math.min(yo, yc), hgt = Math.max(1, Math.abs(yc - yo));
+      ctx.fillRect(x - (bw >> 1), top, bw, hgt);
+    });
+
+    // last price
+    const last = vis[vis.length - 1], ly = Math.round(Y(last.c)) + .5, lc = last.c >= last.o ? UP : DN;
+    ctx.strokeStyle = lc; ctx.globalAlpha = .55; ctx.setLineDash([2, 3]);
+    ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(plotW, ly); ctx.stroke();
+    ctx.setLineDash([]); ctx.globalAlpha = 1;
+    tag(ly, f2(last.c), lc, '#0a0a0b');
+
+    // crosshair
+    let shown = last, shownIdx = vis.length - 1;
+    if (hover && hover.x < plotW && hover.y < H - BX) {
+      ctx.strokeStyle = '#4a4c52'; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(0, Math.round(hover.y) + .5); ctx.lineTo(plotW, Math.round(hover.y) + .5);
+      ctx.moveTo(Math.round(hover.x) + .5, 0); ctx.lineTo(Math.round(hover.x) + .5, H - BX); ctx.stroke(); ctx.setLineDash([]);
+      tag(hover.y, f2(V(hover.y)), '#2a2b30', '#f1f0ec');
+      shownIdx = Math.max(0, Math.min(vis.length - 1, Math.round(vis.length - 1 - (plotW - g * .6 - hover.x) / g)));
+      shown = vis[shownIdx];
+      const tx = Math.min(plotW - 36, Math.max(36, hover.x));
+      ctx.fillStyle = '#2a2b30'; ctx.fillRect(tx - 36, H - BX + 1, 72, BX - 1);
+      ctx.fillStyle = '#f1f0ec'; ctx.textAlign = 'center'; ctx.fillText(clock(vis.length - 1 - shownIdx), tx, H - 9);
+    }
+    return shown;
+  }
+
+  let lastOhlc = '';
+  function readout(k) {
+    if (!k) return;
+    const ch = (k.c / k.o - 1) * 100, cls = ch >= 0 ? 'u' : 'd';
+    const html = `<span>O <i>${f2(k.o)}</i></span><span>H <i>${f2(k.h)}</i></span><span>L <i>${f2(k.l)}</i></span><span>C <i class="${cls}">${f2(k.c)}</i></span><span class="${cls}">${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%</span>`;
+    if (html !== lastOhlc) { ohlcEl.innerHTML = html; lastOhlc = html; }
+  }
+
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') hover = {x: e.clientX, y: e.clientY}; if (reduce) readout(draw(0)); });
+  document.addEventListener('pointerleave', () => { hover = null; });
+  addEventListener('blur', () => { hover = null; });
+
+  let lastTick = 0;
+  function frame(now) {
+    if (now - lastTick > 70) {
+      lastTick = now;
+      const k = candles[candles.length - 1];
+      step(); k.c = price; k.h = Math.max(k.h, price); k.l = Math.min(k.l, price);
+    }
+    if (now - t0 >= PERIOD) { t0 = now; newCandle(); }
+    readout(draw(now));
+    requestAnimationFrame(frame);
+  }
+  if (reduce) readout(draw(0)); else requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
