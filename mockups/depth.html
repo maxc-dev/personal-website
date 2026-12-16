@@ -28,14 +28,15 @@ h1 span{display:inline-block;animation:rise .9s cubic-bezier(.2,.7,.1,1) both}
 h1 span+span{animation-delay:.08s}
 @keyframes rise{from{transform:translateY(.35em);opacity:0}}
 .sub{margin:20px 0 0;font-size:clamp(17px,2vw,20px)}
-.xp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;margin:28px 0 0;padding:0;list-style:none}
+.xp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 24px;margin:28px 0 0;padding:0;list-style:none}
 .xp li{padding-top:12px;border-top:1px solid var(--ink)}
 .xp li.edu{border-color:var(--line)}
 .xp small{display:block;font:12px/1.6 var(--mono);color:var(--mute)}
 .xp b{display:block;font-weight:600;font-size:16px;line-height:1.35}
 .xp span{color:var(--mute);font-size:15px}
 .xp li.edu b{font-weight:500}
-@media (max-width:720px){.xp{grid-template-columns:minmax(0,1fr);gap:14px}}
+@media (max-width:980px){.xp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.xp{grid-template-columns:minmax(0,1fr)}}
 .book{position:relative;min-height:300px;margin-top:clamp(16px,4vh,40px)}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
 .mid{position:absolute;left:50%;top:14px;transform:translateX(-50%);text-align:center;white-space:nowrap;font-family:var(--mono);pointer-events:none;background:#fff;padding:4px 10px;border-radius:6px}
@@ -63,8 +64,9 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;pa
   <h1><span>Max</span> <span>Carter</span></h1>
   <p class="sub">Building FX trading systems in Rust.</p>
   <ol class="xp" aria-label="Experience">
-    <li><small>Now</small><b>Rust Systems Engineer</b><span>FX Trading Systems</span></li>
-    <li><small>Placement</small><b>Technology Intern</b><span>Nomura</span></li>
+    <li><small>Now</small><b>Rust Systems Engineer</b><span>Arkon · FX Trading Systems</span></li>
+    <li><small>Previously</small><b>Equity Derivatives Trading Systems</b><span>Citibank</span></li>
+    <li><small>Placement</small><b>Technology Intern, Risk Management</b><span>Nomura</span></li>
     <li class="edu"><small>Degree</small><b>BSc Computer Science, First Class Honours</b><span>University of Surrey</span></li>
   </ol>
 </section>
