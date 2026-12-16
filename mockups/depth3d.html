@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-:root{--bg:#09090b;--ink:#f2f1ed;--mute:#8d8e94;--dim:#5f6066;--hair:rgba(242,241,237,.1);--bid:#22c55e;--bid2:#4ade80;--ask:#ef4444;--ask2:#f87171;--ease:cubic-bezier(.23,1,.32,1);--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;--pad:clamp(16px,4vw,40px)}
+:root{--bg:#09090b;--ink:#f2f1ed;--mute:#8d8e94;--hair:rgba(242,241,237,.1);--bid2:#4ade80;--ask2:#f87171;--ease:cubic-bezier(.23,1,.32,1);--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;--pad:clamp(16px,4vw,40px)}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto auto 1fr auto;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
@@ -139,8 +139,8 @@ footer{position:relative;z-index:2;display:flex;justify-content:space-between;fl
     const LW = .48, D = 1.7, ZF = D / 2, ZB = -D / 2, HMAX = 6.2, SPAN = N * LW;
     let HT = HMAX; const topU = { value: HMAX };   // wall height; taller on narrow stages, where price is compressed instead
     const SIDE = [
-      { dir: -1, base: [.006, .036, .018], rim: [.133, .773, .369], edge: [.29, .87, .5] },
-      { dir: 1, base: [.05, .008, .008], rim: [.937, .267, .267], edge: [.97, .44, .44] }
+      { dir: -1, base: [.006, .036, .018], rim: [.133, .773, .369], edge: [.29, .87, .5], gain: 1 },
+      { dir: 1, base: [.05, .008, .008], rim: [.937, .267, .267], edge: [.97, .44, .44], gain: 1.2 }   // red reads darker than green; lift it to match
     ];
 
     // dark glass: colour gathers toward the top of the wall, a fresnel rim lights the facets that turn away,
@@ -149,7 +149,7 @@ footer{position:relative;z-index:2;display:flex;justify-content:space-between;fl
       void main(){ vL = aL; vT = aT; vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; vec4 mv = viewMatrix * w;
         vN = normalize(normalMatrix * normal); vNw = normalize(mat3(modelMatrix) * normal); vV = normalize(-mv.xyz); vD = -mv.z;
         gl_Position = projectionMatrix * mv; }`;
-    const FS = `uniform vec3 uBase; uniform vec3 uRim; uniform vec3 uBg; uniform vec2 uFog; uniform float uA; uniform float uMirror; uniform float uTop; uniform float uHot; uniform float uFlash; uniform vec2 uWave;
+    const FS = `uniform vec3 uBase; uniform vec3 uRim; uniform vec3 uBg; uniform vec2 uFog; uniform float uA; uniform float uMirror; uniform float uTop; uniform float uHot; uniform float uFlash; uniform vec2 uWave; uniform float uGain;
       varying vec3 vN; varying vec3 vV; varying vec3 vW; varying vec3 vNw; varying float vD; varying float vL; varying float vT;
       void main(){
         float f = 1.0 - abs(dot(normalize(vN), normalize(vV)));
@@ -165,6 +165,7 @@ footer{position:relative;z-index:2;display:flex;justify-content:space-between;fl
         col += uRim * wv * (top * .4 + side * pow(vT, 5.0) * .45);
         float a = uA;
         if (uMirror > .5) { a *= .8 * exp(vW.y * .38); col *= .9; }
+        col *= uGain;
         col = mix(col, uBg, smoothstep(uFog.x, uFog.y, vD));
         gl_FragColor = vec4(col, a);
       }`;
@@ -172,7 +173,7 @@ footer{position:relative;z-index:2;display:flex;justify-content:space-between;fl
     const wallMat = (s, mirror) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, transparent: true, side: THREE.DoubleSide,
       polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, depthWrite: !mirror,
       uniforms: { uBase: { value: new THREE.Color(...s.base) }, uRim: { value: new THREE.Color(...s.rim) }, uBg: { value: BG }, uFog: fogU,
-        uA: { value: 1 }, uMirror: { value: mirror ? 1 : 0 }, uTop: topU, uHot: { value: -9 }, uFlash: { value: 0 }, uWave: { value: new THREE.Vector2(0, 0) } } });
+        uA: { value: 1 }, uMirror: { value: mirror ? 1 : 0 }, uTop: topU, uHot: { value: -9 }, uFlash: { value: 0 }, uWave: { value: new THREE.Vector2(0, 0) }, uGain: { value: s.gain } } });
 
     // the mirror world: everything under the lacquer floor, flipped
     const mirror = new THREE.Group(); mirror.scale.y = -1; scene.add(mirror);
