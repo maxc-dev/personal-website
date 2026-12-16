@@ -427,6 +427,9 @@ footer{font-size:13px;color:var(--mute)}
       ptsMat.uniforms.uPx.value = DPR;
     }
     new ResizeObserver(resize).observe(view);
+    addEventListener('resize', resize); // zoom changes devicePixelRatio without resizing the box
+    let onScreen = true; // no need to draw while the ladder is scrolled away (the book keeps trading)
+    new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(view);
 
     // ---------- flying orders and sparks
     const flyers = [], sparks = [];
@@ -697,7 +700,7 @@ footer{font-size:13px;color:var(--mute)}
       LP.end();
     }
 
-    const tmp = new THREE.Vector3(), white = new THREE.Color(1, 1, 1);
+    const tmp = new THREE.Vector3();
     function stepFx(dt, now) {
       const dec = Math.pow(.94, dt / 16.67), sec = dt / 1000;
       let n = 0, m = 0;
@@ -715,7 +718,7 @@ footer{font-size:13px;color:var(--mute)}
         o.trail.push(o.pos.clone()); if (o.trail.length > (o.mine ? 10 : 8)) o.trail.shift();
         const fadeIn = o.mine ? 1 : Math.min(1, p * 5);
         pt(o.pos.x, o.pos.y, o.pos.z, o.col, (o.mine ? 1 : .8) * fadeIn, o.r * 2);
-        if (o.mine) pt(o.pos.x, o.pos.y, o.pos.z, white, .9, o.r * .9);
+        if (o.mine) pt(o.pos.x, o.pos.y, o.pos.z, C.ink, .9, o.r * .9);
         for (let j = 1; j < o.trail.length && m < TN - 2; j++) {
           const a = o.trail[j - 1], b = o.trail[j], k0 = (j - 1) / o.trail.length, k1 = j / o.trail.length, al = (o.mine ? .6 : .35) * fadeIn;
           tPos.set([a.x, a.y, a.z, b.x, b.y, b.z], m * 3);
@@ -740,7 +743,7 @@ footer{font-size:13px;color:var(--mute)}
       camStep(dt, now);
       syncScene(dt, now);
       stepFx(dt, now);
-      renderer.render(scene, cam);
+      if (onScreen) renderer.render(scene, cam);
       if (last !== shownLast) { shownLast = last; lastEl.textContent = fmt(last); lastEl.className = lastUp ? 'u' : 'd'; showPos(); }
       const bb = BB(), ba = BA();
       if (bb !== shownBB) { shownBB = bb; sellPx.textContent = fmt(bb); }

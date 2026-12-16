@@ -51,9 +51,10 @@ h1{margin:0;font-size:min(10rem,calc((100vw - 2 * var(--pad)) / 4.56));white-spa
 footer{position:relative;z-index:2;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 20px;padding-block:14px;border-top:1px solid var(--hair);font-size:13px;color:var(--mute)}
 .hint{display:none}
 
-/* without WebGL the page is just the type, with a faint pool of light where the book would be */
-.nogl .stage{background:radial-gradient(50% 60% at 50% 72%,rgba(242,241,237,.05),transparent 70%)}
-.nogl .stage>*{display:none}
+/* without WebGL the page is just the type, centred, with a faint pool of light under it */
+.nogl body{grid-template-rows:auto 1fr auto;background:radial-gradient(60% 40% at 50% 62%,rgba(242,241,237,.04),transparent 70%),var(--bg)}
+.nogl .hero{align-self:center;padding-bottom:6vh}
+.nogl .stage,.nogl .note{display:none}
 
 @media (hover:hover) and (pointer:fine){
   header nav a:hover{background:rgba(242,241,237,.08)}
@@ -89,7 +90,7 @@ footer{position:relative;z-index:2;display:flex;justify-content:space-between;fl
 
 <footer class="wrap">
   <span>&copy; <span id="yr">2026</span> Max Carter</span>
-  <span>Order book is simulated.<span class="hint"> Hover a step to inspect it.</span></span>
+  <span class="note">Order book is simulated.<span class="hint"> Hover a step to inspect it.</span></span>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -350,10 +351,8 @@ footer{position:relative;z-index:2;display:flex;justify-content:space-between;fl
     function fit() {
       if (pin) return pin;
       const asp = SW / SH, t = ss(.9, 3, asp);
-      let fov = lerp(42, 32, t), yaw = lerp(-6, -18, t) * DEG, pitch = lerp(12, 1.4, t) * DEG;
-      let half = lerp(SPAN * .62, SPAN * .95, t), hs = lerp(2.6, 1, t), tf = lerp(.32, .42, t);
-      const FT = location.hash.match(/fit=([-\d.,]+)/);
-      if (FT) { const a = FT[1].split(',').map(Number); fov = a[0]; yaw = a[1] * DEG; pitch = a[2] * DEG; half = SPAN * a[3]; hs = a[4]; tf = a[5]; }
+      const fov = lerp(42, 32, t), yaw = lerp(-6, -18, t) * DEG, pitch = lerp(12, 1.4, t) * DEG;
+      const half = lerp(SPAN * .62, SPAN * .95, t), hs = lerp(2.6, 1, t), tf = lerp(.32, .42, t);
       const tanH = Math.tan(fov * DEG / 2) * asp;
       const d = half * Math.cos(yaw) / tanH + half * Math.abs(Math.sin(yaw)) * Math.cos(pitch);
       const ht = HMAX * hs, v = { tx: .3, ty: ht * tf, tz: 0, yaw, pitch, d, fov, ht };
@@ -389,7 +388,7 @@ footer{position:relative;z-index:2;display:flex;justify-content:space-between;fl
     let tapUntil = 0;
     stage.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const r = stage.getBoundingClientRect(); ptr.cx = e.clientX - r.left; ptr.cy = e.clientY - r.top; if (reduce) render(performance.now()); });
     stage.addEventListener('pointerleave', e => { if (e.pointerType !== 'mouse') return; ptr.cx = -1; if (reduce) render(performance.now()); });
-    stage.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; const r = stage.getBoundingClientRect(); ptr.cx = e.clientX - r.left; ptr.cy = e.clientY - r.top; tapUntil = performance.now() + 2600; if (reduce) render(performance.now()); });
+    stage.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; const r = stage.getBoundingClientRect(); ptr.cx = e.clientX - r.left; ptr.cy = e.clientY - r.top; tapUntil = performance.now() + 2600; if (reduce) { render(performance.now()); setTimeout(() => render(performance.now()), 2700); } });
 
     const ray = new THREE.Raycaster(), v2 = new THREE.Vector2(), v3 = new THREE.Vector3();
     function pick() {
@@ -520,7 +519,6 @@ footer{position:relative;z-index:2;display:flex;justify-content:space-between;fl
 
       if (composer) composer.render(); else renderer.render(scene, cam);
     }
-    window.__d3 = { pick, ptr, cam, SIDE, get SW() { return SW; }, get SH() { return SH; }, ray };
     function loop(now) { if (visible) render(now); else last = now; requestAnimationFrame(loop); }
     resize();
     if (reduce) render(performance.now()); else requestAnimationFrame(loop);
