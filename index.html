@@ -43,7 +43,7 @@ a{color:inherit;text-decoration:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none}
 .tip{position:fixed;left:0;top:0;z-index:4;margin-top:-10px;padding:7px 10px;background:rgba(5,5,5,.88);border:1px solid var(--hair);color:var(--ink);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s ease-out}
 .tip.on{opacity:1}
-.tip b{font-weight:500;margin-right:6px}.tip b.u{color:var(--up)}.tip b.d{color:var(--dn)}
+.tip b{font-weight:500}.tip b.u{color:var(--up)}.tip b.d{color:var(--dn)}
 
 /* entrance: the name resolves out of a blur, the rest follows */
 .title{animation:resolve 1.4s cubic-bezier(.23,1,.32,1) .35s both}
@@ -151,7 +151,6 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
   document.fonts && document.fonts.ready.then(fit);
 
   const $ = id => document.getElementById(id);
-  const fmt = p => (1.08 + p * 1e-4).toFixed(5);
 
   let ok = false;
   try { if (window.THREE) { init(); ok = true; } } catch (e) { console.warn(e); }
@@ -166,7 +165,7 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
     scene.fog = new THREE.Fog(0x050505, 16, 46);
     const cam = new THREE.PerspectiveCamera(40, 1, .1, 200);
 
-    const N = 22, G = 1.25, BW = .72, T = 2.4, FLOOR = -.4, H = 4;
+    const N = 22, G = 1.25, BW = .72, T = 2.4, FLOOR = -.4;
     const box = new THREE.BoxGeometry(1, 1, 1), edgeGeo = new THREE.EdgesGeometry(box);
 
     // dark glass: a fresnel rim, brighter at the top, fogged with distance; mirrored copies fade below the floor
@@ -186,8 +185,8 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
     const S = {
       up:   { base: [.012, .04, .022], rim: [.13, .72, .36], edge: 0x4ade80, eo: .8, dust: [.55, .95, .7] },
       dn:   { base: [.075, .012, .012], rim: [.8, .2, .2], edge: 0xf87171, eo: .7, dust: [1, .6, .6] },
-      liveU: { base: [.02, .09, .045], rim: [.3, 1, .55], edge: 0xffffff, eo: 1, dust: [.8, 1, .85] },
-      liveD: { base: [.14, .02, .02], rim: [1, .35, .35], edge: 0xffffff, eo: 1, dust: [1, .8, .8] }
+      liveU: { base: [.02, .085, .03], rim: [.16, .95, .28], edge: 0xffffff, eo: 1, dust: [.8, 1, .85] },
+      liveD: { base: [.14, .02, .02], rim: [1, .3, .28], edge: 0xffffff, eo: 1, dust: [1, .8, .8] }
     };
     const mat = mirror => new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, transparent: true, side: THREE.DoubleSide,
       uniforms: { uBase: { value: new THREE.Color() }, uRim: { value: new THREE.Color() }, uA: { value: 1 }, uMirror: { value: mirror ? 1 : 0 },
@@ -203,7 +202,8 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
       const mm = [mat(0), mat(0), mat(1), mat(1)];
       const em = new THREE.LineBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
       const emr = new THREE.LineBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
-      const cd = { o, c: o, h: o, l: o, x: 0, live: true, die: 0, rise: reduce ? 1 : 0, mm, em, emr,
+      const cd = { o, c: o, h: o, l: o, sc: o, sh: o, sl: o, lift: 0, lv: 0, x: 0, vx: 0, ap: 1, ef: 1, fresh: true,
+        tBase: new THREE.Color(), tWick: new THREE.Color(), tRim: new THREE.Color(), tEdge: new THREE.Color(), live: true, die: 0, rise: reduce ? 1 : 0, mm, em, emr,
         body: new THREE.Mesh(box, mm[0]), wick: new THREE.Mesh(box, mm[1]), edge: new THREE.LineSegments(edgeGeo, em),
         rbody: new THREE.Mesh(box, mm[2]), rwick: new THREE.Mesh(box, mm[3]), redge: new THREE.LineSegments(edgeGeo, emr) };
       cd.body.userData.cd = cd;
@@ -212,15 +212,18 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
       style(cd);
       return cd;
     }
+    // style sets where a candle's colours are heading; tint() moves them there, at once for a new candle, else over a moment
     function style(cd) {
       const up = cd.c >= cd.o, s = cd.live ? (up ? S.liveU : S.liveD) : up ? S.up : S.dn;
-      for (const [i, m] of cd.mm.entries()) {
-        const wick = i % 2;
-        m.uniforms.uBase.value.setRGB(...(wick ? s.rim.map(v => v * .5) : s.base)); m.uniforms.uRim.value.setRGB(...s.rim);
-      }
-      cd.em.color.setHex(s.edge); cd.emr.color.setHex(s.edge);
+      cd.tBase.setRGB(...s.base); cd.tWick.setRGB(...s.rim.map(v => v * .5)); cd.tRim.setRGB(...s.rim);
+      cd.tEdge.setHex(cd === hot ? 0xffffff : s.edge);
       cd.kind = cd.live ? (up ? 'liveU' : 'liveD') : up ? 'up' : 'dn';
-      if (cd === hot) cd.em.color.setHex(0xffffff);
+      // a flip between green and red is instant: fading across would pass through orange
+      if (cd.fresh || up !== cd.up) { tint(cd, 1); cd.fresh = false; cd.up = up; }
+    }
+    function tint(cd, f) {
+      for (const [i, m] of cd.mm.entries()) { m.uniforms.uBase.value.lerp(i % 2 ? cd.tWick : cd.tBase, f); m.uniforms.uRim.value.lerp(cd.tRim, f); }
+      cd.em.color.lerp(cd.tEdge, f); cd.emr.color.lerp(cd.tEdge, f);
     }
     function walk(cd, dt) {
       drift = drift * Math.exp(-dt * .8) + gauss() * Math.sqrt(dt) * .25;
@@ -228,23 +231,68 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
       cd.h = Math.max(cd.h, cd.c); cd.l = Math.min(cd.l, cd.c);
     }
     function close(cd) {
-      cd.live = false; style(cd);
-      const n = make(cd.c); n.x = cd.x + G; n.rise = 1;
+      cd.live = false; cd.sc = cd.c; cd.sh = cd.h; cd.sl = cd.l; style(cd);
+      const n = make(cd.c); n.x = cd.x + G; n.vx = cd.vx; n.rise = 1; n.ap = reduce ? 1 : 0;
       candles.push(n);
       const alive = candles.filter(k => !k.die);
       if (alive.length > N) alive[0].die = 1e-6;
       ring = 1;
     }
-    let hot = null, ring = 0;
+    let hot = null, ring = 0, liftAt = 0;
+    const LIFT = [.24, .11, .05, .018];
     // history
     let p = 30;
     for (let i = 0; i < N; i++) {
       const cd = make(p); cd.live = false;
       for (let k = 0; k < 24; k++) walk(cd, T / 24);
+      cd.sc = cd.c; cd.sh = cd.h; cd.sl = cd.l;
       style(cd); candles.push(cd); p = cd.c;
     }
     candles.push(make(p));
     candles.forEach((cd, i) => cd.x = -(candles.length - 1 - i) * G);
+
+    // order flow: green bids come in from the front, red asks from behind; each fill moves the live price
+    const chips = [];
+    for (let i = 0; i < 12; i++) {
+      const mm = [mat(0), mat(1)];
+      const em = new THREE.LineBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+      const emr = new THREE.LineBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+      const ch = { on: false, t: 0, dur: 1, side: 1, size: 0, x: 0, z0: 0, dy: 0, mm, em, emr,
+        body: new THREE.Mesh(box, mm[0]), edge: new THREE.LineSegments(edgeGeo, em),
+        rbody: new THREE.Mesh(box, mm[1]), redge: new THREE.LineSegments(edgeGeo, emr) };
+      ch.body.renderOrder = ch.edge.renderOrder = 3;
+      for (const o of [ch.body, ch.edge, ch.rbody, ch.redge]) o.visible = false;
+      scene.add(ch.body, ch.edge); mirror.add(ch.rbody, ch.redge);
+      chips.push(ch);
+    }
+    let nextChip = 1.9, flash = 0;
+    function spawn(live) {
+      const ch = chips.find(c => !c.on);
+      if (!ch) return;
+      const pBuy = Math.min(.85, Math.max(.15, .5 + drift * .5 + (30 - live.c) * .03));
+      ch.side = Math.random() < pBuy ? 1 : -1;
+      ch.size = Math.random() ** 1.6;
+      ch.on = true; ch.t = 0; ch.dur = .8 + Math.random() * .5;
+      ch.x = (Math.random() - .5) * .2; ch.px = live.x + ch.x; ch.z0 = ch.side * (2.2 + Math.random() * .9);
+      ch.dy = -ch.side * (.02 + Math.random() * .06);
+      const s = ch.side > 0 ? S.up : S.dn;
+      for (const m of ch.mm) { m.uniforms.uBase.value.setRGB(...s.base); m.uniforms.uRim.value.setRGB(...s.rim); }
+      ch.em.color.setHex(s.edge); ch.emr.color.setHex(s.edge);
+      for (const o of [ch.body, ch.edge, ch.rbody, ch.redge]) o.visible = true;
+    }
+    function fill(ch, live, y) {
+      const step = (.3 + .7 * ch.size) * vol * ch.side;
+      live.c += step; live.h = Math.max(live.h, live.c); live.l = Math.min(live.l, live.c);
+      const d = (ch.side > 0 ? S.up : S.dn).dust, z = ch.side * BW / 2;
+      for (let j = 0; j < 14 + ch.size * 16; j++) {
+        const a = Math.random() * 6.2832, sp = .6 + Math.random() * 1.8;
+        emit(live.x + (Math.random() - .5) * BW * .8, y + (Math.random() - .5) * .1, z,
+          Math.cos(a) * sp * .7, Math.sin(a) * sp * .6 + .2, ch.side * Math.random() * .8, .5 + Math.random() * .7, ...d, 1 + Math.random() * 2);
+      }
+      flash = Math.min(1.4, flash + .5 + ch.size * .5);
+      ch.on = false;
+      for (const o of [ch.body, ch.edge, ch.rbody, ch.redge]) o.visible = false;
+    }
 
     // the floor: dark lacquer, a pool of light under the live candle, and the mirror world showing through
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(220, 120), new THREE.ShaderMaterial({
@@ -326,9 +374,30 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
     }
 
     // view: camera position and target, wide and narrow
-    const VW = [7.5, 3, 7.5, -20, 2.5, 2.2], VN = [4, 3, 8, -8, 2.1, 0];
+    const VW = [7.5, 3, 7.5, -20, 2.5, 2.2], VN = [7.6, 3.27, 10.4, -8, 2.1, 0];
     VW.fov = 40; VN.fov = 55;
     let W = 0, Hh = 0, narrow = false, lo = 0, hi = 1, first = true;
+    // framing: slide the camera along the row until the live candle sits inside the right edge; on phones also
+    // tilt it so the floor lands just above the copy, and fit the chart's height to the gap under the name
+    let pan = 0, tilt = 0, H = 3.4;
+    const aimV = new THREE.Vector3();
+    const look = (v, m, t) => { cam.position.set(v[0], v[1], v[2] - m); cam.lookAt(v[3], t, v[5] - m); cam.updateMatrixWorld(); };
+    const screenY = y => { aimV.set(0, y, 0).project(cam); return (1 - aimV.y) / 2 * Hh; };
+    const pageY = e => { let y = 0; for (; e; e = e.offsetParent) y += e.offsetTop; return y; };
+    const solve = (a, b, more) => { for (let i = 0; i < 20; i++) { const m = (a + b) / 2; if (more(m)) a = m; else b = m; } return (a + b) / 2; };
+    function aim() {
+      const v = narrow ? VN : VW, goal = narrow ? .6 : .7;
+      tilt = v[4]; H = 3.4;
+      for (let pass = 0; pass < (narrow ? 3 : 1); pass++) {
+        pan = solve(0, 8, m => { look(v, m, tilt); aimV.set(0, 2, 0).project(cam); return aimV.x > goal; });
+        if (narrow) { const floorY = pageY(document.querySelector('.sub')) - 14; tilt = solve(-4, 5, t => { look(v, pan, t); return screenY(0) < floorY; }); }
+      }
+      if (narrow) {
+        look(v, pan, tilt);
+        const nameY = pageY(title) + title.offsetHeight * .85;
+        H = Math.min(3.4, Math.max(2.2, solve(.5, 6, h => screenY(h) > nameY)));
+      }
+    }
     const ptr = { x: 0, y: 0, tx: 0, ty: 0, cx: -1, cy: -1 };
     addEventListener('pointermove', e => { ptr.tx = e.clientX / innerWidth * 2 - 1; ptr.ty = e.clientY / innerHeight * 2 - 1; ptr.cx = e.clientX; ptr.cy = e.clientY; if (reduce) frame(performance.now()); });
     function resize() {
@@ -337,17 +406,22 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
       renderer.setPixelRatio(dpr); renderer.setSize(W, Hh, false);
       if (composer) { composer.setPixelRatio(dpr); composer.setSize(W, Hh); }
       cam.aspect = W / Hh; cam.fov = (narrow ? VN : VW).fov || (narrow ? 50 : 36); cam.updateProjectionMatrix();
+      aim();
       pmat.uniforms.uPx.value = dpr * Math.min(1.4, Hh / 820);
       if (reduce) frame(performance.now());
     }
     addEventListener('resize', resize);
+    document.fonts && document.fonts.ready.then(resize);
 
     // hover a candle to read it
     const tip = $('tip'), ray = new THREE.Raycaster(), v2 = new THREE.Vector2();
     function pick() {
       if (ptr.cx < 0 || !matchMedia('(hover:hover) and (pointer:fine)').matches) return null;
       v2.set(ptr.cx / W * 2 - 1, -(ptr.cy / Hh) * 2 + 1); ray.setFromCamera(v2, cam);
-      const hit = ray.intersectObjects(candles.filter(c => !c.die).map(c => c.body))[0];
+      const live = candles.filter(c => !c.die);
+      for (const c of live) { c.body.position.y -= c.lift; c.body.updateMatrixWorld(); }
+      const hit = ray.intersectObjects(live.map(c => c.body))[0];
+      for (const c of live) { c.body.position.y += c.lift; c.body.updateMatrixWorld(); }
       return hit ? hit.object.userData.cd : null;
     }
 
@@ -358,37 +432,55 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
       const age = reduce ? 9 : (now - t0) / 1000;
       const live = candles[candles.length - 1];
       if (!reduce && age > 1.2) {
-        walk(live, dt);
+        drift = drift * Math.exp(-dt * .8) + gauss() * Math.sqrt(dt) * .25;
+        if (age > nextChip) { spawn(live); nextChip = age + .12 + Math.random() * .45; }
         if ((live.c >= live.o ? 'liveU' : 'liveD') !== live.kind) style(live);
         acc += dt;
         if (acc >= T) { acc -= T; close(live); }
       }
       // range of what is on screen, eased
       let l = Infinity, h = -Infinity;
-      for (const cd of candles) if (!cd.die) { l = Math.min(l, cd.l); h = Math.max(h, cd.h); }
+      for (const cd of candles) if (!cd.die) { l = Math.min(l, cd.sl); h = Math.max(h, cd.sh); }
       const pad = (h - l) * .08 + .4;
       if (first) { lo = l - pad; hi = h + pad; first = false; }
-      const e = 1 - Math.exp(-(dt || 1) * 2.5);
+      const e = 1 - Math.exp(-(dt || 1) * 1.8);
       lo += (l - pad - lo) * e; hi += (h + pad - hi) * e;
       const sc = H / (hi - lo), Y = v => (v - lo) * sc;
 
-      const ease = 1 - Math.exp(-(dt || 1) * 5);
+      const ease = 1 - Math.exp(-(dt || 1) * 5), snap = 1 - Math.exp(-(dt || 1) * 16);
+      // hover: the candle under the pointer lifts and its neighbours follow, later and less the further away they are
+      const hx = hot ? candles.indexOf(hot) : -1;
+      for (const [i, cd] of candles.entries()) {
+        const n = hx < 0 ? 9 : Math.abs(i - hx);
+        const goal = n < LIFT.length && (reduce || now - liftAt >= n * 45) ? LIFT[n] : 0;
+        if (reduce) { cd.lift = goal; cd.lv = 0; continue; }
+        for (let st = 0, sd = dt / 3; st < 3; st++) { cd.lv += (100 * (goal - cd.lift) - 18 * cd.lv) * sd; cd.lift += cd.lv * sd; }
+      }
+      const fade = reduce ? 1 : 1 - Math.exp(-dt * 6), efe = reduce ? 1 : 1 - Math.exp(-dt * 8);
       for (let i = candles.length - 1, k = 0; i >= 0; i--, k++) {
         const cd = candles[i];
+        tint(cd, fade);
+        // outlines only on the live candle and the hovered one; the history is plain glass
+        cd.ef += ((cd.live || cd === hot ? 1 : 0) - cd.ef) * efe;
+        if (cd.ap < 1) cd.ap = Math.min(1, cd.ap + dt * 2.2);
+        if (cd.live) { cd.sc += (cd.c - cd.sc) * snap; cd.sh += (cd.h - cd.sh) * snap; cd.sl += (cd.l - cd.sl) * snap; }
+        else { cd.sc = cd.c; cd.sh = cd.h; cd.sl = cd.l; }
         // intro: the blocks rise out of the floor, newest first
         if (cd.rise < 1) { const d = age - .15 - k * .05; cd.rise = d <= 0 ? 0 : Math.min(1, d / .9); }
         const r = 1 - (1 - cd.rise) ** 3;
-        cd.x += (-k * G - cd.x) * ease;
-        const yo = Y(cd.o), yc = Y(cd.c), bh = Math.max(.06, Math.abs(yc - yo)) * (.05 + .95 * r), by = FLOOR + ((yo + yc) / 2 - FLOOR) * r;
+        // slide along on a critically damped spring: no jolt when a candle closes and the row moves up
+        if (reduce) cd.x = -k * G;
+        else for (let st = 0, sd = dt / 3; st < 3; st++) { cd.vx += (16 * (-k * G - cd.x) - 8 * cd.vx) * sd; cd.x += cd.vx * sd; }
+        const yo = Y(cd.o), yc = Y(cd.sc), bh = Math.max(.06, Math.abs(yc - yo)) * (.05 + .95 * r), by = FLOOR + ((yo + yc) / 2 - FLOOR) * r + cd.lift;
         cd.body.position.set(cd.x, by, 0); cd.body.scale.set(BW, bh, BW);
         cd.edge.position.copy(cd.body.position); cd.edge.scale.copy(cd.body.scale);
-        const wl = Math.max(.06, Y(cd.h) - Y(cd.l)) * (.05 + .95 * r);
-        cd.wick.position.set(cd.x, FLOOR + ((Y(cd.h) + Y(cd.l)) / 2 - FLOOR) * r, 0); cd.wick.scale.set(.06, wl, .06);
+        const wl = Math.max(.06, Y(cd.sh) - Y(cd.sl)) * (.05 + .95 * r);
+        cd.wick.position.set(cd.x, FLOOR + ((Y(cd.sh) + Y(cd.sl)) / 2 - FLOOR) * r + cd.lift, 0); cd.wick.scale.set(.06, wl, .06);
         cd.rbody.position.copy(cd.body.position); cd.rbody.scale.copy(cd.body.scale);
         cd.redge.position.copy(cd.body.position); cd.redge.scale.copy(cd.body.scale);
         cd.rwick.position.copy(cd.wick.position); cd.rwick.scale.copy(cd.wick.scale);
         const vis = cd.rise > 0 ? 1 : 0;
-        let a = vis * Math.min(1, cd.rise * 3);
+        let a = vis * Math.min(1, cd.rise * 3) * cd.ap * cd.ap * (3 - 2 * cd.ap);
         if (cd.die) {
           cd.die += dt / 1.6;
           a *= Math.max(0, 1 - cd.die);
@@ -399,7 +491,8 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
             -.4 - Math.random() * 1.6, (Math.random() - .3) * .6, (Math.random() - .5) * .6, 1.8 + Math.random() * 2.6, ...S[cd.kind].dust.map(v => v * .8), 1 + Math.random() * 2.4);
         }
         for (const m of cd.mm) m.uniforms.uA.value = a;
-        cd.em.opacity = (cd === hot ? 1 : S[cd.kind].eo) * a; cd.emr.opacity = cd.em.opacity * .28;
+        cd.em.opacity = (cd === hot ? 1 : S[cd.kind].eo) * a * cd.ef; cd.emr.opacity = cd.em.opacity * .28;
+        cd.edge.visible = cd.redge.visible = cd.em.opacity > .003;
         if (cd.die >= 1) {
           scene.remove(cd.body, cd.wick, cd.edge); mirror.remove(cd.rbody, cd.rwick, cd.redge);
           cd.mm.forEach(m => m.dispose()); cd.em.dispose(); cd.emr.dispose();
@@ -415,16 +508,40 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
           emitAcc--;
           const r = Math.random(), cd = alive[Math.floor(r * r * (alive.length - 1))];
           if (!cd) break;
-          const yo = Y(cd.o), yc = Y(cd.c), y = Math.min(yo, yc) + Math.random() * Math.max(.06, Math.abs(yc - yo));
+          const yo = Y(cd.o), yc = Y(cd.sc), y = Math.min(yo, yc) + Math.random() * Math.max(.06, Math.abs(yc - yo)) + cd.lift;
           const br = .45 + Math.random() * .5, d = S[cd.kind].dust;
           emit(cd.x - BW / 2, y, (Math.random() - .5) * BW, -.25 - Math.random() * 1.1, Math.random() * .35, (Math.random() - .5) * .3,
             1.5 + Math.random() * 3, d[0] * br, d[1] * br, d[2] * br, .8 + Math.random() * 2);
         }
         if (Math.random() < dt * 9) {
-          const y = Y(live.c);
+          const y = Y(live.sc) + live.lift;
           emit(live.x + (Math.random() - .5) * BW, y, BW / 2, (Math.random() - .5) * .6, .2 + Math.random() * .6, .3, .8 + Math.random(), 1, 1, 1, 1.2 + Math.random() * 1.8);
         }
       }
+      const ly0 = Y(live.sc) + live.lift;
+      for (const ch of chips) {
+        if (!ch.on) continue;
+        ch.t += dt;
+        const k = Math.min(1, ch.t / ch.dur), e2 = k * k, gap = BW / 2 + .02;
+        const z = ch.z0 + (ch.side * gap - ch.z0) * e2, y = ly0 + ch.dy * (1 - e2);
+        const sz = .16 + .2 * ch.size;
+        ch.px += (live.x + ch.x * (1 - e2) - ch.px) * (1 - Math.exp(-dt * 8));
+        ch.body.position.set(ch.px, y, z + ch.side * sz / 2);
+        ch.body.scale.set(BW * (.42 + .25 * ch.size), .06 + .04 * ch.size, sz);
+        ch.edge.position.copy(ch.body.position); ch.edge.scale.copy(ch.body.scale);
+        ch.rbody.position.copy(ch.body.position); ch.rbody.scale.copy(ch.body.scale);
+        ch.redge.position.copy(ch.body.position); ch.redge.scale.copy(ch.body.scale);
+        const a = Math.min(1, k * 4);
+        for (const m of ch.mm) m.uniforms.uA.value = a;
+        ch.em.opacity = a; ch.emr.opacity = a * .28;
+        if (Math.random() < dt * 30) {
+          const d = (ch.side > 0 ? S.up : S.dn).dust;
+          emit(ch.body.position.x + (Math.random() - .5) * .3, y, z + ch.side * sz, 0, .05, ch.side * .3, .35 + Math.random() * .3, ...d.map(v => v * .7), .8 + Math.random());
+        }
+        if (k >= 1) fill(ch, live, y);
+      }
+      flash = Math.max(0, flash - dt * 3);
+
       // move the dust: drift left, lift a little, curl
       for (let i = 0; i < PN; i++) {
         if (pL[i] <= 0) { pA[i] = 0; continue; }
@@ -440,10 +557,10 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
       pg.attributes.aCol.needsUpdate = true; pg.attributes.aS.needsUpdate = true;
 
       // the live price: a hairline across the world and a pool of light on the floor
-      const up = live.c >= live.o, ly = Y(live.c), lr = Math.min(1, Math.max(0, (age - 1.1) / .6));
-      laser.position.y = ly; laserMat.color.setHex(up ? 0x4ade80 : 0xf87171); laserMat.opacity = .55 * lr;
+      const up = live.c >= live.o, ly = Y(live.sc), lr = Math.min(1, Math.max(0, (age - 1.1) / .6));
+      laser.position.y = ly; laserMat.color.setHex(up ? 0x4ade80 : 0xf87171); laserMat.opacity = Math.min(1, .55 + flash * .3) * lr;
       floor.material.uniforms.uLive.value.set(live.x, 0);
-      floor.material.uniforms.uGlow.value.setHex(up ? 0x22c55e : 0xef4444).multiplyScalar(lr);
+      floor.material.uniforms.uGlow.value.setHex(up ? 0x22c55e : 0xef4444).multiplyScalar(lr * (narrow ? .45 : .65) * (1 + flash * .6));
       if (ring > 0) { ring += dt / 1.4; if (ring >= 1) ring = 0; }
       floor.material.uniforms.uRing.value = ring;
 
@@ -451,14 +568,15 @@ main{grid-row:3;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var
       ptr.x += (ptr.tx - ptr.x) * ease * .6; ptr.y += (ptr.ty - ptr.y) * ease * .6;
       const v = narrow ? VN : VW, d = reduce ? 0 : (1 - Math.min(1, age / 2.6)) ** 3;
       const sway = reduce ? 0 : Math.sin(now / 5200) * .35;
-      cam.position.set(v[0] + ptr.x * 1.1 + sway - d * 2.5, v[1] - ptr.y * .5 + d * 1.6, v[2] + d * 5);
-      cam.lookAt(v[3], v[4], v[5]);
+      cam.position.set(v[0] + ptr.x * 1.1 + sway - d * 2.5, v[1] - ptr.y * .5 + d * 1.6, v[2] - pan + d * 5);
+      cam.lookAt(v[3], tilt, v[5] - pan);
 
       const nh = pick();
-      if (nh !== hot) { const was = hot; hot = nh; if (was) style(was); if (hot) style(hot); }
+      if (nh !== hot) { const was = hot; hot = nh; liftAt = now; if (was) style(was); if (hot) style(hot); }
       if (hot) {
         const pr = hot.body.position.clone(); pr.y += hot.body.scale.y / 2 + .3; pr.project(cam);
-        tip.innerHTML = `<b class="${hot.c >= hot.o ? 'u' : 'd'}">${hot.live ? 'Live' : (hot.c >= hot.o ? 'Up' : 'Down')}</b> O ${fmt(hot.o)} H ${fmt(hot.h)} L ${fmt(hot.l)} C ${fmt(hot.c)}`;
+        const word = `<b class="${hot.c >= hot.o ? 'u' : 'd'}">${hot.live ? 'Live' : (hot.c >= hot.o ? 'Up' : 'Down')}</b>`;
+        if (tip.innerHTML !== word) tip.innerHTML = word;
         tip.style.transform = `translate(${Math.round((pr.x + 1) / 2 * W)}px,${Math.round((1 - pr.y) / 2 * Hh)}px) translate(-50%,-100%)`;
         tip.classList.add('on');
       } else tip.classList.remove('on');
